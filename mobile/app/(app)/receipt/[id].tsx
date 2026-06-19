@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, SafeAreaView, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
+import { FeedbackBanner, PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import type { ConversionTimelineItem } from "@/src/lib/contracts";
 import { formatDateTime, formatUsd, prettifyStatus } from "@/src/lib/format";
@@ -20,6 +21,8 @@ function findBankLabelFromTimeline(timeline: ConversionTimelineItem[]) {
 
 export default function ReceiptScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+
   const params = useLocalSearchParams<{ id?: string }>();
   const conversionId = params.id ?? "";
   const { token } = useAuth();
@@ -41,11 +44,13 @@ export default function ReceiptScreen() {
     conversion?.status !== "FAILED";
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
       <ScrollView
+        style={{ flex: 1 }}
         contentContainerStyle={{
           padding: 16,
-          paddingBottom: 28,
+          paddingBottom: insets.bottom + 28,
+          flexGrow: 1,
         }}
       >
         <ScreenHeader
@@ -56,6 +61,16 @@ export default function ReceiptScreen() {
               : "Here is the latest available summary for this conversion."
           }
         />
+
+        {isSuccessfulTerminal ? (
+          <View style={{ marginTop: 16 }}>
+            <FeedbackBanner
+              title="Conversion complete"
+              message="Your gift card conversion has completed successfully. Review the summary below for the final amounts and payout destination."
+              tone="success"
+            />
+          </View>
+        ) : null}
 
         <SectionCard style={{ marginTop: 16 }}>
           {loading && !conversion ? (
@@ -70,7 +85,7 @@ export default function ReceiptScreen() {
               </Text>
 
               <SectionCard style={{ marginTop: 16 }}>
-                <Text style={{ fontWeight: "800" }}>Amounts</Text>
+                <Text style={{ fontWeight: "800" }}>Final payout summary</Text>
 
                 <Text style={{ marginTop: 10, opacity: 0.85 }}>
                   Source: {formatUsd(conversion?.sourceAmount?.cents)}
@@ -84,6 +99,9 @@ export default function ReceiptScreen() {
                 <Text style={{ marginTop: 6, opacity: 0.85 }}>
                   XRP: {typeof conversion?.xrpAmount === "number" ? conversion.xrpAmount : "—"}
                 </Text>
+                <Text style={{ marginTop: 6, opacity: 0.85 }}>
+                  Destination: {bankLabel ?? "Not attached"}
+                </Text>
               </SectionCard>
 
               <SectionCard style={{ marginTop: 14 }}>
@@ -94,9 +112,6 @@ export default function ReceiptScreen() {
                 </Text>
                 <Text style={{ marginTop: 6, opacity: 0.85 }}>
                   Status: {prettifyStatus(conversion?.status)}
-                </Text>
-                <Text style={{ marginTop: 6, opacity: 0.85 }}>
-                  Bank destination: {bankLabel ?? "Not attached"}
                 </Text>
                 <Text style={{ marginTop: 6, opacity: 0.85 }}>
                   Created: {formatDateTime(conversion?.createdAt)}

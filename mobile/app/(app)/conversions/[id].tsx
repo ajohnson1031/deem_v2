@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ActivityIndicator, FlatList, SafeAreaView, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, ScrollView, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import { useAuth } from "@/src/state/auth";
 
-import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
+import { FeedbackBanner, PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
 import {
   MostRecentUpdateCard,
   ProgressBar,
@@ -14,14 +15,19 @@ import {
   buildProgressSteps,
   estimateRemainingMs,
   formatDurationMs,
+  formatUsd,
   prettifyStatus,
 } from "@/src/features/conversions";
 
-import { formatUsd } from "@/src/lib/format";
-
 export default function ConversionStatusScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const insets = useSafeAreaInsets();
+
+  const params = useLocalSearchParams<{
+    id?: string;
+    started?: string;
+    bankLinked?: string;
+  }>();
   const conversionId = params.id ?? "";
   const { token } = useAuth();
 
@@ -33,7 +39,7 @@ export default function ConversionStatusScreen() {
   });
 
   const conversion = data?.conversion;
-  const timeline = useMemo(() => data?.timeline ?? [], [data?.timeline]);
+  const timeline = data?.timeline ?? [];
 
   const steps = useMemo(() => buildProgressSteps(conversion, timeline), [conversion, timeline]);
 
@@ -59,15 +65,40 @@ export default function ConversionStatusScreen() {
 
   const canViewReceipt = Boolean(conversion?.isTerminal) && !isFailed && Boolean(conversion?.id);
 
+  const showStartedBanner = params.started === "1";
+  const showBankLinkedBanner = params.bankLinked === "1";
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
       <ScrollView
+        style={{ flex: 1 }}
         contentContainerStyle={{
           padding: 16,
-          paddingBottom: 28,
+          paddingBottom: insets.bottom + 28,
+          flexGrow: 1,
         }}
       >
         <ScreenHeader title="Conversion" />
+
+        {showStartedBanner ? (
+          <View style={{ marginTop: 12 }}>
+            <FeedbackBanner
+              title="Conversion started"
+              message="Your quote was accepted and processing has begun. You can follow each step below in real time."
+              tone="success"
+            />
+          </View>
+        ) : null}
+
+        {showBankLinkedBanner ? (
+          <View style={{ marginTop: 12 }}>
+            <FeedbackBanner
+              title="Bank linked and payout resumed"
+              message="Your bank account is attached and the payout flow has continued automatically."
+              tone="success"
+            />
+          </View>
+        ) : null}
 
         <SectionCard style={{ marginTop: 12 }}>
           {loading && !conversion ? (

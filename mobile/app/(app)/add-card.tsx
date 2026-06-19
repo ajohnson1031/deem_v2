@@ -1,14 +1,7 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  SafeAreaView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { checkGiftCardBalance, createGiftCard } from "@/src/api";
 import { PrimaryButton, ScreenHeader, SecondaryAction, SectionCard } from "@/src/components/ui";
@@ -19,6 +12,7 @@ import { useAuth } from "@/src/state/auth";
 export default function AddCardScreen() {
   const router = useRouter();
   const { token } = useAuth();
+  const insets = useSafeAreaInsets();
 
   const [type, setType] = useState<"OPEN_LOOP" | "STORE">("OPEN_LOOP");
   const [brand, setBrand] = useState("Visa");
@@ -96,8 +90,15 @@ export default function AddCardScreen() {
     stage === "creating" ? "Saving card…" : stage === "checking" ? "Checking balance…" : "Working…";
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <View style={{ flex: 1, padding: 16, gap: 12 }}>
+    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
+      <View
+        style={{
+          flex: 1,
+          padding: 16,
+          paddingBottom: Math.max(insets.bottom, 16),
+          gap: 12,
+        }}
+      >
         <ScreenHeader
           title="Add Card"
           subtitle="Add a gift card and we’ll check the balance before taking you to the quote screen."

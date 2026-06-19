@@ -94,3 +94,53 @@ export function SecondaryAction({
     </Pressable>
   );
 }
+
+export function FeedbackBanner({
+  title,
+  message,
+  tone = "info",
+}: {
+  title: string;
+  message: string;
+  tone?: "info" | "success" | "warn";
+}) {
+  const badge = tone === "success" ? "OK" : tone === "warn" ? "ATTN" : "INFO";
+
+  return (
+    <View
+      style={{
+        borderWidth: 1,
+        borderColor: "#333",
+        borderRadius: 16,
+        padding: 14,
+      }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <View
+          style={{
+            borderWidth: 1,
+            borderColor: "#333",
+            borderRadius: 999,
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            marginRight: 10,
+          }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: "900" }}>{badge}</Text>
+        </View>
+
+        <Text style={{ fontWeight: "900", flex: 1 }}>{title}</Text>
+      </View>
+
+      <Text
+        style={{
+          marginTop: 8,
+          opacity: 0.78,
+          lineHeight: 20,
+        }}
+      >
+        {message}
+      </Text>
+    </View>
+  );
+}

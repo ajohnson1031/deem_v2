@@ -5,15 +5,21 @@ import {
   Alert,
   FlatList,
   Pressable,
-  SafeAreaView,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { createConversion, createQuote, getBankAccounts } from "@/src/api";
-import { PrimaryButton, ScreenHeader, SecondaryAction, SectionCard } from "@/src/components/ui";
+import {
+  FeedbackBanner,
+  PrimaryButton,
+  ScreenHeader,
+  SecondaryAction,
+  SectionCard,
+} from "@/src/components/ui";
 import {
   centsFromUsdString,
   formatUsdFromCents,
@@ -25,11 +31,13 @@ import { useAuth } from "@/src/state/auth";
 
 export default function QuoteConfirmScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const params = useLocalSearchParams<{
     giftCardId?: string;
     prefillCents?: string;
     refreshBanks?: string;
+    bankLinked?: string;
   }>();
 
   const { token } = useAuth();
@@ -140,7 +148,10 @@ export default function QuoteConfirmScreen() {
 
       router.replace({
         pathname: "/(app)/conversions/[id]",
-        params: { id: response.conversion.id },
+        params: {
+          id: response.conversion.id,
+          started: "1",
+        },
       });
     } catch (e: any) {
       const copy = getAppErrorCopy(e, "Conversion failed");
@@ -151,13 +162,17 @@ export default function QuoteConfirmScreen() {
   }
 
   const selectedBank = banks.find((b) => b.id === selectedBankId) ?? null;
+  const showBankLinkedBanner = params.bankLinked === "1";
+  const showQuoteReadyBanner = Boolean(quote);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
       <ScrollView
+        style={{ flex: 1 }}
         contentContainerStyle={{
           padding: 16,
-          paddingBottom: 28,
+          paddingBottom: insets.bottom + 28,
+          flexGrow: 1,
         }}
         keyboardShouldPersistTaps="handled"
       >
@@ -165,6 +180,24 @@ export default function QuoteConfirmScreen() {
           title="Quote"
           subtitle="Review the amount to convert from this gift card, then generate a quote before confirming."
         />
+
+        {showBankLinkedBanner ? (
+          <FeedbackBanner
+            title="Bank linked"
+            message="Your bank account was linked successfully and is now available as a cashout destination."
+            tone="success"
+          />
+        ) : null}
+
+        {showQuoteReadyBanner ? (
+          <View style={{ marginTop: showBankLinkedBanner ? 12 : 16 }}>
+            <FeedbackBanner
+              title="Quote ready"
+              message="Your quote is ready to review. If everything looks good, confirm to start the conversion."
+              tone="success"
+            />
+          </View>
+        ) : null}
 
         <SectionCard style={{ marginTop: 16 }}>
           <Text style={{ fontWeight: "800" }}>Amount (USD)</Text>
