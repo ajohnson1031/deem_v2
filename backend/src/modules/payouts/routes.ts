@@ -1,30 +1,56 @@
 // src/modules/payouts/routes.ts
 import type { FastifyPluginAsync } from "fastify";
+import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 
 import { prisma } from "../../db/prisma.js";
+import { addConversionEvent } from "../../lib/conversionTransitions.js";
 import { getDisplayStatus } from "../../lib/displayStatus.js";
 import { newId } from "../../lib/ids.js";
 import { conversionQueue } from "../../queues/conversionQueue.js";
 
-async function addEvent(conversionId: string, type: string, payload: any) {
-  await prisma.conversionEvent.create({
-    data: { id: newId(), conversionId, type, payload },
-  });
+type MutableJsonObject = {
+  [key: string]: Prisma.InputJsonValue | null;
+};
+
+function cleanPayload(payload: Prisma.InputJsonObject = {}): Prisma.InputJsonObject {
+  const cleaned: MutableJsonObject = {};
+
+  for (const [key, value] of Object.entries(payload)) {
+    if (value !== undefined) {
+      cleaned[key] = value;
+    }
+  }
+
+  return cleaned as Prisma.InputJsonObject;
+}
+
+async function addEvent(conversionId: string, type: string, payload: Prisma.InputJsonObject = {}) {
+  await addConversionEvent(prisma, conversionId, type, cleanPayload(payload));
 }
 
 function normalizeEvent(e: any) {
   const base = { id: e.id, type: e.type, at: e.createdAt };
 
-  if (e.type === "STATUS_CHANGED") return { ...base, kind: "status", to: e.payload?.to ?? null };
-  if (String(e.type).startsWith("STEP_DONE_"))
+  if (e.type === "STATUS_CHANGED") {
+    return {
+      ...base,
+      kind: "status",
+      from: e.payload?.from ?? null,
+      to: e.payload?.to ?? null,
+    };
+  }
+
+  if (String(e.type).startsWith("STEP_DONE_")) {
     return {
       ...base,
       kind: "step",
       step: String(e.type).replace("STEP_DONE_", ""),
       details: e.payload ?? {},
     };
-  if (e.type === "PROVIDER_CALL")
+  }
+
+  if (e.type === "PROVIDER_CALL") {
     return {
       ...base,
       kind: "provider",
@@ -34,21 +60,32 @@ function normalizeEvent(e: any) {
       providerRef: e.payload?.providerRef ?? null,
       reason: e.payload?.reason ?? null,
     };
-  if (e.type === "LEDGER") return { ...base, kind: "ledger", ...(e.payload ?? {}) };
-  if (e.type === "FAILED") return { ...base, kind: "error", reason: e.payload?.reason ?? null };
-  if (e.type === "JOB_FAILED")
+  }
+
+  if (e.type === "LEDGER") {
+    return { ...base, kind: "ledger", ...(e.payload ?? {}) };
+  }
+
+  if (e.type === "FAILED") {
+    return { ...base, kind: "error", reason: e.payload?.reason ?? null };
+  }
+
+  if (e.type === "JOB_FAILED") {
     return { ...base, kind: "job_error", error: e.payload?.error ?? null };
-  if (e.type === "BANK_ATTACHED") return { ...base, kind: "bank", ...(e.payload ?? {}) };
-  if (e.type === "WAITING_FOR_BANK") return { ...base, kind: "action", ...(e.payload ?? {}) };
+  }
+
+  if (e.type === "BANK_ATTACHED") {
+    return { ...base, kind: "bank", ...(e.payload ?? {}) };
+  }
+
+  if (e.type === "WAITING_FOR_BANK") {
+    return { ...base, kind: "action", ...(e.payload ?? {}) };
+  }
 
   return { ...base, kind: "misc", payload: e.payload ?? {} };
 }
 
 export const payoutsRoutes: FastifyPluginAsync = async (app) => {
-  /**
-   * Attach a bank account to a conversion and trigger/continue processing.
-   * Response: { conversion, ui, timeline }
-   */
   app.post("/", async (req: any, reply) => {
     const body = z
       .object({
@@ -57,29 +94,55 @@ export const payoutsRoutes: FastifyPluginAsync = async (app) => {
       })
       .parse(req.body);
 
-    // Ensure conversion belongs to user
     const conversion = await prisma.conversion.findFirst({
       where: { id: body.conversionId, userId: req.user.id },
-      select: { id: true },
+      select: {
+        id: true,
+        status: true,
+        bankAccountId: true,
+        failureReason: true,
+      },
     });
-    if (!conversion) return reply.code(404).send({ error: "CONVERSION_NOT_FOUND" });
 
-    // Ensure bank account belongs to user
+    if (!conversion) {
+      return reply.code(404).send({ error: "CONVERSION_NOT_FOUND" });
+    }
+
+    if (["COMPLETED", "FAILED", "CANCELED"].includes(conversion.status)) {
+      return reply.code(409).send({
+        error: "CONVERSION_TERMINAL",
+        status: conversion.status,
+      });
+    }
+
     const bank = await prisma.bankAccount.findFirst({
-      where: { id: body.bankAccountId, userId: req.user.id, status: "ACTIVE" },
-      select: { id: true },
+      where: {
+        id: body.bankAccountId,
+        userId: req.user.id,
+        status: "ACTIVE",
+      },
+      select: {
+        id: true,
+        displayLabel: true,
+        masked: true,
+      },
     });
-    if (!bank) return reply.code(404).send({ error: "BANK_ACCOUNT_NOT_FOUND" });
 
-    // Attach bank to conversion
+    if (!bank) {
+      return reply.code(404).send({ error: "BANK_ACCOUNT_NOT_FOUND" });
+    }
+
     await prisma.conversion.update({
       where: { id: conversion.id },
       data: { bankAccount: { connect: { id: bank.id } } },
     });
 
-    await addEvent(conversion.id, "BANK_ATTACHED", { bankAccountId: bank.id });
+    await addEvent(conversion.id, "BANK_ATTACHED", {
+      bankAccountId: bank.id,
+      displayLabel: bank.displayLabel ?? "Bank Account",
+      masked: bank.masked ?? null,
+    });
 
-    // Trigger processing (unique jobId so you can safely call multiple times)
     await conversionQueue.add(
       "process",
       { conversionId: conversion.id },
@@ -92,7 +155,6 @@ export const payoutsRoutes: FastifyPluginAsync = async (app) => {
       },
     );
 
-    // Return consistent response: conversion + ui + normalized timeline
     const full = await prisma.conversion.findUnique({
       where: { id: conversion.id },
       include: { events: { orderBy: { createdAt: "asc" } } },
