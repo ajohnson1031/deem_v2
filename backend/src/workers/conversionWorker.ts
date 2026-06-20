@@ -1,10 +1,12 @@
 // src/workers/conversionWorker.ts
+import type { Prisma } from "@prisma/client";
 import type { ConnectionOptions } from "bullmq";
 import { Job, Worker } from "bullmq";
 import "../bootstrap/env.ts";
 
 import { prisma } from "../db/prisma.js";
-import { newId } from "../lib/ids.js";
+import { CONVERSION_STATUS, isTerminalConversionStatus } from "../lib/conversionState.js";
+import { addConversionEvent, transitionConversionStatus } from "../lib/conversionTransitions.js";
 import { getBullMqConnection } from "../queues/connection.js";
 
 import { applyLedgerEntry, getOrCreateWallet } from "../lib/wallet.js";
@@ -14,10 +16,36 @@ import type { ProviderRegistry } from "../providers/registry.js";
 
 type ConversionJobData = { conversionId: string };
 
-async function addEvent(conversionId: string, type: string, payload: any) {
-  await prisma.conversionEvent.create({
-    data: { id: newId(), conversionId, type, payload },
-  });
+type MutableJsonObject = {
+  [key: string]: Prisma.InputJsonValue | null;
+};
+
+function cleanPayload(payload: Prisma.InputJsonObject = {}): Prisma.InputJsonObject {
+  const cleaned: MutableJsonObject = {};
+
+  for (const [key, value] of Object.entries(payload)) {
+    if (value !== undefined) {
+      cleaned[key] = value;
+    }
+  }
+
+  return cleaned as Prisma.InputJsonObject;
+}
+
+async function addEvent(conversionId: string, type: string, payload: Prisma.InputJsonObject = {}) {
+  await addConversionEvent(prisma, conversionId, type, cleanPayload(payload));
+}
+
+async function markStepDone(
+  conversionId: string,
+  step: string,
+  payload: Prisma.InputJsonObject = {},
+) {
+  const type = `STEP_DONE_${step}`;
+
+  if (await hasEvent(conversionId, type)) return;
+
+  await addEvent(conversionId, type, payload);
 }
 
 async function hasEvent(conversionId: string, type: string) {
@@ -25,26 +53,28 @@ async function hasEvent(conversionId: string, type: string) {
     where: { conversionId, type },
     select: { id: true },
   });
+
   return Boolean(found);
 }
 
-async function markStepDone(conversionId: string, step: string, payload: any = {}) {
-  const type = `STEP_DONE_${step}`;
-  if (await hasEvent(conversionId, type)) return;
-  await addEvent(conversionId, type, payload);
-}
-
-async function transition(conversionId: string, to: string) {
-  await prisma.conversion.update({ where: { id: conversionId }, data: { status: to as any } });
-  await addEvent(conversionId, "STATUS_CHANGED", { to });
+async function transition(
+  conversionId: string,
+  to: Parameters<typeof transitionConversionStatus>[0]["to"],
+) {
+  await transitionConversionStatus({
+    db: prisma,
+    conversionId,
+    to,
+  });
 }
 
 async function fail(conversionId: string, reason: string) {
-  await prisma.conversion.update({
-    where: { id: conversionId },
-    data: { status: "FAILED", failureReason: reason },
+  await transitionConversionStatus({
+    db: prisma,
+    conversionId,
+    to: CONVERSION_STATUS.FAILED,
+    failureReason: reason,
   });
-  await addEvent(conversionId, "FAILED", { reason });
 }
 
 function createProcessor(providers: ProviderRegistry) {
@@ -61,22 +91,26 @@ function createProcessor(providers: ProviderRegistry) {
     });
 
     if (!c) return;
-    if (["COMPLETED", "FAILED", "CANCELED"].includes(c.status)) return;
+    if (isTerminalConversionStatus(c.status)) return;
 
     // KYC gating
     if (!(await hasEvent(conversionId, "STEP_DONE_KYC"))) {
       const kyc = await providers.kyc.ensureVerified({ userId: c.userId });
-      if (!kyc.ok) return fail(conversionId, `KYC_${kyc.reason}`);
+
+      if (!kyc.ok) {
+        return fail(conversionId, `KYC_${kyc.reason}`);
+      }
+
       await markStepDone(conversionId, "KYC");
     }
 
     switch (c.status) {
-      case "USER_CONFIRMED": {
-        await transition(conversionId, "VALUE_CAPTURE_PENDING");
+      case CONVERSION_STATUS.USER_CONFIRMED: {
+        await transition(conversionId, CONVERSION_STATUS.VALUE_CAPTURE_PENDING);
         return processConversion(conversionId);
       }
 
-      case "VALUE_CAPTURE_PENDING": {
+      case CONVERSION_STATUS.VALUE_CAPTURE_PENDING: {
         if (!(await hasEvent(conversionId, "STEP_DONE_VALUE_CAPTURE"))) {
           const res = await providers.giftCard.captureValue({ conversionId });
 
@@ -88,20 +122,25 @@ function createProcessor(providers: ProviderRegistry) {
             reason: !res.ok ? res.reason : undefined,
           });
 
-          if (!res.ok) return fail(conversionId, "VALUE_CAPTURE_FAILED");
-          await markStepDone(conversionId, "VALUE_CAPTURE", { providerRef: res.providerRef });
+          if (!res.ok) {
+            return fail(conversionId, "VALUE_CAPTURE_FAILED");
+          }
+
+          await markStepDone(conversionId, "VALUE_CAPTURE", {
+            providerRef: res.providerRef,
+          });
         }
 
-        await transition(conversionId, "VALUE_CAPTURED");
+        await transition(conversionId, CONVERSION_STATUS.VALUE_CAPTURED);
         return processConversion(conversionId);
       }
 
-      case "VALUE_CAPTURED": {
-        await transition(conversionId, "XRP_PURCHASE_PENDING");
+      case CONVERSION_STATUS.VALUE_CAPTURED: {
+        await transition(conversionId, CONVERSION_STATUS.XRP_PURCHASE_PENDING);
         return processConversion(conversionId);
       }
 
-      case "XRP_PURCHASE_PENDING": {
+      case CONVERSION_STATUS.XRP_PURCHASE_PENDING: {
         if (!(await hasEvent(conversionId, "STEP_DONE_XRP_BUY"))) {
           const res = await providers.crypto.buyXrp({ conversionId });
 
@@ -113,19 +152,29 @@ function createProcessor(providers: ProviderRegistry) {
             reason: !res.ok ? res.reason : undefined,
           });
 
-          if (!res.ok) return fail(conversionId, "XRP_PURCHASE_FAILED");
+          if (!res.ok) {
+            return fail(conversionId, "XRP_PURCHASE_FAILED");
+          }
 
-          // exactOptionalPropertyTypes-safe update
-          const data: any = {};
-          if (res.xrpAmount != null) data.xrpAmount = res.xrpAmount;
-          if (Object.keys(data).length)
-            await prisma.conversion.update({ where: { id: conversionId }, data });
+          const data: { xrpAmount?: unknown } = {};
 
-          // Ledger credit (custodial)
+          if (res.xrpAmount != null) {
+            data.xrpAmount = res.xrpAmount;
+          }
+
+          if (Object.keys(data).length) {
+            await prisma.conversion.update({
+              where: { id: conversionId },
+              data,
+            });
+          }
+
           const wallet = await getOrCreateWallet(prisma, c.userId);
-          const xrpAmountForLedger = (res as any).xrpAmount ?? c.xrpAmount;
+          const xrpAmountForLedger = res.xrpAmount ?? c.xrpAmount;
+
           if (xrpAmountForLedger != null) {
             const drops = xrpToDrops(xrpAmountForLedger);
+
             await applyLedgerEntry({
               prisma,
               walletId: wallet.id,
@@ -134,22 +183,28 @@ function createProcessor(providers: ProviderRegistry) {
               refId: conversionId,
               amountDrops: drops,
             });
-            await addEvent(conversionId, "LEDGER", { op: "CREDIT", drops: drops.toString() });
+
+            await addEvent(conversionId, "LEDGER", {
+              op: "CREDIT",
+              drops: drops.toString(),
+            });
           }
 
-          await markStepDone(conversionId, "XRP_BUY", { providerRef: res.providerRef });
+          await markStepDone(conversionId, "XRP_BUY", {
+            providerRef: res.providerRef,
+          });
         }
 
-        await transition(conversionId, "XRP_PURCHASED");
+        await transition(conversionId, CONVERSION_STATUS.XRP_PURCHASED);
         return processConversion(conversionId);
       }
 
-      case "XRP_PURCHASED": {
-        await transition(conversionId, "OFFRAMP_PENDING");
+      case CONVERSION_STATUS.XRP_PURCHASED: {
+        await transition(conversionId, CONVERSION_STATUS.OFFRAMP_PENDING);
         return processConversion(conversionId);
       }
 
-      case "OFFRAMP_PENDING": {
+      case CONVERSION_STATUS.OFFRAMP_PENDING: {
         if (!(await hasEvent(conversionId, "STEP_DONE_XRP_SELL"))) {
           const res = await providers.crypto.sellXrp({ conversionId });
 
@@ -161,12 +216,15 @@ function createProcessor(providers: ProviderRegistry) {
             reason: !res.ok ? res.reason : undefined,
           });
 
-          if (!res.ok) return fail(conversionId, "OFFRAMP_FAILED");
+          if (!res.ok) {
+            return fail(conversionId, "OFFRAMP_FAILED");
+          }
 
-          // Ledger debit
           const wallet = await getOrCreateWallet(prisma, c.userId);
+
           if (c.xrpAmount != null) {
             const drops = xrpToDrops(c.xrpAmount);
+
             await applyLedgerEntry({
               prisma,
               walletId: wallet.id,
@@ -175,24 +233,30 @@ function createProcessor(providers: ProviderRegistry) {
               refId: conversionId,
               amountDrops: drops,
             });
-            await addEvent(conversionId, "LEDGER", { op: "DEBIT", drops: drops.toString() });
+
+            await addEvent(conversionId, "LEDGER", {
+              op: "DEBIT",
+              drops: drops.toString(),
+            });
           }
 
-          await markStepDone(conversionId, "XRP_SELL", { providerRef: res.providerRef });
+          await markStepDone(conversionId, "XRP_SELL", {
+            providerRef: res.providerRef,
+          });
         }
 
-        await transition(conversionId, "PAYOUT_PENDING");
+        await transition(conversionId, CONVERSION_STATUS.PAYOUT_PENDING);
         return processConversion(conversionId);
       }
 
-      case "PAYOUT_PENDING": {
-        // Pause until bank account attached
+      case CONVERSION_STATUS.PAYOUT_PENDING: {
         if (!c.bankAccountId) {
           if (!(await hasEvent(conversionId, "WAITING_FOR_BANK"))) {
             await addEvent(conversionId, "WAITING_FOR_BANK", {
               msg: "Attach a bank account to cash out.",
             });
           }
+
           return;
         }
 
@@ -207,17 +271,25 @@ function createProcessor(providers: ProviderRegistry) {
             reason: !res.ok ? res.reason : undefined,
           });
 
-          if (!res.ok) return fail(conversionId, "PAYOUT_FAILED");
+          if (!res.ok) {
+            return fail(conversionId, "PAYOUT_FAILED");
+          }
 
-          await markStepDone(conversionId, "PAYOUT", { providerRef: res.providerRef });
+          await markStepDone(conversionId, "PAYOUT", {
+            providerRef: res.providerRef,
+          });
         }
 
-        await transition(conversionId, "COMPLETED");
+        await transition(conversionId, CONVERSION_STATUS.COMPLETED);
         return;
       }
 
       default: {
-        await addEvent(conversionId, "WARN", { msg: "Unhandled status", status: c.status });
+        await addEvent(conversionId, "WARN", {
+          msg: "Unhandled status",
+          status: c.status,
+        });
+
         return;
       }
     }
@@ -240,12 +312,18 @@ export function startConversionWorker(
 
   worker.on("failed", async (job, err) => {
     if (!job) return;
-    await addEvent(job.data.conversionId, "JOB_FAILED", { error: err.message });
+
+    await addEvent(job.data.conversionId, "JOB_FAILED", {
+      error: err.message,
+    });
   });
 
   worker.on("completed", async (job) => {
     if (!job) return;
-    await addEvent(job.data.conversionId, "JOB_COMPLETED", { jobId: job.id });
+
+    await addEvent(job.data.conversionId, "JOB_COMPLETED", {
+      jobId: job.id,
+    });
   });
 
   return worker;
