@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { Alert, ScrollView, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,7 +12,7 @@ import {
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import type { ConversionTimelineItem } from "@/src/lib/contracts";
 import { useAuth } from "@/src/state/auth";
-import { useState } from "react";
+
 function findBankLabelFromTimeline(timeline: ConversionTimelineItem[]) {
   const bankEvent = [...timeline].reverse().find((event) => event?.kind === "bank");
 

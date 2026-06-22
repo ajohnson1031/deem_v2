@@ -61,6 +61,7 @@ export default function ConversionStatusScreen() {
 
   const showStartedBanner = params.started === "1";
   const showBankLinkedBanner = params.bankLinked === "1";
+  const hasRenderableConversion = Boolean(conversionId && conversion);
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
@@ -147,67 +148,71 @@ export default function ConversionStatusScreen() {
           />
         )}
 
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontSize: 17, fontWeight: "800" }}>Processing steps</Text>
-          <Text
-            style={{
-              marginTop: 6,
-              opacity: 0.72,
-              lineHeight: 20,
-            }}
-          >
-            These update automatically as your conversion moves through each stage.
-          </Text>
+        {hasRenderableConversion ? (
+          <>
+            <SectionCard style={{ marginTop: 16 }}>
+              <Text style={{ fontSize: 17, fontWeight: "800" }}>Processing steps</Text>
+              <Text
+                style={{
+                  marginTop: 6,
+                  opacity: 0.72,
+                  lineHeight: 20,
+                }}
+              >
+                These update automatically as your conversion moves through each stage.
+              </Text>
 
-          <View style={{ marginTop: 14 }}>
-            {steps.map((step) => (
-              <StepRow key={step.key} step={step} />
-            ))}
-          </View>
-        </SectionCard>
+              <View style={{ marginTop: 14 }}>
+                {steps.map((step) => (
+                  <StepRow key={step.key} step={step} />
+                ))}
+              </View>
+            </SectionCard>
 
-        {mostRecentEvent ? <MostRecentUpdateCard event={mostRecentEvent} /> : null}
+            {mostRecentEvent ? <MostRecentUpdateCard event={mostRecentEvent} /> : null}
 
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontSize: 17, fontWeight: "800" }}>Updates</Text>
-          <Text
-            style={{
-              marginTop: 6,
-              opacity: 0.72,
-              lineHeight: 20,
-            }}
-          >
-            Clear, user-friendly updates with raw details available when needed.
-          </Text>
+            <SectionCard style={{ marginTop: 16 }}>
+              <Text style={{ fontSize: 17, fontWeight: "800" }}>Updates</Text>
+              <Text
+                style={{
+                  marginTop: 6,
+                  opacity: 0.72,
+                  lineHeight: 20,
+                }}
+              >
+                Clear, user-friendly updates with raw details available when needed.
+              </Text>
 
-          <FlatList
-            scrollEnabled={false}
-            style={{ marginTop: 14 }}
-            data={[...timeline].reverse()}
-            keyExtractor={(item, index) => `${item.id ?? item.at}-${index}`}
-            ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-            renderItem={({ item }) => <TimelineCard event={item} />}
-            ListEmptyComponent={
-              <ConversionStateCard
-                title="No updates yet"
-                message="Processing updates will appear here as this conversion moves through each stage."
-                tone="neutral"
+              <FlatList
+                scrollEnabled={false}
+                style={{ marginTop: 14 }}
+                data={[...timeline].reverse()}
+                keyExtractor={(item, index) => `${item.id ?? item.at}-${index}`}
+                ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+                renderItem={({ item }) => <TimelineCard event={item} />}
+                ListEmptyComponent={
+                  <ConversionStateCard
+                    title="No updates yet"
+                    message="Processing updates will appear here as this conversion moves through each stage."
+                    tone="neutral"
+                  />
+                }
               />
-            }
-          />
-        </SectionCard>
+            </SectionCard>
 
-        {!loading && conversion?.isTerminal && !isFailed ? (
-          <PrimaryButton
-            label="Done"
-            onPress={() =>
-              router.replace({
-                pathname: "/(app)/receipt/[id]",
-                params: { id: conversion?.id ?? "" },
-              })
-            }
-            style={{ marginTop: 16 }}
-          />
+            {!loading && conversion?.isTerminal && !isFailed ? (
+              <PrimaryButton
+                label="Done"
+                onPress={() =>
+                  router.replace({
+                    pathname: "/(app)/receipt/[id]",
+                    params: { id: conversion?.id ?? "" },
+                  })
+                }
+                style={{ marginTop: 16 }}
+              />
+            ) : null}
+          </>
         ) : null}
       </ScrollView>
     </SafeAreaView>
