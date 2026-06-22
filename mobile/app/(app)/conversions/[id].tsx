@@ -39,7 +39,7 @@ export default function ConversionStatusScreen() {
   });
 
   const conversion = data?.conversion;
-  const timeline = data?.timeline ?? [];
+  const timeline = useMemo(() => data?.timeline ?? [], [data?.timeline]);
 
   const steps = useMemo(() => buildProgressSteps(conversion, timeline), [conversion, timeline]);
 
