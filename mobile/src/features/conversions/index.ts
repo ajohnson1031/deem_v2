@@ -1,4 +1,5 @@
 export * from "./components";
+export * from "./ConversionHeroCard";
 export * from "./formatters";
 export * from "./progress";
 export * from "./progressEta";

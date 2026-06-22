@@ -1,22 +1,23 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ActivityIndicator, FlatList, ScrollView, Text, View } from "react-native";
+import { FlatList, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FeedbackBanner, PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import { useAuth } from "@/src/state/auth";
 
-import { FeedbackBanner, PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
 import {
+  ConversionHeroCard,
   MostRecentUpdateCard,
-  ProgressBar,
   StepRow,
   TimelineCard,
   buildProgressSteps,
-  estimateRemainingMs,
-  formatDurationMs,
-  formatUsd,
-  prettifyStatus,
+  getProgressEta,
+  getProgressHeadline,
+  getProgressPercent,
+  getProgressTone,
+  requiresUserAction,
 } from "@/src/features/conversions";
 
 export default function ConversionStatusScreen() {
@@ -28,6 +29,7 @@ export default function ConversionStatusScreen() {
     started?: string;
     bankLinked?: string;
   }>();
+
   const conversionId = params.id ?? "";
   const { token } = useAuth();
 
@@ -43,27 +45,18 @@ export default function ConversionStatusScreen() {
 
   const steps = useMemo(() => buildProgressSteps(conversion, timeline), [conversion, timeline]);
 
-  const percent =
-    typeof conversion?.processingPercent === "number" ? conversion.processingPercent : 0;
-
-  const isFailed = Boolean(conversion?.failureReason) || conversion?.status === "FAILED";
-
   const mostRecentEvent = useMemo(() => {
     if (!timeline.length) return null;
     return timeline[timeline.length - 1];
   }, [timeline]);
 
-  const remainingMs = useMemo(
-    () =>
-      estimateRemainingMs(
-        conversion?.processingPercent,
-        conversion?.createdAt,
-        conversion?.isTerminal,
-      ),
-    [conversion?.processingPercent, conversion?.createdAt, conversion?.isTerminal],
-  );
+  const progressPercent = getProgressPercent(conversion);
+  const progressHeadline = getProgressHeadline(conversion, timeline);
+  const progressTone = getProgressTone(conversion, timeline);
+  const progressEta = getProgressEta(conversion, timeline);
+  const needsAction = requiresUserAction(conversion, timeline);
 
-  const canViewReceipt = Boolean(conversion?.isTerminal) && !isFailed && Boolean(conversion?.id);
+  const isFailed = Boolean(conversion?.failureReason) || conversion?.status === "FAILED";
 
   const showStartedBanner = params.started === "1";
   const showBankLinkedBanner = params.bankLinked === "1";
@@ -100,113 +93,30 @@ export default function ConversionStatusScreen() {
           </View>
         ) : null}
 
-        <SectionCard style={{ marginTop: 12 }}>
-          {loading && !conversion ? (
-            <View style={{ paddingVertical: 12, alignItems: "center" }}>
-              <ActivityIndicator />
-              <Text style={{ marginTop: 8, opacity: 0.75 }}>Loading conversion status…</Text>
-            </View>
-          ) : (
-            <>
-              <Text style={{ fontSize: 20, fontWeight: "800" }}>
-                {conversion?.displayStatus ?? "Processing"}
-              </Text>
-
-              {!!conversion?.displaySubtitle ? (
-                <Text
-                  style={{
-                    marginTop: 6,
-                    opacity: 0.78,
-                    lineHeight: 20,
-                  }}
-                >
-                  {conversion.displaySubtitle}
-                </Text>
-              ) : null}
-
-              <ProgressBar percent={percent} />
-
-              <SectionCard style={{ marginTop: 12 }}>
-                <Text style={{ fontWeight: "800" }}>Estimated time</Text>
-                <Text style={{ marginTop: 6, opacity: 0.78 }}>
-                  {conversion?.isTerminal
-                    ? "Complete"
-                    : conversion?.requiresBank
-                      ? "Waiting on bank link"
-                      : formatDurationMs(remainingMs)}
-                </Text>
-                <Text style={{ marginTop: 6, opacity: 0.6, fontSize: 12 }}>
-                  This is a simple estimate based on elapsed time and current progress.
-                </Text>
-              </SectionCard>
-
-              <View style={{ marginTop: 14 }}>
-                <Text style={{ opacity: 0.82 }}>
-                  Source: {formatUsd(conversion?.sourceAmount?.cents)}
-                </Text>
-                <Text style={{ opacity: 0.82, marginTop: 4 }}>
-                  Fees: {formatUsd(conversion?.fees?.cents)}
-                </Text>
-                <Text style={{ opacity: 0.82, marginTop: 4 }}>
-                  Net: {formatUsd(conversion?.netAmount?.cents)}
-                </Text>
-                <Text style={{ opacity: 0.82, marginTop: 4 }}>
-                  XRP: {typeof conversion?.xrpAmount === "number" ? conversion.xrpAmount : "—"}
-                </Text>
-                <Text style={{ opacity: 0.62, marginTop: 8, fontSize: 12 }}>
-                  Internal status: {prettifyStatus(conversion?.status)}
-                </Text>
-              </View>
-
-              {!!conversion?.failureReason ? (
-                <SectionCard style={{ marginTop: 14 }}>
-                  <Text style={{ fontWeight: "800" }}>What happened</Text>
-                  <Text style={{ marginTop: 6, opacity: 0.8 }}>{conversion.failureReason}</Text>
-                </SectionCard>
-              ) : null}
-
-              {!!error ? <Text style={{ marginTop: 12, opacity: 0.75 }}>{error}</Text> : null}
-
-              {conversion?.requiresBank && !conversion?.isTerminal ? (
-                <PrimaryButton
-                  label="Link bank to continue"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(app)/bank/link",
-                      params: { conversionId },
-                    })
-                  }
-                  style={{ marginTop: 16 }}
-                />
-              ) : null}
-
-              {canViewReceipt ? (
-                <PrimaryButton
-                  label="View receipt"
-                  onPress={() =>
-                    router.replace({
-                      pathname: "/(app)/receipt/[id]",
-                      params: { id: conversion?.id ?? "" },
-                    })
-                  }
-                  style={{ marginTop: 12 }}
-                />
-              ) : null}
-
-              <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>
-                <PrimaryButton label="Refresh" onPress={refresh} style={{ flex: 1 }} />
-
-                <PrimaryButton
-                  label="Home"
-                  onPress={() => router.replace("/(app)")}
-                  style={{ flex: 1 }}
-                />
-              </View>
-            </>
-          )}
-        </SectionCard>
-
-        {mostRecentEvent ? <MostRecentUpdateCard event={mostRecentEvent} /> : null}
+        <ConversionHeroCard
+          loading={loading}
+          conversion={conversion}
+          headline={progressHeadline}
+          percent={progressPercent}
+          tone={progressTone}
+          eta={progressEta}
+          requiresAction={needsAction}
+          error={error}
+          onRefresh={refresh}
+          onGoHome={() => router.replace("/(app)")}
+          onLinkBank={() =>
+            router.push({
+              pathname: "/(app)/bank/link",
+              params: { conversionId },
+            })
+          }
+          onViewReceipt={() =>
+            router.replace({
+              pathname: "/(app)/receipt/[id]",
+              params: { id: conversion?.id ?? "" },
+            })
+          }
+        />
 
         <SectionCard style={{ marginTop: 16 }}>
           <Text style={{ fontSize: 17, fontWeight: "800" }}>Processing steps</Text>
@@ -226,6 +136,8 @@ export default function ConversionStatusScreen() {
             ))}
           </View>
         </SectionCard>
+
+        {mostRecentEvent ? <MostRecentUpdateCard event={mostRecentEvent} /> : null}
 
         <SectionCard style={{ marginTop: 16 }}>
           <Text style={{ fontSize: 17, fontWeight: "800" }}>Updates</Text>
