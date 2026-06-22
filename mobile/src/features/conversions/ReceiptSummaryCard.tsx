@@ -27,6 +27,7 @@ export function ReceiptSummaryCard({
   conversion,
   bankLabel,
   error,
+  receiptCopied,
   onHome,
   onBackToStatus,
   onStartAnother,
@@ -36,6 +37,7 @@ export function ReceiptSummaryCard({
   conversion: ConversionDto | null | undefined;
   bankLabel: string | null;
   error?: string | null;
+  receiptCopied: boolean;
   onHome: () => void;
   onBackToStatus: () => void;
   onStartAnother: () => void;
@@ -110,7 +112,40 @@ export function ReceiptSummaryCard({
 
       {!!error ? <Text style={{ marginTop: 14, opacity: 0.75 }}>{error}</Text> : null}
 
-      <PrimaryButton label="Share receipt" onPress={onShareReceipt} style={{ marginTop: 16 }} />
+      <PrimaryButton
+        label={receiptCopied ? "Copied" : "Share receipt"}
+        onPress={onShareReceipt}
+        style={{ marginTop: 16 }}
+      />
+
+      {receiptCopied ? (
+        <View
+          style={{
+            marginTop: 10,
+            padding: 12,
+            borderWidth: 1,
+            borderColor: "#333",
+            borderRadius: 12,
+          }}
+        >
+          <Text
+            style={{
+              fontWeight: "800",
+            }}
+          >
+            Receipt copied
+          </Text>
+
+          <Text
+            style={{
+              marginTop: 4,
+              opacity: 0.75,
+            }}
+          >
+            Receipt details have been copied to your clipboard.
+          </Text>
+        </View>
+      ) : null}
 
       <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
         <PrimaryButton label="Home" onPress={onHome} style={{ flex: 1 }} />

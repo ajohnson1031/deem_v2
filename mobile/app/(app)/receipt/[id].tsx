@@ -3,11 +3,11 @@ import { Alert, ScrollView, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FeedbackBanner, ScreenHeader } from "@/src/components/ui";
-import { ReceiptSummaryCard } from "@/src/features/conversions";
+import { ReceiptSummaryCard, shareReceiptText } from "@/src/features/conversions";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import type { ConversionTimelineItem } from "@/src/lib/contracts";
 import { useAuth } from "@/src/state/auth";
-import { shareReceiptText } from "@/src/features/conversions";
+import { useState } from "react";
 function findBankLabelFromTimeline(timeline: ConversionTimelineItem[]) {
   const bankEvent = [...timeline].reverse().find((event) => event?.kind === "bank");
 
@@ -20,6 +20,7 @@ function findBankLabelFromTimeline(timeline: ConversionTimelineItem[]) {
 }
 
 export default function ReceiptScreen() {
+  const [receiptCopied, setReceiptCopied] = useState<boolean>(false);
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -45,22 +46,20 @@ export default function ReceiptScreen() {
 
   async function onShareReceipt() {
     try {
-      const result = await shareReceiptText({
+      await shareReceiptText({
         conversion,
         bankLabel,
       });
 
-      Alert.alert(
-        "Receipt copied",
-        result.canOpenNativeShare
-          ? "Receipt details were copied. Native sharing can be added next with a file-based receipt."
-          : "Receipt details were copied to your clipboard.",
-      );
+      setReceiptCopied(true);
+
+      setTimeout(() => {
+        setReceiptCopied(false);
+      }, 2500);
     } catch (e: any) {
       Alert.alert("Share failed", e?.message ?? "Unable to share receipt.");
     }
   }
-
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
       <ScrollView
@@ -94,6 +93,7 @@ export default function ReceiptScreen() {
           loading={loading}
           conversion={conversion}
           bankLabel={bankLabel}
+          receiptCopied={receiptCopied}
           error={error}
           onHome={() => router.replace("/(app)")}
           onBackToStatus={() =>
