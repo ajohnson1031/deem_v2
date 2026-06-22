@@ -1,0 +1,15 @@
+{
+  "CREATED": "Less than 1 minute",
+  "BALANCE_VERIFIED": "Less than 1 minute",
+  "QUOTED": "Less than 1 minute",
+  "USER_CONFIRMED": "1–2 minutes",
+  "VALUE_CAPTURE_PENDING": "1–2 minutes",
+  "VALUE_CAPTURED": "1–2 minutes",
+  "XRP_PURCHASE_PENDING": "1–3 minutes",
+  "XRP_PURCHASED": "1–2 minutes",
+  "OFFRAMP_PENDING": "1–3 minutes",
+  "PAYOUT_PENDING": "1–5 minutes",
+  "COMPLETED": "Completed",
+  "FAILED": "Unable to estimate",
+  "CANCELED": "Canceled"
+}
