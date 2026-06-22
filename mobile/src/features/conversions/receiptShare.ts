@@ -1,5 +1,4 @@
 import * as Clipboard from "expo-clipboard";
-import * as Sharing from "expo-sharing";
 
 import type { ConversionDto } from "@/src/lib/contracts";
 
@@ -16,11 +15,5 @@ export async function shareReceiptText({
 
   await Clipboard.setStringAsync(text);
 
-  const available = await Sharing.isAvailableAsync();
-
-  return {
-    copied: true,
-    canOpenNativeShare: available,
-    text,
-  };
+  return true;
 }
