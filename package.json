@@ -26,7 +26,7 @@
     "infra:down": "docker compose -f backend/docker-compose.yml down",
     "db:migrate": "prisma migrate dev --config prisma.config.ts",
     "db:generate": "prisma generate --config prisma.config.ts",
-    "test": "yarn workspace backend test"
+    "test": "yarn workspace backend test && yarn workspace mobile test"
   },
   "lint-staged": {
     "*.{ts,tsx,js,json,md}": [
