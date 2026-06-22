@@ -1,0 +1,80 @@
+{
+  "status": {
+    "CREATED": {
+      "percent": 5,
+      "headline": "Conversion created",
+      "tone": "neutral"
+    },
+    "BALANCE_VERIFIED": {
+      "percent": 15,
+      "headline": "Balance verified",
+      "tone": "good"
+    },
+    "QUOTED": {
+      "percent": 20,
+      "headline": "Quote generated",
+      "tone": "good"
+    },
+    "USER_CONFIRMED": {
+      "percent": 30,
+      "headline": "Conversion confirmed",
+      "tone": "good"
+    },
+    "VALUE_CAPTURE_PENDING": {
+      "percent": 40,
+      "headline": "Capturing gift card value",
+      "tone": "neutral"
+    },
+    "VALUE_CAPTURED": {
+      "percent": 50,
+      "headline": "Gift card value secured",
+      "tone": "good"
+    },
+    "XRP_PURCHASE_PENDING": {
+      "percent": 60,
+      "headline": "Purchasing XRP",
+      "tone": "neutral"
+    },
+    "XRP_PURCHASED": {
+      "percent": 70,
+      "headline": "XRP purchased",
+      "tone": "good"
+    },
+    "OFFRAMP_PENDING": {
+      "percent": 80,
+      "headline": "Preparing cashout",
+      "tone": "neutral"
+    },
+    "PAYOUT_PENDING": {
+      "percent": 90,
+      "headline": "Preparing payout",
+      "tone": "neutral"
+    },
+    "COMPLETED": {
+      "percent": 100,
+      "headline": "Conversion complete",
+      "tone": "good"
+    },
+    "FAILED": {
+      "percent": 100,
+      "headline": "Conversion failed",
+      "tone": "bad"
+    },
+    "CANCELED": {
+      "percent": 100,
+      "headline": "Conversion canceled",
+      "tone": "warn"
+    }
+  },
+  "special": {
+    "default": {
+      "percent": 0,
+      "headline": "Preparing conversion",
+      "tone": "neutral"
+    },
+    "waitingForBank": {
+      "headline": "Waiting for bank account",
+      "tone": "warn"
+    }
+  }
+}
