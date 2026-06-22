@@ -9,6 +9,7 @@ import { useAuth } from "@/src/state/auth";
 
 import {
   ConversionHeroCard,
+  ConversionStateCard,
   MostRecentUpdateCard,
   StepRow,
   TimelineCard,
@@ -93,30 +94,58 @@ export default function ConversionStatusScreen() {
           </View>
         ) : null}
 
-        <ConversionHeroCard
-          loading={loading}
-          conversion={conversion}
-          headline={progressHeadline}
-          percent={progressPercent}
-          tone={progressTone}
-          eta={progressEta}
-          requiresAction={needsAction}
-          error={error}
-          onRefresh={refresh}
-          onGoHome={() => router.replace("/(app)")}
-          onLinkBank={() =>
-            router.push({
-              pathname: "/(app)/bank/link",
-              params: { conversionId },
-            })
-          }
-          onViewReceipt={() =>
-            router.replace({
-              pathname: "/(app)/receipt/[id]",
-              params: { id: conversion?.id ?? "" },
-            })
-          }
-        />
+        {!conversionId ? (
+          <ConversionStateCard
+            title="Missing conversion"
+            message="We couldn’t find a conversion ID for this screen."
+            tone="warn"
+            primaryLabel="Go home"
+            onPrimary={() => router.replace("/(app)")}
+          />
+        ) : !loading && error && !conversion ? (
+          <ConversionStateCard
+            title="Unable to load conversion"
+            message={error}
+            tone="bad"
+            primaryLabel="Try again"
+            onPrimary={refresh}
+            secondaryLabel="Go home"
+            onSecondary={() => router.replace("/(app)")}
+          />
+        ) : !loading && !conversion ? (
+          <ConversionStateCard
+            title="Conversion unavailable"
+            message="This conversion could not be found or is no longer available."
+            tone="warn"
+            primaryLabel="Go home"
+            onPrimary={() => router.replace("/(app)")}
+          />
+        ) : (
+          <ConversionHeroCard
+            loading={loading}
+            conversion={conversion}
+            headline={progressHeadline}
+            percent={progressPercent}
+            tone={progressTone}
+            eta={progressEta}
+            requiresAction={needsAction}
+            error={error}
+            onRefresh={refresh}
+            onGoHome={() => router.replace("/(app)")}
+            onLinkBank={() =>
+              router.push({
+                pathname: "/(app)/bank/link",
+                params: { conversionId },
+              })
+            }
+            onViewReceipt={() =>
+              router.replace({
+                pathname: "/(app)/receipt/[id]",
+                params: { id: conversion?.id ?? "" },
+              })
+            }
+          />
+        )}
 
         <SectionCard style={{ marginTop: 16 }}>
           <Text style={{ fontSize: 17, fontWeight: "800" }}>Processing steps</Text>
@@ -159,9 +188,11 @@ export default function ConversionStatusScreen() {
             ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
             renderItem={({ item }) => <TimelineCard event={item} />}
             ListEmptyComponent={
-              <View style={{ paddingVertical: 12, alignItems: "center" }}>
-                <Text style={{ opacity: 0.7 }}>No updates yet.</Text>
-              </View>
+              <ConversionStateCard
+                title="No updates yet"
+                message="Processing updates will appear here as this conversion moves through each stage."
+                tone="neutral"
+              />
             }
           />
         </SectionCard>

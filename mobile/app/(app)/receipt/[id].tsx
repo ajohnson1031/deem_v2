@@ -3,7 +3,11 @@ import { Alert, ScrollView, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FeedbackBanner, ScreenHeader } from "@/src/components/ui";
-import { ReceiptSummaryCard, shareReceiptText } from "@/src/features/conversions";
+import {
+  ConversionStateCard,
+  ReceiptSummaryCard,
+  shareReceiptText,
+} from "@/src/features/conversions";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import type { ConversionTimelineItem } from "@/src/lib/contracts";
 import { useAuth } from "@/src/state/auth";
@@ -28,7 +32,7 @@ export default function ReceiptScreen() {
   const conversionId = params.id ?? "";
   const { token } = useAuth();
 
-  const { data, loading, error } = useConversionTimeline({
+  const { data, loading, error, refresh } = useConversionTimeline({
     token: token ?? "",
     conversionId,
     enabled: Boolean(token && conversionId),
@@ -89,22 +93,50 @@ export default function ReceiptScreen() {
           </View>
         ) : null}
 
-        <ReceiptSummaryCard
-          loading={loading}
-          conversion={conversion}
-          bankLabel={bankLabel}
-          receiptCopied={receiptCopied}
-          error={error}
-          onHome={() => router.replace("/(app)")}
-          onBackToStatus={() =>
-            router.replace({
-              pathname: "/(app)/conversions/[id]",
-              params: { id: conversionId },
-            })
-          }
-          onStartAnother={() => router.replace("/(app)/add-card")}
-          onShareReceipt={onShareReceipt}
-        />
+        {!conversionId ? (
+          <ConversionStateCard
+            title="Missing receipt"
+            message="We couldn’t find a conversion ID for this receipt."
+            tone="warn"
+            primaryLabel="Go home"
+            onPrimary={() => router.replace("/(app)")}
+          />
+        ) : !loading && error && !conversion ? (
+          <ConversionStateCard
+            title="Unable to load receipt"
+            message={error}
+            tone="bad"
+            primaryLabel="Try again"
+            onPrimary={refresh}
+            secondaryLabel="Go home"
+            onSecondary={() => router.replace("/(app)")}
+          />
+        ) : !loading && !conversion ? (
+          <ConversionStateCard
+            title="Receipt unavailable"
+            message="This receipt could not be found or is no longer available."
+            tone="warn"
+            primaryLabel="Go home"
+            onPrimary={() => router.replace("/(app)")}
+          />
+        ) : (
+          <ReceiptSummaryCard
+            loading={loading}
+            conversion={conversion}
+            bankLabel={bankLabel}
+            error={error}
+            receiptCopied={receiptCopied}
+            onHome={() => router.replace("/(app)")}
+            onBackToStatus={() =>
+              router.replace({
+                pathname: "/(app)/conversions/[id]",
+                params: { id: conversionId },
+              })
+            }
+            onStartAnother={() => router.replace("/(app)/add-card")}
+            onShareReceipt={onShareReceipt}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
