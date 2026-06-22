@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -60,7 +60,7 @@ export default function QuoteConfirmScreen() {
 
   const amountCents = useMemo(() => centsFromUsdString(amountUsd), [amountUsd]);
 
-  async function loadBanks() {
+  const loadBanks = useCallback(async () => {
     if (!token) return;
 
     setBanksLoading(true);
@@ -82,17 +82,17 @@ export default function QuoteConfirmScreen() {
     } finally {
       setBanksLoading(false);
     }
-  }
+  }, [token]);
 
   useEffect(() => {
     loadBanks();
-  }, [token]);
+  }, [loadBanks]);
 
   useEffect(() => {
     if (params.refreshBanks === "1") {
       loadBanks();
     }
-  }, [params.refreshBanks]);
+  }, [params.refreshBanks, loadBanks]);
 
   async function onGetQuote() {
     if (!token) return;
