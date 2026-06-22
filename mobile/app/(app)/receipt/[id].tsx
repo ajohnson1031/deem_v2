@@ -7,7 +7,7 @@ import { ReceiptSummaryCard } from "@/src/features/conversions";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import type { ConversionTimelineItem } from "@/src/lib/contracts";
 import { useAuth } from "@/src/state/auth";
-
+import { shareReceiptText } from "@/src/features/conversions";
 function findBankLabelFromTimeline(timeline: ConversionTimelineItem[]) {
   const bankEvent = [...timeline].reverse().find((event) => event?.kind === "bank");
 
@@ -43,8 +43,22 @@ export default function ReceiptScreen() {
     !conversion?.failureReason &&
     conversion?.status !== "FAILED";
 
-  function onShareReceipt() {
-    Alert.alert("Share receipt", "Receipt sharing will be added in a later pass.");
+  async function onShareReceipt() {
+    try {
+      const result = await shareReceiptText({
+        conversion,
+        bankLabel,
+      });
+
+      Alert.alert(
+        "Receipt copied",
+        result.canOpenNativeShare
+          ? "Receipt details were copied. Native sharing can be added next with a file-based receipt."
+          : "Receipt details were copied to your clipboard.",
+      );
+    } catch (e: any) {
+      Alert.alert("Share failed", e?.message ?? "Unable to share receipt.");
+    }
   }
 
   return (
