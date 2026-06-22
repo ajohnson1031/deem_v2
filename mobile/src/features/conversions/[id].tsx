@@ -4,10 +4,13 @@ import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from "
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
+  getProgressEta,
   getProgressHeadline,
   getProgressPercent,
   getProgressTone,
+  ProgressEtaCard,
   ProgressSummaryCard,
+  requiresUserAction,
 } from "@/src/features/conversions";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import { useAuth } from "@/src/state/auth";
@@ -42,6 +45,8 @@ export default function ConversionStatusScreen() {
   const progressPercent = getProgressPercent(conversion);
   const progressHeadline = getProgressHeadline(conversion, timeline);
   const progressTone = getProgressTone(conversion);
+  const progressEta = getProgressEta(conversion, timeline);
+  const needsAction = requiresUserAction(conversion, timeline);
 
   const percent =
     typeof conversion?.processingPercent === "number" ? conversion.processingPercent : 0;
@@ -244,6 +249,8 @@ export default function ConversionStatusScreen() {
           percent={progressPercent}
           tone={progressTone}
         />
+
+        <ProgressEtaCard eta={progressEta} requiresAction={needsAction} />
 
         <View
           style={{
