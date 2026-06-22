@@ -2,6 +2,7 @@ import type { ConversionDto, ConversionTimelineItem } from "@/src/lib/contracts"
 
 import { formatDateTime, formatUsd, prettifyStatus } from "@/src/lib/format";
 import { shortProviderName } from "./formatters";
+import timelineCopy from "./timelineCopy.json";
 
 export type StepState = "done" | "current" | "pending";
 
@@ -18,6 +19,66 @@ export type EventCard = {
   detail?: string | null;
   severity?: "neutral" | "good" | "warn" | "bad";
 };
+
+const STATUS_COPY = timelineCopy.status as Record<
+  string,
+  {
+    title: string;
+    subtitle: string;
+    severity?: EventCard["severity"];
+  }
+>;
+
+const STEP_COPY = timelineCopy.step as Record<
+  string,
+  {
+    title: string;
+    subtitle: string;
+  }
+>;
+
+const PROVIDER_OP_COPY = timelineCopy.provider as Record<
+  string,
+  {
+    title: string;
+    pending: string;
+    success: string;
+    fail: string;
+  }
+>;
+
+function eventTime(event: ConversionTimelineItem) {
+  return event?.at ? formatDateTime(event.at) : "";
+}
+
+function eventRefDetail(event: ConversionTimelineItem, at: string) {
+  if (event?.providerRef) return `Reference: ${event.providerRef} • ${at}`;
+  return at;
+}
+
+function statusCopy(status?: string | null) {
+  if (!status) return null;
+  return STATUS_COPY[status] ?? null;
+}
+
+function stepCopy(step?: string | null) {
+  if (!step) return null;
+  return STEP_COPY[step] ?? null;
+}
+
+function providerCopy(op?: string | null) {
+  if (!op) return null;
+  return PROVIDER_OP_COPY[op] ?? null;
+}
+
+function providerResult(event: ConversionTimelineItem) {
+  const raw = event?.result ? String(event.result).toLowerCase() : null;
+
+  if (raw === "ok" || raw === "success" || raw === "succeeded") return "success";
+  if (raw === "fail" || raw === "failed" || raw === "error") return "fail";
+
+  return "pending";
+}
 
 export function buildProgressSteps(
   conversion: ConversionDto | null | undefined,
@@ -42,17 +103,29 @@ export function buildProgressSteps(
 
   const quoteConfirmedDone = hasStatus("USER_CONFIRMED") || status !== "" || timeline.length > 0;
 
+  const valueCapturedDone =
+    hasStatus("VALUE_CAPTURED") ||
+    hasEventType("STEP_DONE_VALUE_CAPTURE") ||
+    [
+      "VALUE_CAPTURED",
+      "XRP_PURCHASE_PENDING",
+      "XRP_PURCHASED",
+      "OFFRAMP_PENDING",
+      "PAYOUT_PENDING",
+      "COMPLETED",
+    ].includes(status);
+
   const purchaseDone =
     hasStatus("XRP_PURCHASED") ||
-    hasEventType("STEP_DONE_PURCHASE") ||
-    hasEventType("STEP_DONE_XRP_PURCHASE") ||
-    hasEventType("STEP_DONE_SWAP") ||
-    ["XRP_PURCHASED", "PAYOUT_PENDING", "PAYOUT_SUBMITTED", "COMPLETED"].includes(status);
+    hasEventType("STEP_DONE_XRP_BUY") ||
+    ["XRP_PURCHASED", "OFFRAMP_PENDING", "PAYOUT_PENDING", "COMPLETED"].includes(status);
 
-  const payoutSubmittedDone =
-    hasStatus("PAYOUT_SUBMITTED") ||
-    hasEventType("STEP_DONE_PAYOUT") ||
-    ["PAYOUT_SUBMITTED", "COMPLETED"].includes(status);
+  const offRampDone =
+    hasStatus("PAYOUT_PENDING") ||
+    hasEventType("STEP_DONE_XRP_SELL") ||
+    ["PAYOUT_PENDING", "COMPLETED"].includes(status);
+
+  const payoutDone = hasEventType("STEP_DONE_PAYOUT") || status === "COMPLETED";
 
   const completedDone = hasStatus("COMPLETED") || status === "COMPLETED";
 
@@ -64,36 +137,48 @@ export function buildProgressSteps(
       state: quoteConfirmedDone ? "done" : "pending",
     },
     {
+      key: "capture",
+      title: "Gift card value secured",
+      subtitle: valueCapturedDone
+        ? "The gift card value has been captured."
+        : "We’re securing the approved gift card balance.",
+      state: valueCapturedDone ? "done" : quoteConfirmedDone ? "current" : "pending",
+    },
+    {
       key: "purchase",
-      title: "XRP purchase in progress",
+      title: "XRP purchase",
       subtitle: purchaseDone
-        ? "The asset purchase step has completed."
-        : "We are pricing and executing the conversion.",
-      state: purchaseDone ? "done" : quoteConfirmedDone ? "current" : "pending",
+        ? "The XRP purchase step completed."
+        : "We’re converting the captured value into XRP.",
+      state: purchaseDone ? "done" : valueCapturedDone ? "current" : "pending",
+    },
+    {
+      key: "offramp",
+      title: "Cashout conversion",
+      subtitle: offRampDone
+        ? "The XRP cashout conversion completed."
+        : "We’re preparing the value for bank payout.",
+      state: offRampDone ? "done" : purchaseDone ? "current" : "pending",
     },
     {
       key: "bank",
-      title: "Bank required for payout",
+      title: "Bank destination",
       subtitle: hasBankAttached
         ? "A bank account is attached for cashout."
         : hasReachedWaitingForBank
           ? "We’re waiting for you to link a bank account."
-          : "This step will be used only if payout needs a destination account.",
+          : "A payout destination may be needed before cashout.",
       state: hasBankAttached ? "done" : hasReachedWaitingForBank ? "current" : "pending",
     },
     {
       key: "payout",
-      title: "Preparing payout",
-      subtitle: payoutSubmittedDone
+      title: "Bank payout",
+      subtitle: payoutDone
         ? "Your payout has been submitted."
         : hasBankAttached
           ? "We’re preparing the transfer to your linked bank."
           : "Payout starts after a bank account is attached.",
-      state: payoutSubmittedDone
-        ? "done"
-        : hasBankAttached && !completedDone
-          ? "current"
-          : "pending",
+      state: payoutDone ? "done" : hasBankAttached && offRampDone ? "current" : "pending",
     },
     {
       key: "complete",
@@ -101,9 +186,9 @@ export function buildProgressSteps(
       subtitle: failed
         ? (conversion?.failureReason ?? "Something went wrong during processing.")
         : completedDone
-          ? "Funds processing has finished."
+          ? "The conversion flow is finished."
           : "Finalizing the transaction.",
-      state: completedDone || failed ? "done" : payoutSubmittedDone ? "current" : "pending",
+      state: completedDone || failed ? "done" : payoutDone ? "current" : "pending",
     },
   ];
 
@@ -117,6 +202,7 @@ export function buildProgressSteps(
           state: "done" as StepState,
         };
       }
+
       return step;
     });
   }
@@ -124,84 +210,152 @@ export function buildProgressSteps(
   return steps;
 }
 
-export function eventToCard(e: ConversionTimelineItem): EventCard {
-  const at = e?.at ? formatDateTime(e.at) : "";
-  const kind = e?.kind ?? "misc";
+export function eventToCard(event: ConversionTimelineItem): EventCard {
+  const at = eventTime(event);
+  const kind = event?.kind ?? "misc";
 
   if (kind === "status") {
-    const to = e?.to ? prettifyStatus(e.to) : "Updated";
+    const copy = statusCopy(event?.to);
+
+    if (copy) {
+      return {
+        title: copy.title,
+        subtitle: copy.subtitle,
+        detail: event?.from
+          ? `Moved from ${prettifyStatus(event.from)} to ${prettifyStatus(event.to)} • ${at}`
+          : at,
+        severity: copy.severity ?? "neutral",
+      };
+    }
+
+    const to = event?.to ? prettifyStatus(event.to) : "Updated";
+
     return {
       title: `Status updated: ${to}`,
-      subtitle: "We moved to the next stage of processing.",
+      subtitle: "This conversion moved to the next processing stage.",
       detail: at,
       severity: "neutral",
     };
   }
 
   if (kind === "step") {
-    const step = e?.step ? prettifyStatus(e.step) : "Step";
+    const copy = stepCopy(event?.step);
+
+    if (copy) {
+      return {
+        title: copy.title,
+        subtitle: copy.subtitle,
+        detail: at,
+        severity: "good",
+      };
+    }
+
+    const step = event?.step ? prettifyStatus(event.step) : "Step";
+
     return {
-      title: `Step completed: ${step}`,
-      subtitle: "This part of the pipeline finished successfully.",
+      title: `${step} completed`,
+      subtitle: "This part of the conversion finished successfully.",
       detail: at,
       severity: "good",
     };
   }
 
   if (kind === "action") {
-    const title = e?.title || "Action required";
-    const msg =
-      e?.message || e?.reason || "We need a bank account linked before we can send your payout.";
+    const title = event?.title || "Bank account needed";
+    const message =
+      event?.message ||
+      event?.msg ||
+      event?.reason ||
+      "Link a bank account so we can continue your cashout.";
+
     return {
       title,
-      subtitle: msg,
+      subtitle: message,
       detail: at,
       severity: "warn",
     };
   }
 
   if (kind === "bank") {
-    const label = e?.displayLabel || e?.bankLabel || (e?.masked ? `•••• ${e.masked}` : null);
+    const label =
+      event?.displayLabel || event?.bankLabel || (event?.masked ? `•••• ${event.masked}` : null);
+
     return {
       title: "Bank account linked",
-      subtitle: label ? `Payout destination: ${label}` : "Your payout destination is now attached.",
+      subtitle: label
+        ? `Your payout destination is ${label}.`
+        : "Your payout destination is now attached.",
       detail: at,
       severity: "good",
     };
   }
 
   if (kind === "provider") {
-    const provider = shortProviderName(e?.provider);
-    const op = e?.op ? prettifyStatus(String(e.op)) : "operation";
-    const result =
-      e?.result === "ok" || e?.result === "OK" ? "Succeeded" : e?.result ? String(e.result) : null;
-    const reason = e?.reason ? String(e.reason) : null;
+    const copy = providerCopy(event?.op);
+    const result = providerResult(event);
+    const reason = event?.reason ? String(event.reason) : null;
+
+    if (copy) {
+      return {
+        title: copy.title,
+        subtitle: reason ? `${copy.fail} Reason: ${reason}` : copy[result],
+        detail: eventRefDetail(event, at),
+        severity: result === "fail" || reason ? "warn" : result === "success" ? "good" : "neutral",
+      };
+    }
+
+    const provider = shortProviderName(event?.provider);
+    const op = event?.op ? prettifyStatus(String(event.op)) : "operation";
 
     return {
-      title: `Provider check: ${op}`,
+      title: `Processing partner update: ${op}`,
       subtitle: reason
         ? `${provider}: ${reason}`
-        : result
-          ? `${provider}: ${result}`
+        : result === "success"
+          ? `${provider}: completed successfully.`
           : `${provider}: processing…`,
-      detail: e?.providerRef ? `Ref: ${e.providerRef} • ${at}` : at,
-      severity: reason ? "warn" : "neutral",
+      detail: eventRefDetail(event, at),
+      severity: reason ? "warn" : result === "success" ? "good" : "neutral",
     };
   }
 
   if (kind === "ledger") {
-    const action = e?.action ? prettifyStatus(String(e.action)) : "Ledger update";
-    const amount = e?.amountCents != null ? formatUsd(Number(e.amountCents)) : null;
+    const op = event?.op ? String(event.op).toUpperCase() : "";
+    const amount = event?.amountCents != null ? formatUsd(Number(event.amountCents)) : null;
+
+    if (op === "CREDIT") {
+      return {
+        title: "Wallet credited",
+        subtitle: amount
+          ? `A ${amount} credit was recorded for this conversion.`
+          : "The XRP value was credited to the custodial wallet.",
+        detail: at,
+        severity: "good",
+      };
+    }
+
+    if (op === "DEBIT") {
+      return {
+        title: "Wallet debited for payout",
+        subtitle: amount
+          ? `A ${amount} debit was recorded for cashout.`
+          : "The XRP value was debited as part of the cashout flow.",
+        detail: at,
+        severity: "neutral",
+      };
+    }
+
     return {
-      title: `Ledger: ${action}`,
-      subtitle: amount ? `Recorded: ${amount}` : "Funds movement was recorded internally.",
+      title: "Wallet ledger updated",
+      subtitle: "A funds movement was recorded internally.",
       detail: at,
       severity: "neutral",
     };
   }
 
   if (kind === "error") {
-    const reason = e?.reason ? String(e.reason) : "Unknown error";
+    const reason = event?.reason ? String(event.reason) : "Unknown error";
+
     return {
       title: "Conversion failed",
       subtitle: reason,
@@ -211,16 +365,27 @@ export function eventToCard(e: ConversionTimelineItem): EventCard {
   }
 
   if (kind === "job_error") {
-    const err = e?.error ? String(e.error) : "Worker job error";
+    const err = event?.error ? String(event.error) : "Worker job error";
+
     return {
-      title: "Processing error",
-      subtitle: "We hit an internal error while processing. Retrying may occur automatically.",
+      title: "Processing retry needed",
+      subtitle: "We hit an internal processing error. The system may retry automatically.",
       detail: `${err}\n\n${at}`,
       severity: "bad",
     };
   }
 
-  const type = e?.type ? prettifyStatus(String(e.type)) : "Event";
+  if (event?.type === "JOB_COMPLETED") {
+    return {
+      title: "Processing job completed",
+      subtitle: "The background processor finished this run.",
+      detail: at,
+      severity: "neutral",
+    };
+  }
+
+  const type = event?.type ? prettifyStatus(String(event.type)) : "Event";
+
   return {
     title: type,
     subtitle: "Processing update recorded.",

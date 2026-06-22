@@ -1,0 +1,117 @@
+{
+  "status": {
+    "CREATED": {
+      "title": "Conversion created",
+      "subtitle": "We created a secure conversion record for this gift card.",
+      "severity": "neutral"
+    },
+    "BALANCE_VERIFIED": {
+      "title": "Balance verified",
+      "subtitle": "We confirmed the available value on your gift card.",
+      "severity": "good"
+    },
+    "QUOTED": {
+      "title": "Quote generated",
+      "subtitle": "Your conversion quote is ready for review.",
+      "severity": "good"
+    },
+    "USER_CONFIRMED": {
+      "title": "Conversion confirmed",
+      "subtitle": "You accepted the quote and processing has started.",
+      "severity": "good"
+    },
+    "VALUE_CAPTURE_PENDING": {
+      "title": "Capturing gift card value",
+      "subtitle": "We’re securing the approved gift card balance before conversion.",
+      "severity": "neutral"
+    },
+    "VALUE_CAPTURED": {
+      "title": "Gift card value captured",
+      "subtitle": "The gift card value was successfully captured for conversion.",
+      "severity": "good"
+    },
+    "XRP_PURCHASE_PENDING": {
+      "title": "Preparing XRP purchase",
+      "subtitle": "We’re preparing to convert the captured value into XRP.",
+      "severity": "neutral"
+    },
+    "XRP_PURCHASED": {
+      "title": "XRP purchase completed",
+      "subtitle": "We successfully converted the captured value into XRP.",
+      "severity": "good"
+    },
+    "OFFRAMP_PENDING": {
+      "title": "Preparing cashout",
+      "subtitle": "We’re preparing the off-ramp step for your payout.",
+      "severity": "neutral"
+    },
+    "PAYOUT_PENDING": {
+      "title": "Preparing payout",
+      "subtitle": "We’re getting your cashout ready for your linked bank account.",
+      "severity": "neutral"
+    },
+    "COMPLETED": {
+      "title": "Conversion complete",
+      "subtitle": "Your conversion and payout flow finished successfully.",
+      "severity": "good"
+    },
+    "FAILED": {
+      "title": "Conversion failed",
+      "subtitle": "Something went wrong while processing this conversion.",
+      "severity": "bad"
+    },
+    "CANCELED": {
+      "title": "Conversion canceled",
+      "subtitle": "This conversion was canceled before completion.",
+      "severity": "warn"
+    }
+  },
+  "step": {
+    "KYC": {
+      "title": "Identity check passed",
+      "subtitle": "Your account is eligible to continue this conversion."
+    },
+    "VALUE_CAPTURE": {
+      "title": "Gift card value secured",
+      "subtitle": "The gift card value has been captured and is ready for conversion."
+    },
+    "XRP_BUY": {
+      "title": "XRP purchase confirmed",
+      "subtitle": "The XRP purchase step completed successfully."
+    },
+    "XRP_SELL": {
+      "title": "XRP sold for cashout",
+      "subtitle": "The XRP position was converted for payout processing."
+    },
+    "PAYOUT": {
+      "title": "Payout submitted",
+      "subtitle": "Your payout was submitted to the linked bank destination."
+    }
+  },
+  "provider": {
+    "capture_value": {
+      "title": "Gift card processor update",
+      "pending": "The gift card processor is validating and capturing the card value.",
+      "success": "The gift card processor captured the approved card value.",
+      "fail": "The gift card processor could not capture the card value."
+    },
+    "buy_xrp": {
+      "title": "XRP purchase update",
+      "pending": "The crypto provider is processing the XRP purchase.",
+      "success": "The crypto provider completed the XRP purchase.",
+      "fail": "The crypto provider could not complete the XRP purchase."
+    },
+    "sell_xrp": {
+      "title": "Cashout conversion update",
+      "pending": "The crypto provider is preparing the XRP cashout conversion.",
+      "success": "The crypto provider completed the XRP cashout conversion.",
+      "fail": "The crypto provider could not complete the cashout conversion."
+    },
+    "ach_payout": {
+      "title": "Bank payout update",
+      "pending": "The payout provider is preparing the ACH transfer.",
+      "success": "The payout provider submitted the ACH transfer.",
+      "fail": "The payout provider could not submit the ACH transfer."
+    }
+  }
+}
