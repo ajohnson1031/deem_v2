@@ -1,0 +1,33 @@
+{
+  "validation": {
+    "missingGiftCard": {
+      "title": "Missing gift card",
+      "message": "No gift card was provided for this quote. Go back and add a card again."
+    },
+    "amountRequired": {
+      "title": "Enter an amount",
+      "message": "Enter an amount greater than $0.00 before requesting a quote."
+    },
+    "amountBelowMin": {
+      "title": "Amount below minimum",
+      "message": "The minimum conversion amount is {{minAmount}}."
+    },
+    "amountAboveMax": {
+      "title": "Amount above maximum",
+      "message": "The maximum conversion amount is {{maxAmount}}."
+    }
+  },
+  "summary": {
+    "title": "Quote Summary",
+    "fallbackSubtitle": "Review your quote details, then confirm to start the conversion.",
+    "confirmLabel": "Confirm & Start"
+  },
+  "bank": {
+    "title": "Cashout destination",
+    "subtitle": "Select a bank now to avoid pausing later, or continue without one and link it during payout.",
+    "emptyTitle": "No banks linked yet.",
+    "emptyMessage": "You can link a bank now or continue without one and add it later if payout needs a destination.",
+    "selectedTitle": "Selected destination",
+    "withoutBankLabel": "Continue without bank"
+  }
+}

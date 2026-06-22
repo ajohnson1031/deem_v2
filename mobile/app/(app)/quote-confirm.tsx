@@ -21,13 +21,20 @@ import {
   SectionCard,
 } from "@/src/components/ui";
 import {
+  QuoteSummaryCard,
   centsFromUsdString,
   formatUsdFromCents,
   usdStringFromCents,
-} from "@/src/features/quotes/quoteConfirm";
+  validateQuoteRequest,
+} from "@/src/features/quotes";
 import type { BankAccountDto, QuoteResponse } from "@/src/lib/contracts";
 import { getAppErrorCopy } from "@/src/lib/errors";
 import { useAuth } from "@/src/state/auth";
+
+type InlineQuoteError = {
+  title: string;
+  message: string;
+};
 
 export default function QuoteConfirmScreen() {
   const router = useRouter();
@@ -53,6 +60,7 @@ export default function QuoteConfirmScreen() {
   const [loadingConvert, setLoadingConvert] = useState(false);
 
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
+  const [quoteError, setQuoteError] = useState<InlineQuoteError | null>(null);
 
   const [banksLoading, setBanksLoading] = useState(false);
   const [banks, setBanks] = useState<BankAccountDto[]>([]);
@@ -97,16 +105,18 @@ export default function QuoteConfirmScreen() {
   async function onGetQuote() {
     if (!token) return;
 
-    if (!giftCardId) {
-      Alert.alert("Missing gift card", "No gift card was provided for this quote.");
+    const validation = validateQuoteRequest({
+      giftCardId,
+      amountCents,
+    });
+
+    if (!validation.ok) {
+      setQuote(null);
+      setQuoteError(validation.error);
       return;
     }
 
-    if (!amountCents || amountCents <= 0) {
-      Alert.alert("Invalid amount", "Enter an amount greater than $0.00.");
-      return;
-    }
-
+    setQuoteError(null);
     setLoadingQuote(true);
 
     try {
@@ -121,7 +131,12 @@ export default function QuoteConfirmScreen() {
       setQuote(response);
     } catch (e: any) {
       const copy = getAppErrorCopy(e, "Quote failed");
-      Alert.alert(copy.title, copy.message);
+
+      setQuote(null);
+      setQuoteError({
+        title: copy.title,
+        message: copy.message,
+      });
     } finally {
       setLoadingQuote(false);
     }
@@ -131,7 +146,10 @@ export default function QuoteConfirmScreen() {
     if (!token) return;
 
     if (!quote?.quote?.id) {
-      Alert.alert("Missing quote", "Please generate a quote first.");
+      setQuoteError({
+        title: "Missing quote",
+        message: "Please generate a quote first.",
+      });
       return;
     }
 
@@ -161,9 +179,10 @@ export default function QuoteConfirmScreen() {
     }
   }
 
-  const selectedBank = banks.find((b) => b.id === selectedBankId) ?? null;
+  const selectedBank = banks.find((bank) => bank.id === selectedBankId) ?? null;
   const showBankLinkedBanner = params.bankLinked === "1";
   const showQuoteReadyBanner = Boolean(quote);
+  const canRequestQuote = Boolean(token && giftCardId && amountCents > 0);
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
@@ -182,15 +201,23 @@ export default function QuoteConfirmScreen() {
         />
 
         {showBankLinkedBanner ? (
-          <FeedbackBanner
-            title="Bank linked"
-            message="Your bank account was linked successfully and is now available as a cashout destination."
-            tone="success"
-          />
+          <View style={{ marginTop: 16 }}>
+            <FeedbackBanner
+              title="Bank linked"
+              message="Your bank account was linked successfully and is now available as a cashout destination."
+              tone="success"
+            />
+          </View>
+        ) : null}
+
+        {quoteError ? (
+          <View style={{ marginTop: 16 }}>
+            <FeedbackBanner title={quoteError.title} message={quoteError.message} tone="warn" />
+          </View>
         ) : null}
 
         {showQuoteReadyBanner ? (
-          <View style={{ marginTop: showBankLinkedBanner ? 12 : 16 }}>
+          <View style={{ marginTop: 16 }}>
             <FeedbackBanner
               title="Quote ready"
               message="Your quote is ready to review. If everything looks good, confirm to start the conversion."
@@ -206,7 +233,8 @@ export default function QuoteConfirmScreen() {
             value={amountUsd}
             onChangeText={(text) => {
               setAmountUsd(text);
-              if (quote) setQuote(null);
+              setQuote(null);
+              setQuoteError(null);
             }}
             keyboardType="decimal-pad"
             placeholder="25.00"
@@ -225,9 +253,10 @@ export default function QuoteConfirmScreen() {
         </SectionCard>
 
         <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "800" }}>Cashout destination (optional)</Text>
+          <Text style={{ fontWeight: "800" }}>Cashout destination</Text>
           <Text style={{ marginTop: 6, opacity: 0.72, lineHeight: 20 }}>
-            If you select a bank now, the payout can continue without pausing later.
+            Select a bank now to avoid pausing later, or continue without one and link it during
+            payout.
           </Text>
 
           {banksLoading ? (
@@ -237,7 +266,13 @@ export default function QuoteConfirmScreen() {
             </View>
           ) : banks.length === 0 ? (
             <>
-              <Text style={{ marginTop: 10, opacity: 0.7 }}>No banks linked yet.</Text>
+              <SectionCard style={{ marginTop: 12 }}>
+                <Text style={{ fontWeight: "800" }}>No banks linked yet.</Text>
+                <Text style={{ marginTop: 6, opacity: 0.75, lineHeight: 20 }}>
+                  You can link a bank now or continue without one and add it later if payout needs a
+                  destination.
+                </Text>
+              </SectionCard>
 
               <PrimaryButton
                 label="Link a bank"
@@ -309,60 +344,18 @@ export default function QuoteConfirmScreen() {
         <PrimaryButton
           label="Get Quote"
           onPress={onGetQuote}
-          disabled={loadingQuote || loadingConvert}
+          disabled={!canRequestQuote || loadingQuote || loadingConvert}
           loading={loadingQuote}
           style={{ marginTop: 18 }}
         />
 
         {quote ? (
-          <SectionCard style={{ marginTop: 16 }}>
-            <Text style={{ fontSize: 16, fontWeight: "800" }}>Quote Summary</Text>
-
-            <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
-              {quote.ui?.subtitle ??
-                "Review your quote details, then confirm to start the conversion."}
-            </Text>
-
-            <View style={{ marginTop: 12 }}>
-              <Text style={{ opacity: 0.85 }}>Quote ID: {quote.quote.id}</Text>
-
-              {typeof quote.quote.inputCents === "number" ? (
-                <Text style={{ marginTop: 6, opacity: 0.85 }}>
-                  Input: {formatUsdFromCents(quote.quote.inputCents)}
-                </Text>
-              ) : (
-                <Text style={{ marginTop: 6, opacity: 0.85 }}>
-                  Input: {formatUsdFromCents(amountCents)}
-                </Text>
-              )}
-
-              {typeof quote.quote.outputXrp === "number" ? (
-                <Text style={{ marginTop: 6, opacity: 0.85 }}>
-                  Estimated XRP: {quote.quote.outputXrp}
-                </Text>
-              ) : null}
-
-              {quote.ui?.feeLabel ? (
-                <Text style={{ marginTop: 6, opacity: 0.85 }}>Fee: {quote.ui.feeLabel}</Text>
-              ) : null}
-
-              {quote.ui?.rateLabel ? (
-                <Text style={{ marginTop: 6, opacity: 0.85 }}>Rate: {quote.ui.rateLabel}</Text>
-              ) : null}
-
-              {quote.ui?.totalLabel ? (
-                <Text style={{ marginTop: 6, opacity: 0.85 }}>Total: {quote.ui.totalLabel}</Text>
-              ) : null}
-            </View>
-
-            <PrimaryButton
-              label="Confirm & Start"
-              onPress={onConfirm}
-              disabled={loadingConvert}
-              loading={loadingConvert}
-              style={{ marginTop: 14 }}
-            />
-          </SectionCard>
+          <QuoteSummaryCard
+            quote={quote}
+            fallbackInputCents={amountCents}
+            loading={loadingConvert}
+            onConfirm={onConfirm}
+          />
         ) : null}
 
         <SecondaryAction
