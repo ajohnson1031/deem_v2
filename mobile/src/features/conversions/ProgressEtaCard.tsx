@@ -1,5 +1,7 @@
 import { Text, View } from "react-native";
 
+import { StatusVisual } from "./StatusVisual";
+
 export function ProgressEtaCard({
   eta,
   requiresAction,
@@ -18,24 +20,30 @@ export function ProgressEtaCard({
           marginBottom: 16,
         }}
       >
-        <Text
-          style={{
-            fontWeight: "900",
-            fontSize: 16,
-          }}
-        >
-          Action required
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <StatusVisual tone="warn" />
 
-        <Text
-          style={{
-            marginTop: 6,
-            opacity: 0.75,
-            lineHeight: 20,
-          }}
-        >
-          Link a bank account to continue this cashout.
-        </Text>
+          <View style={{ flex: 1 }}>
+            <Text
+              style={{
+                fontWeight: "900",
+                fontSize: 16,
+              }}
+            >
+              Action required
+            </Text>
+
+            <Text
+              style={{
+                marginTop: 6,
+                opacity: 0.75,
+                lineHeight: 20,
+              }}
+            >
+              Link a bank account to continue this cashout.
+            </Text>
+          </View>
+        </View>
       </View>
     );
   }
@@ -54,23 +62,29 @@ export function ProgressEtaCard({
         marginBottom: 16,
       }}
     >
-      <Text
-        style={{
-          fontWeight: "900",
-          fontSize: 16,
-        }}
-      >
-        Estimated completion
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <StatusVisual tone={eta === "Completed" ? "good" : "processing"} />
 
-      <Text
-        style={{
-          marginTop: 6,
-          opacity: 0.75,
-        }}
-      >
-        {eta}
-      </Text>
+        <View style={{ flex: 1 }}>
+          <Text
+            style={{
+              fontWeight: "900",
+              fontSize: 16,
+            }}
+          >
+            Estimated completion
+          </Text>
+
+          <Text
+            style={{
+              marginTop: 6,
+              opacity: 0.75,
+            }}
+          >
+            {eta}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
