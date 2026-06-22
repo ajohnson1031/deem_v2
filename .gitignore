@@ -83,7 +83,6 @@ prisma/dev.db-journal
 docker-compose.override.yml
 
 # Package managers
-yarn.lock
 pnpm-lock.yaml
 package-lock.json
 
