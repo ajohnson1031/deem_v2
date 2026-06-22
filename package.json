@@ -20,7 +20,7 @@
     "dev:android": "npm -w mobile run android",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "lint": "npm run lint -w backend && npm run lint -w mobile",
+    "lint": "yarn workspace backend lint && yarn workspace mobile lint",
     "prepare": "husky",
     "infra:up": "docker compose -f backend/docker-compose.yml up -d",
     "infra:down": "docker compose -f backend/docker-compose.yml down",
