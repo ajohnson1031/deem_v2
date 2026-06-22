@@ -1,13 +1,14 @@
 import { Text, View } from "react-native";
 
+import { StatusVisual } from "./StatusVisual";
 import type { ProgressTone } from "./progressMetrics";
 
-function getFillColor(tone: ProgressTone) {
-  if (tone === "good") return "#22c55e";
-  if (tone === "warn") return "#f59e0b";
-  if (tone === "bad") return "#ef4444";
+function getVisualTone(tone: ProgressTone) {
+  if (tone === "good") return "good";
+  if (tone === "warn") return "warn";
+  if (tone === "bad") return "bad";
 
-  return "#ffffff";
+  return "processing";
 }
 
 export function ProgressSummaryCard({
@@ -31,23 +32,29 @@ export function ProgressSummaryCard({
         marginBottom: 16,
       }}
     >
-      <Text
-        style={{
-          fontSize: 18,
-          fontWeight: "900",
-        }}
-      >
-        {headline}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <StatusVisual tone={getVisualTone(tone)} />
 
-      <Text
-        style={{
-          marginTop: 6,
-          opacity: 0.7,
-        }}
-      >
-        {safePercent}% complete
-      </Text>
+        <View style={{ flex: 1 }}>
+          <Text
+            style={{
+              fontSize: 18,
+              fontWeight: "900",
+            }}
+          >
+            {headline}
+          </Text>
+
+          <Text
+            style={{
+              marginTop: 4,
+              opacity: 0.7,
+            }}
+          >
+            {safePercent}% complete
+          </Text>
+        </View>
+      </View>
 
       <View
         style={{
@@ -62,7 +69,7 @@ export function ProgressSummaryCard({
           style={{
             width: `${safePercent}%`,
             height: "100%",
-            backgroundColor: getFillColor(tone),
+            backgroundColor: "#fff",
           }}
         />
       </View>

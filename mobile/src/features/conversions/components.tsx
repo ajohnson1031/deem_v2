@@ -6,25 +6,19 @@ import type { ConversionTimelineItem } from "@/src/lib/contracts";
 import { formatDateTime, safeJson } from "./formatters";
 import type { EventCard, ProgressStep } from "./progress";
 import { eventToCard } from "./progress";
+import { StatusVisual } from "./StatusVisual";
 
 export function SeverityPill({ severity }: { severity?: EventCard["severity"] }) {
-  const label =
-    severity === "good" ? "OK" : severity === "warn" ? "ATTN" : severity === "bad" ? "ERR" : "INFO";
+  const tone =
+    severity === "good"
+      ? "good"
+      : severity === "warn"
+        ? "warn"
+        : severity === "bad"
+          ? "bad"
+          : "neutral";
 
-  return (
-    <View
-      style={{
-        borderWidth: 1,
-        borderColor: "#333",
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-        borderRadius: 999,
-        marginLeft: 10,
-      }}
-    >
-      <Text style={{ fontSize: 12, fontWeight: "900" }}>{label}</Text>
-    </View>
-  );
+  return <StatusVisual tone={tone} size={24} />;
 }
 
 export function PulseDot() {
