@@ -27,16 +27,16 @@ export function buildProviderRegistry(env: AppEnv): ProviderRegistry {
   const giftCard: GiftCardProvider =
     env.GIFTCARD_PROVIDER === "sandbox"
       ? new SandboxGiftCardProvider(sb)
-      : new MockGiftCardProvider();
+      : new MockGiftCardProvider(env);
 
   const crypto: CryptoProvider =
-    env.CRYPTO_PROVIDER === "sandbox" ? new SandboxCryptoProvider(sb) : new MockCryptoProvider();
+    env.CRYPTO_PROVIDER === "sandbox" ? new SandboxCryptoProvider(sb) : new MockCryptoProvider(env);
 
   const payout: PayoutProvider =
-    env.PAYOUT_PROVIDER === "sandbox" ? new SandboxPayoutProvider(sb) : new MockPayoutProvider();
+    env.PAYOUT_PROVIDER === "sandbox" ? new SandboxPayoutProvider(sb) : new MockPayoutProvider(env);
 
   const kyc: KycProvider =
-    env.KYC_PROVIDER === "sandbox" ? new SandboxKycProvider(sb) : new MockKycProvider();
+    env.KYC_PROVIDER === "sandbox" ? new SandboxKycProvider(sb) : new MockKycProvider(env);
 
   return { giftCard, crypto, payout, kyc };
 }

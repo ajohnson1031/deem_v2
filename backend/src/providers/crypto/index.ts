@@ -1,7 +1,9 @@
 // src/providers/crypto/index.ts
+import type { AppEnv } from "../../config/env.js";
 import { prisma } from "../../db/prisma.js";
 import type { SandboxContext } from "../../lib/sandbox.js";
 import { dropsToXrpString, xrpToDrops } from "../../lib/xrp.js";
+import { mockScenarioReason, shouldFailScenario } from "../scenarios.js";
 import type { ProviderResult } from "../types.js";
 
 export type BuyXrpResult = ProviderResult<{ xrpAmount?: string | number }>;
@@ -13,13 +15,23 @@ export interface CryptoProvider {
   sellXrp(args: { conversionId: string }): Promise<SellXrpResult>;
 }
 
-// Always-success mock
+// Mock with deterministic scenario toggles
 export class MockCryptoProvider implements CryptoProvider {
+  constructor(private env?: Pick<AppEnv, "MOCK_PROVIDER_SCENARIO">) {}
+
   async buyXrp({ conversionId }: { conversionId: string }): Promise<BuyXrpResult> {
+    if (this.env && shouldFailScenario(this.env, "crypto_buy_fail")) {
+      return { ok: false, reason: mockScenarioReason("crypto_buy_fail") };
+    }
+
     return { ok: true, providerRef: `mock_buy_${conversionId}` };
   }
 
   async sellXrp({ conversionId }: { conversionId: string }): Promise<SellXrpResult> {
+    if (this.env && shouldFailScenario(this.env, "crypto_sell_fail")) {
+      return { ok: false, reason: mockScenarioReason("crypto_sell_fail") };
+    }
+
     return { ok: true, providerRef: `mock_sell_${conversionId}` };
   }
 }

@@ -1,5 +1,7 @@
 // src/providers/payout/index.ts
+import type { AppEnv } from "../../config/env.js";
 import type { SandboxContext } from "../../lib/sandbox.js";
+import { mockScenarioReason, shouldFailScenario } from "../scenarios.js";
 import type { ProviderResult } from "../types.js";
 
 export type PayoutResult = ProviderResult;
@@ -8,9 +10,15 @@ export interface PayoutProvider {
   payoutAch(args: { conversionId: string }): Promise<PayoutResult>;
 }
 
-// Always-success mock
+// Mock with deterministic scenario toggles
 export class MockPayoutProvider implements PayoutProvider {
+  constructor(private env?: Pick<AppEnv, "MOCK_PROVIDER_SCENARIO">) {}
+
   async payoutAch({ conversionId }: { conversionId: string }): Promise<PayoutResult> {
+    if (this.env && shouldFailScenario(this.env, "payout_fail")) {
+      return { ok: false, reason: mockScenarioReason("payout_fail") };
+    }
+
     return { ok: true, providerRef: `mock_payout_${conversionId}` };
   }
 }

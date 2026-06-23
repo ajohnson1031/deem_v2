@@ -1,5 +1,7 @@
 // src/providers/giftcard/index.ts
+import type { AppEnv } from "../../config/env.js";
 import type { SandboxContext } from "../../lib/sandbox.js";
+import { mockScenarioReason, shouldFailScenario } from "../scenarios.js";
 import type { ProviderResult } from "../types.js";
 
 export type CaptureValueResult = ProviderResult;
@@ -8,9 +10,15 @@ export interface GiftCardProvider {
   captureValue(args: { conversionId: string }): Promise<CaptureValueResult>;
 }
 
-// Simple always-success mock
+// Simple mock with deterministic scenario toggles
 export class MockGiftCardProvider implements GiftCardProvider {
+  constructor(private env?: Pick<AppEnv, "MOCK_PROVIDER_SCENARIO">) {}
+
   async captureValue({ conversionId }: { conversionId: string }): Promise<CaptureValueResult> {
+    if (this.env && shouldFailScenario(this.env, "giftcard_capture_fail")) {
+      return { ok: false, reason: mockScenarioReason("giftcard_capture_fail") };
+    }
+
     return { ok: true, providerRef: `mock_gc_${conversionId}` };
   }
 }
