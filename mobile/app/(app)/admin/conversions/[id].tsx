@@ -116,6 +116,17 @@ export default function AdminConversionDetailScreen() {
               <Text style={{ marginTop: 4, opacity: 0.65 }}>
                 Next action: {conversion.ui?.nextAction ?? "—"}
               </Text>
+
+              <PrimaryButton
+                label="Open reconciliation event log"
+                onPress={() =>
+                  router.push({
+                    pathname: "/(app)/admin/conversions/[id]/events",
+                    params: { id: conversion.id },
+                  })
+                }
+                style={{ marginTop: 16 }}
+              />
             </SectionCard>
 
             <SectionCard style={{ marginTop: 16 }}>
