@@ -6,36 +6,8 @@ import type { ConversionTimelineItem } from "@/src/lib/contracts";
 import { ConversionStateCard } from "../ConversionStateCard";
 import { formatDateTime, safeJson } from "../formatters";
 import { StatusVisual } from "../StatusVisual";
+import { eventCountLabel, firstFailureReason, firstProviderRef } from "./timelineEventMetadata";
 import { buildTimelinePresentation, type TimelinePresentationItem } from "./timelinePresentation";
-
-function firstValue(events: ConversionTimelineItem[], key: string) {
-  for (const event of events) {
-    const value = event?.[key];
-
-    if (value != null && value !== "") {
-      return String(value);
-    }
-  }
-
-  return null;
-}
-
-function firstFailureReason(events: ConversionTimelineItem[]) {
-  return (
-    firstValue(events, "reason") ??
-    firstValue(events, "error") ??
-    firstValue(events, "message") ??
-    firstValue(events, "msg")
-  );
-}
-
-function firstProviderRef(events: ConversionTimelineItem[]) {
-  return firstValue(events, "providerRef");
-}
-
-function eventCountLabel(count: number) {
-  return `${count} event${count === 1 ? "" : "s"}`;
-}
 
 function GroupMetadata({ item }: { item: TimelinePresentationItem }) {
   const providerRef = firstProviderRef(item.events);
