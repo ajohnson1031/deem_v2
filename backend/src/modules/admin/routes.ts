@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { prisma } from "../../db/prisma.js";
 import { requireAdmin } from "../../lib/admin.js";
+import { getDisplayStatus } from "../../lib/displayStatus.js";
 import { newId } from "../../lib/ids.js";
 import { RELIABILITY, WATCHED_STATUSES } from "../../policy/reliability.js";
 import { getBullMqConnection } from "../../queues/connection.js";
@@ -18,6 +19,76 @@ async function addEvent(conversionId: string, type: string, payload: any) {
   await prisma.conversionEvent.create({
     data: { id: newId(), conversionId, type, payload },
   });
+}
+
+function normalizeAdminEvent(e: any) {
+  return {
+    id: e.id,
+    type: e.type,
+    payload: e.payload ?? {},
+    createdAt: e.createdAt,
+  };
+}
+
+function toAdminConversionDetail(conversion: any) {
+  const ui = getDisplayStatus({
+    status: conversion.status,
+    hasBank: Boolean(conversion.bankAccountId),
+    failureReason: conversion.failureReason ?? null,
+  });
+
+  return {
+    id: conversion.id,
+    userId: conversion.userId,
+    giftCardId: conversion.giftCardId,
+    bankAccountId: conversion.bankAccountId,
+    quoteId: conversion.quoteId,
+    status: conversion.status,
+    failureReason: conversion.failureReason ?? null,
+    createdAt: conversion.createdAt,
+    updatedAt: conversion.updatedAt,
+    sourceAmount: { cents: conversion.sourceAmountUsd, currency: "USD" },
+    fees: { cents: conversion.feesUsd, currency: "USD" },
+    netAmount: {
+      cents: conversion.sourceAmountUsd - conversion.feesUsd,
+      currency: "USD",
+    },
+    xrpAmount: conversion.xrpAmount ?? null,
+    ui,
+    user: conversion.user
+      ? {
+          id: conversion.user.id,
+          email: conversion.user.email ?? null,
+          phone: conversion.user.phone ?? null,
+          kycStatus: conversion.user.kycStatus,
+        }
+      : null,
+    giftCard: conversion.giftCard
+      ? {
+          id: conversion.giftCard.id,
+          type: conversion.giftCard.type,
+          brand: conversion.giftCard.brand ?? null,
+          last4: conversion.giftCard.last4 ?? null,
+          status: conversion.giftCard.status,
+        }
+      : null,
+    bankAccount: conversion.bankAccount
+      ? {
+          id: conversion.bankAccount.id,
+          provider: conversion.bankAccount.provider,
+          last4: conversion.bankAccount.last4 ?? null,
+        }
+      : null,
+    quote: conversion.quote
+      ? {
+          id: conversion.quote.id,
+          balanceUsd: conversion.quote.balanceUsd,
+          xrpEstimate: conversion.quote.xrpEstimate,
+          expiresAt: conversion.quote.expiresAt,
+        }
+      : null,
+    events: conversion.events.map(normalizeAdminEvent),
+  };
 }
 
 // Queue registry (so we can query stats by name)
@@ -38,7 +109,6 @@ async function getQueueStats(q: Queue) {
     "failed",
     "paused",
   );
-  // BullMQ also has getWorkers/getSchedulers in newer versions, but counts are most useful.
   return counts;
 }
 
@@ -62,6 +132,67 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     });
 
     return reply.send({ user });
+  });
+
+  // ---- NEW: admin conversion detail ----
+  app.get("/conversions/:id", async (req, reply) => {
+    await requireAdmin(req, reply);
+    if (reply.sent) return;
+
+    const params = z.object({ id: z.string() }).parse(req.params);
+
+    const conversion = await prisma.conversion.findUnique({
+      where: { id: params.id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            phone: true,
+            kycStatus: true,
+          },
+        },
+        giftCard: {
+          select: {
+            id: true,
+            type: true,
+            brand: true,
+            last4: true,
+            status: true,
+          },
+        },
+        bankAccount: {
+          select: {
+            id: true,
+            provider: true,
+            last4: true,
+          },
+        },
+        quote: {
+          select: {
+            id: true,
+            balanceUsd: true,
+            xrpEstimate: true,
+            expiresAt: true,
+          },
+        },
+        events: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            type: true,
+            payload: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+
+    if (!conversion) {
+      return reply.code(404).send({ error: "NOT_FOUND" });
+    }
+
+    return reply.send({ conversion: toAdminConversionDetail(conversion) });
   });
 
   // ---- existing: list stuck conversions ----
@@ -149,14 +280,6 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     return reply.send({ ok: true, conversionId: conversion.id });
   });
 
-  // ============================================================
-  // 🧰 NEW: Queue health endpoints
-  // ============================================================
-
-  /**
-   * GET /admin/queues
-   * Returns job counts for each queue.
-   */
   app.get("/queues", async (req, reply) => {
     await requireAdmin(req, reply);
     if (reply.sent) return;
@@ -174,10 +297,6 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     });
   });
 
-  /**
-   * GET /admin/queues/:name/jobs?state=failed&limit=20
-   * Lists jobs for a queue by state.
-   */
   app.get("/queues/:name/jobs", async (req, reply) => {
     await requireAdmin(req, reply);
     if (reply.sent) return;
@@ -194,7 +313,6 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
 
     const q: Queue = queues[params.name as QueueName];
 
-    // BullMQ uses ranges; pull the most recent jobs
     const jobs = await q.getJobs([query.state], 0, query.limit - 1, true);
 
     return reply.send({
@@ -214,10 +332,6 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     });
   });
 
-  /**
-   * POST /admin/queues/:name/retry-failed
-   * Retries all failed jobs in the queue (admin-only, use carefully).
-   */
   app.post("/queues/:name/retry-failed", async (req, reply) => {
     await requireAdmin(req, reply);
     if (reply.sent) return;
