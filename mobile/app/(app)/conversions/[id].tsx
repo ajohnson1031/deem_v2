@@ -133,6 +133,7 @@ export default function ConversionStatusScreen() {
             error={error}
             onRefresh={refresh}
             onGoHome={() => router.replace("/(app)")}
+            onStartAnother={() => router.replace("/(app)/add-card")}
             onLinkBank={() =>
               router.push({
                 pathname: "/(app)/bank/link",
