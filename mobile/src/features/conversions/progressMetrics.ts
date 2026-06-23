@@ -25,7 +25,8 @@ function isWaitingForBank(
 ) {
   return (
     timeline.some((event) => event?.type === "WAITING_FOR_BANK") ||
-    conversion?.requiresBank === true
+    conversion?.requiresBank === true ||
+    conversion?.nextAction === "LINK_BANK"
   );
 }
 
@@ -36,6 +37,14 @@ function getStatusEntry(conversion: ConversionDto | null | undefined): ProgressC
 }
 
 export function getProgressPercent(conversion: ConversionDto | null | undefined): number {
+  if (typeof conversion?.percentComplete === "number") {
+    return conversion.percentComplete;
+  }
+
+  if (typeof conversion?.processingPercent === "number") {
+    return conversion.processingPercent;
+  }
+
   return getStatusEntry(conversion).percent;
 }
 
@@ -44,10 +53,10 @@ export function getProgressHeadline(
   timeline: ConversionTimelineItem[],
 ): string {
   if (isWaitingForBank(conversion, timeline)) {
-    return WAITING_FOR_BANK_COPY.headline;
+    return conversion?.displayStatus ?? WAITING_FOR_BANK_COPY.headline;
   }
 
-  return getStatusEntry(conversion).headline;
+  return conversion?.displayStatus ?? getStatusEntry(conversion).headline;
 }
 
 export function getProgressTone(
@@ -57,6 +66,10 @@ export function getProgressTone(
   if (isWaitingForBank(conversion, timeline)) {
     return WAITING_FOR_BANK_COPY.tone;
   }
+
+  if (conversion?.status === "COMPLETED") return "good";
+  if (conversion?.status === "FAILED") return "bad";
+  if (conversion?.status === "CANCELED") return "warn";
 
   return getStatusEntry(conversion).tone;
 }

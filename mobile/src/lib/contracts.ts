@@ -92,6 +92,10 @@ export type ActivityItem = {
   displayStatus?: string;
   displaySubtitle?: string;
   processingPercent?: number | null;
+  percentComplete?: number | null;
+  currentStage?: string | null;
+  nextAction?: "LINK_BANK" | null;
+  estimatedCompletionMinutes?: number | null;
   requiresBank?: boolean;
   isTerminal?: boolean;
   failureReason?: string | null;
@@ -147,6 +151,10 @@ export type ConversionDto = {
   displayStatus: string;
   displaySubtitle?: string | null;
   processingPercent?: number | null;
+  percentComplete?: number | null;
+  currentStage?: string | null;
+  nextAction?: "LINK_BANK" | null;
+  estimatedCompletionMinutes?: number | null;
   requiresBank?: boolean;
   isTerminal?: boolean;
 
