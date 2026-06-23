@@ -11,3 +11,4 @@ export * from "./receiptShare";
 export * from "./ReceiptSummaryCard";
 export * from "./receiptText";
 export * from "./StatusVisual";
+export * from "./timeline";

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
-import { FlatList, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FeedbackBanner, PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
@@ -10,9 +10,9 @@ import { useAuth } from "@/src/state/auth";
 import {
   ConversionHeroCard,
   ConversionStateCard,
+  GroupedTimelineList,
   MostRecentUpdateCard,
   StepRow,
-  TimelineCard,
   buildProgressSteps,
   getProgressEta,
   getProgressHeadline,
@@ -180,24 +180,11 @@ export default function ConversionStatusScreen() {
                   lineHeight: 20,
                 }}
               >
-                Clear, user-friendly updates with raw details available when needed.
+                Key milestones are grouped for quick review. Raw backend events are still available
+                inside each update.
               </Text>
 
-              <FlatList
-                scrollEnabled={false}
-                style={{ marginTop: 14 }}
-                data={[...timeline].reverse()}
-                keyExtractor={(item, index) => `${item.id ?? item.at}-${index}`}
-                ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-                renderItem={({ item }) => <TimelineCard event={item} />}
-                ListEmptyComponent={
-                  <ConversionStateCard
-                    title="No updates yet"
-                    message="Processing updates will appear here as this conversion moves through each stage."
-                    tone="neutral"
-                  />
-                }
-              />
+              <GroupedTimelineList timeline={timeline} />
             </SectionCard>
 
             {!loading && conversion?.isTerminal && !isFailed ? (

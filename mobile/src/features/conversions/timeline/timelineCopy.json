@@ -1,6 +1,49 @@
 {
-  "QUOTE_PREPARED": "Quote prepared",
-  "FUNDS_CAPTURED": "Funds captured",
-  "XRP_PURCHASED": "XRP purchased",
-  "PAYOUT_PROCESSING": "Payout processing"
+  "milestones": {
+    "CONVERSION_CONFIRMED": {
+      "title": "Quote accepted",
+      "subtitle": "Your quote was confirmed and the conversion started.",
+      "tone": "good"
+    },
+    "VALUE_CAPTURE": {
+      "title": "Gift card value secured",
+      "subtitle": "The approved gift card value was captured for conversion.",
+      "tone": "good"
+    },
+    "XRP_PURCHASE": {
+      "title": "XRP purchased",
+      "subtitle": "The captured value was converted into XRP.",
+      "tone": "good"
+    },
+    "OFFRAMP": {
+      "title": "Cashout conversion completed",
+      "subtitle": "The XRP position was converted for payout processing.",
+      "tone": "good"
+    },
+    "PAYOUT": {
+      "title": "Payout submitted",
+      "subtitle": "The payout was submitted to the linked bank destination.",
+      "tone": "good"
+    },
+    "BANK_ATTACHED": {
+      "title": "Bank account linked",
+      "subtitle": "A payout destination was attached to this conversion.",
+      "tone": "good"
+    },
+    "ACTION_REQUIRED": {
+      "title": "Action required",
+      "subtitle": "A bank account is needed before payout can continue.",
+      "tone": "warn"
+    },
+    "FAILURE": {
+      "title": "Processing failed",
+      "subtitle": "Something went wrong while processing this conversion.",
+      "tone": "bad"
+    },
+    "PROCESSING": {
+      "title": "Processing update",
+      "subtitle": "A background processing update was recorded.",
+      "tone": "neutral"
+    }
+  }
 }
