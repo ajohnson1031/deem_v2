@@ -3,6 +3,16 @@ import { z } from "zod";
 import "../bootstrap/env.ts";
 
 const ProviderName = z.enum(["mock", "sandbox"]);
+const MockProviderScenario = z
+  .enum([
+    "success",
+    "kyc_fail",
+    "giftcard_capture_fail",
+    "crypto_buy_fail",
+    "crypto_sell_fail",
+    "payout_fail",
+  ])
+  .default("success");
 
 const EnvSchema = z.object({
   // core runtime
@@ -20,6 +30,9 @@ const EnvSchema = z.object({
   CRYPTO_PROVIDER: ProviderName.default("mock"),
   PAYOUT_PROVIDER: ProviderName.default("mock"),
   KYC_PROVIDER: ProviderName.default("mock"),
+
+  // deterministic mock scenario behavior
+  MOCK_PROVIDER_SCENARIO: MockProviderScenario,
 
   // sandbox behavior
   SANDBOX_SEED: z.coerce.number().int().nonnegative().default(1),
