@@ -1,7 +1,8 @@
 // src/providers/payout/index.ts
 import type { SandboxContext } from "../../lib/sandbox.js";
+import type { ProviderResult } from "../types.js";
 
-export type PayoutResult = { ok: true; providerRef?: string } | { ok: false; reason: string };
+export type PayoutResult = ProviderResult;
 
 export interface PayoutProvider {
   payoutAch(args: { conversionId: string }): Promise<PayoutResult>;

@@ -1,7 +1,8 @@
 // src/providers/giftcard/index.ts
 import type { SandboxContext } from "../../lib/sandbox.js";
+import type { ProviderResult } from "../types.js";
 
-export type CaptureValueResult = { ok: true; providerRef?: string } | { ok: false; reason: string };
+export type CaptureValueResult = ProviderResult;
 
 export interface GiftCardProvider {
   captureValue(args: { conversionId: string }): Promise<CaptureValueResult>;
