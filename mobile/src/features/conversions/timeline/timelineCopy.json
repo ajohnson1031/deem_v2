@@ -1,5 +1,10 @@
 {
   "milestones": {
+    "KYC_VERIFIED": {
+      "title": "Identity check completed",
+      "subtitle": "Your account was verified for this conversion.",
+      "tone": "good"
+    },
     "CONVERSION_CONFIRMED": {
       "title": "Quote accepted",
       "subtitle": "Your quote was confirmed and the conversion started.",
@@ -39,6 +44,21 @@
       "title": "Processing failed",
       "subtitle": "Something went wrong while processing this conversion.",
       "tone": "bad"
+    },
+    "LEDGER": {
+      "title": "Wallet ledger updated",
+      "subtitle": "A funds movement was recorded for this conversion.",
+      "tone": "neutral"
+    },
+    "JOB": {
+      "title": "Background processing updated",
+      "subtitle": "The background worker recorded a processing update.",
+      "tone": "neutral"
+    },
+    "WARN": {
+      "title": "Processing warning",
+      "subtitle": "The system recorded a warning while processing this conversion.",
+      "tone": "warn"
     },
     "PROCESSING": {
       "title": "Processing update",

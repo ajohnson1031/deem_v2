@@ -5,6 +5,7 @@ import timelineCopy from "./timelineCopy.json";
 export type TimelineTone = "neutral" | "good" | "warn" | "bad";
 
 export type TimelineMilestoneKey =
+  | "KYC_VERIFIED"
   | "CONVERSION_CONFIRMED"
   | "VALUE_CAPTURE"
   | "XRP_PURCHASE"
@@ -13,6 +14,9 @@ export type TimelineMilestoneKey =
   | "BANK_ATTACHED"
   | "ACTION_REQUIRED"
   | "FAILURE"
+  | "LEDGER"
+  | "JOB"
+  | "WARN"
   | "PROCESSING";
 
 export type TimelinePresentationItem = {
@@ -33,26 +37,58 @@ type TimelineCopyEntry = {
 const COPY = timelineCopy.milestones as Record<TimelineMilestoneKey, TimelineCopyEntry>;
 
 const MILESTONE_ORDER: TimelineMilestoneKey[] = [
+  "KYC_VERIFIED",
   "CONVERSION_CONFIRMED",
   "VALUE_CAPTURE",
   "XRP_PURCHASE",
+  "LEDGER",
   "OFFRAMP",
   "PAYOUT",
   "BANK_ATTACHED",
   "ACTION_REQUIRED",
   "FAILURE",
+  "WARN",
+  "JOB",
   "PROCESSING",
 ];
 
-function eventMilestoneKey(event: ConversionTimelineItem): TimelineMilestoneKey {
-  const type = String(event?.type ?? "");
-  const kind = String(event?.kind ?? "");
-  const step = String(event?.step ?? "");
-  const statusTo = String(event?.to ?? "");
-  const op = String(event?.op ?? "");
+function asString(value: unknown) {
+  return value == null ? "" : String(value);
+}
 
-  if (kind === "error" || kind === "job_error" || type === "FAILED" || statusTo === "FAILED") {
+function isFailureResult(result: string) {
+  return result === "fail" || result === "failed" || result === "error";
+}
+
+function eventMilestoneKey(event: ConversionTimelineItem): TimelineMilestoneKey {
+  const type = asString(event?.type);
+  const kind = asString(event?.kind);
+  const step = asString(event?.step);
+  const statusTo = asString(event?.to);
+  const op = asString(event?.op);
+  const result = asString(event?.result).toLowerCase();
+
+  if (
+    kind === "error" ||
+    kind === "job_error" ||
+    type === "FAILED" ||
+    type === "JOB_FAILED" ||
+    statusTo === "FAILED" ||
+    isFailureResult(result)
+  ) {
     return "FAILURE";
+  }
+
+  if (type === "WARN") {
+    return "WARN";
+  }
+
+  if (type === "JOB_COMPLETED") {
+    return "JOB";
+  }
+
+  if (type === "LEDGER" || kind === "ledger") {
+    return "LEDGER";
   }
 
   if (kind === "action" || type === "WAITING_FOR_BANK") {
@@ -61,6 +97,10 @@ function eventMilestoneKey(event: ConversionTimelineItem): TimelineMilestoneKey 
 
   if (kind === "bank" || type === "BANK_ATTACHED") {
     return "BANK_ATTACHED";
+  }
+
+  if (type === "STEP_DONE_KYC" || step === "KYC") {
+    return "KYC_VERIFIED";
   }
 
   if (
@@ -102,7 +142,12 @@ function eventMilestoneKey(event: ConversionTimelineItem): TimelineMilestoneKey 
     return "VALUE_CAPTURE";
   }
 
-  if (statusTo === "USER_CONFIRMED" || statusTo === "QUOTED" || type === "STATUS_CHANGED") {
+  if (
+    statusTo === "USER_CONFIRMED" ||
+    statusTo === "QUOTED" ||
+    statusTo === "BALANCE_VERIFIED" ||
+    type === "STATUS_CHANGED"
+  ) {
     return "CONVERSION_CONFIRMED";
   }
 
