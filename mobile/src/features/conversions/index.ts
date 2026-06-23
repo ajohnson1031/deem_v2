@@ -10,5 +10,6 @@ export * from "./ProgressSummaryCard";
 export * from "./receiptShare";
 export * from "./ReceiptSummaryCard";
 export * from "./receiptText";
+export * from "./retryRecovery";
 export * from "./StatusVisual";
 export * from "./timeline";

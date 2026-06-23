@@ -1,0 +1,34 @@
+{
+  "recoverable": {
+    "KYC": {
+      "title": "Identity check needed",
+      "message": "Your conversion stopped because identity verification could not be completed. Update your verification details before trying again.",
+      "primaryLabel": "Start another conversion"
+    },
+    "VALUE_CAPTURE": {
+      "title": "Gift card capture failed",
+      "message": "We could not capture the gift card value. Check the balance and card details, then start a new conversion.",
+      "primaryLabel": "Start another conversion"
+    },
+    "XRP_PURCHASE": {
+      "title": "XRP purchase failed",
+      "message": "The crypto purchase provider could not complete the XRP purchase. You can start another conversion and try again.",
+      "primaryLabel": "Start another conversion"
+    },
+    "OFFRAMP": {
+      "title": "Cashout conversion failed",
+      "message": "The cashout conversion could not be completed. You can start another conversion and try again.",
+      "primaryLabel": "Start another conversion"
+    },
+    "PAYOUT": {
+      "title": "Payout failed",
+      "message": "The bank payout could not be completed. Confirm your bank details before starting another conversion.",
+      "primaryLabel": "Start another conversion"
+    }
+  },
+  "default": {
+    "title": "Conversion failed",
+    "message": "This conversion could not be completed. You can start another conversion or return home.",
+    "primaryLabel": "Start another conversion"
+  }
+}

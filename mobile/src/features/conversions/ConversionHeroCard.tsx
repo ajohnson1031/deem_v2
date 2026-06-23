@@ -4,6 +4,7 @@ import { PrimaryButton, SectionCard } from "@/src/components/ui";
 import type { ConversionDto } from "@/src/lib/contracts";
 import { formatUsd, prettifyStatus } from "@/src/lib/format";
 
+import { getRetryRecoveryCopy } from "./retryRecovery";
 import { StatusVisual } from "./StatusVisual";
 import type { ProgressTone } from "./progressMetrics";
 
@@ -28,6 +29,7 @@ export function ConversionHeroCard({
   onGoHome,
   onLinkBank,
   onViewReceipt,
+  onStartAnother,
 }: {
   loading: boolean;
   conversion: ConversionDto | null | undefined;
@@ -41,10 +43,12 @@ export function ConversionHeroCard({
   onGoHome: () => void;
   onLinkBank: () => void;
   onViewReceipt: () => void;
+  onStartAnother: () => void;
 }) {
   const safePercent = Math.max(0, Math.min(100, Math.round(percent)));
   const isFailed = Boolean(conversion?.failureReason) || conversion?.status === "FAILED";
   const canViewReceipt = Boolean(conversion?.isTerminal) && !isFailed && Boolean(conversion?.id);
+  const retryRecovery = getRetryRecoveryCopy(conversion);
 
   if (loading && !conversion) {
     return (
@@ -93,17 +97,19 @@ export function ConversionHeroCard({
         />
       </View>
 
-      <SectionCard style={{ marginTop: 14 }}>
-        <Text style={{ fontWeight: "800" }}>
-          {requiresAction ? "Action required" : "Estimated completion"}
-        </Text>
+      {!isFailed ? (
+        <SectionCard style={{ marginTop: 14 }}>
+          <Text style={{ fontWeight: "800" }}>
+            {requiresAction ? "Action required" : "Estimated completion"}
+          </Text>
 
-        <Text style={{ marginTop: 6, opacity: 0.78, lineHeight: 20 }}>
-          {requiresAction
-            ? "Link a bank account to continue this cashout."
-            : (eta ?? "Calculating…")}
-        </Text>
-      </SectionCard>
+          <Text style={{ marginTop: 6, opacity: 0.78, lineHeight: 20 }}>
+            {requiresAction
+              ? "Link a bank account to continue this cashout."
+              : (eta ?? "Calculating…")}
+          </Text>
+        </SectionCard>
+      ) : null}
 
       <View style={{ marginTop: 14 }}>
         <Text style={{ opacity: 0.82 }}>Source: {formatUsd(conversion?.sourceAmount?.cents)}</Text>
@@ -121,10 +127,24 @@ export function ConversionHeroCard({
         </Text>
       </View>
 
-      {!!conversion?.failureReason ? (
+      {retryRecovery ? (
         <SectionCard style={{ marginTop: 14 }}>
-          <Text style={{ fontWeight: "800" }}>What happened</Text>
-          <Text style={{ marginTop: 6, opacity: 0.8 }}>{conversion.failureReason}</Text>
+          <Text style={{ fontWeight: "800" }}>{retryRecovery.title}</Text>
+          <Text style={{ marginTop: 6, opacity: 0.8, lineHeight: 20 }}>
+            {retryRecovery.message}
+          </Text>
+
+          {!!conversion?.failureReason ? (
+            <Text style={{ marginTop: 10, opacity: 0.68, lineHeight: 20 }}>
+              Reason: {conversion.failureReason}
+            </Text>
+          ) : null}
+
+          <PrimaryButton
+            label={retryRecovery.primaryLabel}
+            onPress={onStartAnother}
+            style={{ marginTop: 14 }}
+          />
         </SectionCard>
       ) : null}
 
