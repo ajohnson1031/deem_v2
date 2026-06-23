@@ -1,3 +1,4 @@
+export * from "./bankResume";
 export * from "./components";
 export * from "./ConversionHeroCard";
 export * from "./ConversionStateCard";

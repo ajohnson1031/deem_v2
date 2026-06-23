@@ -11,6 +11,7 @@ import {
   SecondaryAction,
   SectionCard,
 } from "@/src/components/ui";
+import { getBankResumeCopy } from "@/src/features/conversions";
 import { getAppErrorCopy } from "@/src/lib/errors";
 import { useAuth } from "@/src/state/auth";
 
@@ -31,6 +32,11 @@ export default function LinkBankScreen() {
   const [loadingStart, setLoadingStart] = useState(false);
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [completed, setCompleted] = useState(false);
+
+  const resumeCopy = getBankResumeCopy({
+    conversionId: params.conversionId,
+    returnToQuote: params.returnToQuote,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -128,17 +134,24 @@ export default function LinkBankScreen() {
           paddingBottom: Math.max(insets.bottom, 16),
         }}
       >
-        <ScreenHeader
-          title="Link Bank"
-          subtitle="This mock screen simulates a Plaid connection and creates a linked bank account for the current user."
-        />
+        <ScreenHeader title={resumeCopy.title} subtitle={resumeCopy.subtitle} />
 
         {completed ? (
           <View style={{ marginTop: 16 }}>
             <FeedbackBanner
-              title="Bank linked successfully"
-              message="Your bank account has been attached. We’re taking you back into the flow now."
+              title={resumeCopy.successTitle}
+              message={resumeCopy.successMessage}
               tone="success"
+            />
+          </View>
+        ) : null}
+
+        {params.conversionId ? (
+          <View style={{ marginTop: 16 }}>
+            <FeedbackBanner
+              title="Payout paused"
+              message="Your conversion is ready to continue, but it needs a bank destination before we can send the payout."
+              tone="warn"
             />
           </View>
         ) : null}
@@ -156,7 +169,7 @@ export default function LinkBankScreen() {
               <Text style={{ marginTop: 8, opacity: 0.8 }}>{linkToken ?? "(none)"}</Text>
 
               <PrimaryButton
-                label="Complete link"
+                label={resumeCopy.buttonLabel}
                 onPress={onComplete}
                 disabled={loadingComplete || completed}
                 loading={loadingComplete}
@@ -169,21 +182,9 @@ export default function LinkBankScreen() {
         <SectionCard style={{ marginTop: 16 }}>
           <Text style={{ fontWeight: "800" }}>What happens next</Text>
 
-          {params.conversionId ? (
-            <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
-              After linking, we’ll attach this bank to your current conversion and continue the
-              payout flow automatically.
-            </Text>
-          ) : params.returnToQuote === "1" ? (
-            <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
-              After linking, we’ll return you to the quote screen and refresh your available bank
-              accounts automatically.
-            </Text>
-          ) : (
-            <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
-              After linking, this bank account will be available as a cashout destination in Deem.
-            </Text>
-          )}
+          <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
+            {resumeCopy.whatHappensNext}
+          </Text>
         </SectionCard>
 
         <View style={{ marginTop: "auto" }}>
