@@ -2,13 +2,11 @@
 import { prisma } from "../../db/prisma.js";
 import type { SandboxContext } from "../../lib/sandbox.js";
 import { dropsToXrpString, xrpToDrops } from "../../lib/xrp.js";
+import type { ProviderResult } from "../types.js";
 
-// backend/src/providers/crypto/index.ts (types)
-export type BuyXrpResult =
-  | { ok: true; xrpAmount?: string | number; providerRef?: string }
-  | { ok: false; reason: string };
+export type BuyXrpResult = ProviderResult<{ xrpAmount?: string | number }>;
 
-export type SellXrpResult = { ok: true; providerRef?: string } | { ok: false; reason: string };
+export type SellXrpResult = ProviderResult;
 
 export interface CryptoProvider {
   buyXrp(args: { conversionId: string }): Promise<BuyXrpResult>;
@@ -20,6 +18,7 @@ export class MockCryptoProvider implements CryptoProvider {
   async buyXrp({ conversionId }: { conversionId: string }): Promise<BuyXrpResult> {
     return { ok: true, providerRef: `mock_buy_${conversionId}` };
   }
+
   async sellXrp({ conversionId }: { conversionId: string }): Promise<SellXrpResult> {
     return { ok: true, providerRef: `mock_sell_${conversionId}` };
   }
@@ -49,7 +48,6 @@ export class SandboxCryptoProvider implements CryptoProvider {
     const baseDrops = xrpToDrops(conv.xrpAmount);
     const bps = this.ctx.slippageBps(); // [-max..+max]
     const adjustedDrops = (baseDrops * BigInt(10_000 + bps)) / 10_000n;
-
     const xrpAmount = dropsToXrpString(adjustedDrops);
 
     return { ok: true, providerRef: `sb_buy_${conversionId}_${this.ctx.idSuffix()}`, xrpAmount };

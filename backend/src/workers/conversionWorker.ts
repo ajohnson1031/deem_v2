@@ -12,6 +12,7 @@ import { getBullMqConnection } from "../queues/connection.js";
 import { applyLedgerEntry, getOrCreateWallet } from "../lib/wallet.js";
 import { xrpToDrops } from "../lib/xrp.js";
 
+import { providerCallPayload } from "../providers/types.js";
 import type { ProviderRegistry } from "../providers/registry.js";
 
 type ConversionJobData = { conversionId: string };
@@ -114,13 +115,15 @@ function createProcessor(providers: ProviderRegistry) {
         if (!(await hasEvent(conversionId, "STEP_DONE_VALUE_CAPTURE"))) {
           const res = await providers.giftCard.captureValue({ conversionId });
 
-          await addEvent(conversionId, "PROVIDER_CALL", {
-            provider: "giftcard",
-            op: "capture_value",
-            result: res.ok ? "ok" : "fail",
-            providerRef: res.ok ? res.providerRef : undefined,
-            reason: !res.ok ? res.reason : undefined,
-          });
+          await addEvent(
+            conversionId,
+            "PROVIDER_CALL",
+            providerCallPayload({
+              provider: "giftcard",
+              op: "capture_value",
+              result: res,
+            }),
+          );
 
           if (!res.ok) {
             return fail(conversionId, "VALUE_CAPTURE_FAILED");
@@ -144,13 +147,15 @@ function createProcessor(providers: ProviderRegistry) {
         if (!(await hasEvent(conversionId, "STEP_DONE_XRP_BUY"))) {
           const res = await providers.crypto.buyXrp({ conversionId });
 
-          await addEvent(conversionId, "PROVIDER_CALL", {
-            provider: "crypto",
-            op: "buy_xrp",
-            result: res.ok ? "ok" : "fail",
-            providerRef: res.ok ? res.providerRef : undefined,
-            reason: !res.ok ? res.reason : undefined,
-          });
+          await addEvent(
+            conversionId,
+            "PROVIDER_CALL",
+            providerCallPayload({
+              provider: "crypto",
+              op: "buy_xrp",
+              result: res,
+            }),
+          );
 
           if (!res.ok) {
             return fail(conversionId, "XRP_PURCHASE_FAILED");
@@ -208,13 +213,15 @@ function createProcessor(providers: ProviderRegistry) {
         if (!(await hasEvent(conversionId, "STEP_DONE_XRP_SELL"))) {
           const res = await providers.crypto.sellXrp({ conversionId });
 
-          await addEvent(conversionId, "PROVIDER_CALL", {
-            provider: "crypto",
-            op: "sell_xrp",
-            result: res.ok ? "ok" : "fail",
-            providerRef: res.ok ? res.providerRef : undefined,
-            reason: !res.ok ? res.reason : undefined,
-          });
+          await addEvent(
+            conversionId,
+            "PROVIDER_CALL",
+            providerCallPayload({
+              provider: "crypto",
+              op: "sell_xrp",
+              result: res,
+            }),
+          );
 
           if (!res.ok) {
             return fail(conversionId, "OFFRAMP_FAILED");
@@ -263,13 +270,15 @@ function createProcessor(providers: ProviderRegistry) {
         if (!(await hasEvent(conversionId, "STEP_DONE_PAYOUT"))) {
           const res = await providers.payout.payoutAch({ conversionId });
 
-          await addEvent(conversionId, "PROVIDER_CALL", {
-            provider: "payout",
-            op: "ach_payout",
-            result: res.ok ? "ok" : "fail",
-            providerRef: res.ok ? res.providerRef : undefined,
-            reason: !res.ok ? res.reason : undefined,
-          });
+          await addEvent(
+            conversionId,
+            "PROVIDER_CALL",
+            providerCallPayload({
+              provider: "payout",
+              op: "ach_payout",
+              result: res,
+            }),
+          );
 
           if (!res.ok) {
             return fail(conversionId, "PAYOUT_FAILED");
