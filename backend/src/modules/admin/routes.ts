@@ -21,12 +21,46 @@ async function addEvent(conversionId: string, type: string, payload: any) {
   });
 }
 
+type AdminEventCategory =
+  | "status"
+  | "provider"
+  | "ledger"
+  | "action"
+  | "admin"
+  | "error"
+  | "job"
+  | "step"
+  | "misc";
+
+function eventCategory(type: string): AdminEventCategory {
+  if (type === "STATUS_CHANGED") return "status";
+  if (type === "PROVIDER_CALL") return "provider";
+  if (type === "LEDGER") return "ledger";
+  if (type === "WAITING_FOR_BANK" || type === "BANK_ATTACHED") return "action";
+  if (type.startsWith("ADMIN_")) return "admin";
+  if (type === "FAILED" || type === "JOB_FAILED") return "error";
+  if (type === "JOB_COMPLETED") return "job";
+  if (type.startsWith("STEP_DONE_")) return "step";
+
+  return "misc";
+}
+
 function normalizeAdminEvent(e: any) {
+  const payload = e.payload ?? {};
+  const category = eventCategory(String(e.type));
+
   return {
     id: e.id,
     type: e.type,
-    payload: e.payload ?? {},
+    category,
+    payload,
     createdAt: e.createdAt,
+    provider: payload.provider ?? null,
+    op: payload.op ?? null,
+    result: payload.result ?? null,
+    reason: payload.reason ?? payload.error ?? payload.message ?? payload.msg ?? null,
+    providerRef: payload.providerRef ?? null,
+    amountCents: payload.amountCents ?? null,
   };
 }
 
@@ -134,7 +168,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     return reply.send({ user });
   });
 
-  // ---- NEW: admin conversion detail ----
+  // ---- admin conversion detail ----
   app.get("/conversions/:id", async (req, reply) => {
     await requireAdmin(req, reply);
     if (reply.sent) return;
@@ -193,6 +227,76 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     }
 
     return reply.send({ conversion: toAdminConversionDetail(conversion) });
+  });
+
+  // ---- NEW: admin reconciliation event log ----
+  app.get("/conversions/:id/events", async (req, reply) => {
+    await requireAdmin(req, reply);
+    if (reply.sent) return;
+
+    const params = z.object({ id: z.string() }).parse(req.params);
+    const query = z
+      .object({
+        category: z
+          .enum([
+            "status",
+            "provider",
+            "ledger",
+            "action",
+            "admin",
+            "error",
+            "job",
+            "step",
+            "misc",
+            "all",
+          ])
+          .default("all"),
+        limit: z.coerce.number().int().min(1).max(500).default(200),
+      })
+      .parse(req.query);
+
+    const conversion = await prisma.conversion.findUnique({
+      where: { id: params.id },
+      select: { id: true, status: true, failureReason: true },
+    });
+
+    if (!conversion) {
+      return reply.code(404).send({ error: "NOT_FOUND" });
+    }
+
+    const events = await prisma.conversionEvent.findMany({
+      where: { conversionId: conversion.id },
+      orderBy: { createdAt: "asc" },
+      take: query.limit,
+      select: {
+        id: true,
+        type: true,
+        payload: true,
+        createdAt: true,
+      },
+    });
+
+    const normalized = events.map(normalizeAdminEvent);
+    const filtered =
+      query.category === "all"
+        ? normalized
+        : normalized.filter((event) => event.category === query.category);
+
+    const summary = filtered.reduce<Record<string, number>>((acc, event) => {
+      acc[event.category] = (acc[event.category] ?? 0) + 1;
+      return acc;
+    }, {});
+
+    return reply.send({
+      conversion: {
+        id: conversion.id,
+        status: conversion.status,
+        failureReason: conversion.failureReason ?? null,
+      },
+      category: query.category,
+      summary,
+      items: filtered,
+    });
   });
 
   // ---- existing: list stuck conversions ----

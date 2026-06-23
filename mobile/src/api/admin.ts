@@ -1,11 +1,29 @@
 import { apiFetch } from "@/src/lib/api";
 import type { Money } from "@/src/lib/contracts";
 
+export type AdminEventCategory =
+  | "status"
+  | "provider"
+  | "ledger"
+  | "action"
+  | "admin"
+  | "error"
+  | "job"
+  | "step"
+  | "misc";
+
 export type AdminConversionEventDto = {
   id: string;
   type: string;
+  category?: AdminEventCategory;
   payload?: unknown;
   createdAt?: string;
+  provider?: string | null;
+  op?: string | null;
+  result?: string | null;
+  reason?: string | null;
+  providerRef?: string | null;
+  amountCents?: number | null;
 };
 
 export type AdminConversionDetailDto = {
@@ -64,6 +82,17 @@ export type AdminConversionDetailResponse = {
   conversion: AdminConversionDetailDto;
 };
 
+export type AdminConversionEventsResponse = {
+  conversion: {
+    id: string;
+    status: string;
+    failureReason?: string | null;
+  };
+  category: AdminEventCategory | "all";
+  summary: Partial<Record<AdminEventCategory, number>>;
+  items: AdminConversionEventDto[];
+};
+
 export async function getAdminConversionDetail({
   token,
   conversionId,
@@ -75,4 +104,22 @@ export async function getAdminConversionDetail({
     method: "GET",
     token,
   });
+}
+
+export async function getAdminConversionEvents({
+  token,
+  conversionId,
+  category = "all",
+}: {
+  token: string;
+  conversionId: string;
+  category?: AdminEventCategory | "all";
+}) {
+  return apiFetch<AdminConversionEventsResponse>(
+    `/admin/conversions/${conversionId}/events?category=${encodeURIComponent(category)}`,
+    {
+      method: "GET",
+      token,
+    },
+  );
 }
