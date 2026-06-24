@@ -3,10 +3,22 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { searchAdminConversions, type AdminConversionSearchItemDto } from "@/src/api";
+import {
+  searchAdminConversions,
+  type AdminConversionDateRangeFilter,
+  type AdminConversionFailureFilter,
+  type AdminConversionProviderFilter,
+  type AdminConversionSearchItemDto,
+} from "@/src/api";
 import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
 import {
+  ADMIN_CONVERSION_DATE_RANGE_FILTERS,
+  ADMIN_CONVERSION_FAILURE_FILTERS,
+  ADMIN_CONVERSION_PROVIDER_FILTERS,
   ADMIN_CONVERSION_STATUS_FILTERS,
+  adminDateRangeFilterLabel,
+  adminFailureFilterLabel,
+  adminProviderFilterLabel,
   adminSearchAmount,
   adminSearchStatusLabel,
   adminSearchSubtitle,
@@ -51,12 +63,61 @@ function SearchResultCard({ item }: { item: AdminConversionSearchItemDto }) {
   );
 }
 
+function FilterChips<T extends string>({
+  title,
+  items,
+  value,
+  labelFor,
+  onChange,
+}: {
+  title: string;
+  items: T[];
+  value: T;
+  labelFor: (item: T) => string;
+  onChange: (item: T) => void;
+}) {
+  return (
+    <View style={{ marginTop: 12 }}>
+      <Text style={{ fontWeight: "800", opacity: 0.84 }}>{title}</Text>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {items.map((item) => {
+            const selected = item === value;
+
+            return (
+              <Pressable
+                key={item}
+                onPress={() => onChange(item)}
+                style={{
+                  borderWidth: 1,
+                  borderColor: selected ? "#fff" : "#333",
+                  borderRadius: 999,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                }}
+              >
+                <Text style={{ fontWeight: selected ? "900" : "700", opacity: selected ? 1 : 0.7 }}>
+                  {labelFor(item)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
 export default function AdminConversionSearchScreen() {
   const insets = useSafeAreaInsets();
   const { token } = useAuth();
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
+  const [provider, setProvider] = useState<AdminConversionProviderFilter>("all");
+  const [failure, setFailure] = useState<AdminConversionFailureFilter>("all");
+  const [dateRange, setDateRange] = useState<AdminConversionDateRangeFilter>("all");
   const [items, setItems] = useState<AdminConversionSearchItemDto[]>([]);
   const [count, setCount] = useState(0);
   const [searched, setSearched] = useState(false);
@@ -74,6 +135,9 @@ export default function AdminConversionSearchScreen() {
         token,
         query,
         status,
+        provider,
+        failure,
+        dateRange,
       });
 
       setItems(res.items);
@@ -101,7 +165,7 @@ export default function AdminConversionSearchScreen() {
       >
         <ScreenHeader
           title="Admin conversion search"
-          subtitle="Search by conversion ID, user ID, email, phone, gift card ID, or bank account ID."
+          subtitle="Search and filter conversions by status, provider events, outcome, and recency."
         />
 
         <SectionCard style={{ marginTop: 16 }}>
@@ -123,33 +187,37 @@ export default function AdminConversionSearchScreen() {
             onSubmitEditing={onSearch}
           />
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 12 }}>
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              {ADMIN_CONVERSION_STATUS_FILTERS.map((item) => {
-                const selected = item === status;
+          <FilterChips
+            title="Status"
+            items={ADMIN_CONVERSION_STATUS_FILTERS}
+            value={status}
+            labelFor={adminSearchStatusLabel}
+            onChange={setStatus}
+          />
 
-                return (
-                  <Pressable
-                    key={item}
-                    onPress={() => setStatus(item)}
-                    style={{
-                      borderWidth: 1,
-                      borderColor: selected ? "#fff" : "#333",
-                      borderRadius: 999,
-                      paddingHorizontal: 12,
-                      paddingVertical: 8,
-                    }}
-                  >
-                    <Text
-                      style={{ fontWeight: selected ? "900" : "700", opacity: selected ? 1 : 0.7 }}
-                    >
-                      {adminSearchStatusLabel(item)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </ScrollView>
+          <FilterChips
+            title="Provider event"
+            items={ADMIN_CONVERSION_PROVIDER_FILTERS}
+            value={provider}
+            labelFor={adminProviderFilterLabel}
+            onChange={setProvider}
+          />
+
+          <FilterChips
+            title="Outcome"
+            items={ADMIN_CONVERSION_FAILURE_FILTERS}
+            value={failure}
+            labelFor={adminFailureFilterLabel}
+            onChange={setFailure}
+          />
+
+          <FilterChips
+            title="Updated"
+            items={ADMIN_CONVERSION_DATE_RANGE_FILTERS}
+            value={dateRange}
+            labelFor={adminDateRangeFilterLabel}
+            onChange={setDateRange}
+          />
 
           <PrimaryButton
             label={loading ? "Searching..." : "Search conversions"}

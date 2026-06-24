@@ -12,6 +12,10 @@ export type AdminEventCategory =
   | "step"
   | "misc";
 
+export type AdminConversionProviderFilter = "all" | "giftcard" | "crypto" | "payout";
+export type AdminConversionFailureFilter = "all" | "failed_only" | "non_failed";
+export type AdminConversionDateRangeFilter = "all" | "today" | "last_7_days" | "last_30_days";
+
 export type AdminConversionEventDto = {
   id: string;
   type: string;
@@ -101,6 +105,9 @@ export type AdminConversionEventsResponse = {
 export type AdminConversionSearchResponse = {
   query: string;
   status: string;
+  provider: AdminConversionProviderFilter;
+  failure: AdminConversionFailureFilter;
+  dateRange: AdminConversionDateRangeFilter;
   count: number;
   items: AdminConversionSearchItemDto[];
 };
@@ -140,14 +147,23 @@ export async function searchAdminConversions({
   token,
   query,
   status = "all",
+  provider = "all",
+  failure = "all",
+  dateRange = "all",
 }: {
   token: string;
   query: string;
   status?: string;
+  provider?: AdminConversionProviderFilter;
+  failure?: AdminConversionFailureFilter;
+  dateRange?: AdminConversionDateRangeFilter;
 }) {
   const params = new URLSearchParams({
     q: query,
     status,
+    provider,
+    failure,
+    dateRange,
   });
 
   return apiFetch<AdminConversionSearchResponse>(`/admin/search/conversions?${params.toString()}`, {
