@@ -1,7 +1,7 @@
 import type { AdminConversionEventDto, AdminEventCategory } from "@/src/api/admin";
 import { formatDateTime } from "@/src/lib/format";
 
-export const ADMIN_EVENT_FILTERS: Array<AdminEventCategory | "all"> = [
+export const ADMIN_EVENT_FILTERS: (AdminEventCategory | "all")[] = [
   "all",
   "status",
   "provider",
