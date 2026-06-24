@@ -1,0 +1,14 @@
+{
+  "search": {
+    "noResultsTitle": "No conversions found",
+    "noResultsDescription": "Try a different search term or remove some filters."
+  },
+  "events": {
+    "noEventsTitle": "No events found",
+    "noEventsDescription": "No events match the selected category."
+  },
+  "detail": {
+    "missingTitle": "Conversion unavailable",
+    "missingDescription": "This conversion could not be found."
+  }
+}

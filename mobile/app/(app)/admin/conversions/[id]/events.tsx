@@ -9,6 +9,7 @@ import {
   type AdminEventCategory,
 } from "@/src/api";
 import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
+import emptyStateCopy from "@/src/features/admin/adminEmptyStateCopy";
 import {
   ADMIN_EVENT_FILTERS,
   adminEventCategoryLabel,
@@ -16,6 +17,7 @@ import {
   adminEventSummaryCount,
   adminEventTitle,
 } from "@/src/features/admin/adminEventLogFormat";
+import { AdminEmptyState } from "@/src/features/admin/components/AdminEmptyState";
 import { safeJson } from "@/src/features/conversions";
 import { useAuth } from "@/src/state/auth";
 
@@ -166,9 +168,10 @@ export default function AdminConversionEventsScreen() {
                   ))}
                 </View>
               ) : (
-                <Text style={{ marginTop: 10, opacity: 0.75 }}>
-                  No events match this reconciliation filter.
-                </Text>
+                <AdminEmptyState
+                  title={emptyStateCopy.events.noEventsTitle}
+                  description={emptyStateCopy.events.noEventsDescription}
+                />
               )}
             </SectionCard>
           </>
