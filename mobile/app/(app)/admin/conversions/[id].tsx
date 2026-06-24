@@ -12,6 +12,8 @@ import {
   adminSubtitle,
   eventSummary,
 } from "@/src/features/admin/adminConversionFormat";
+import emptyStateCopy from "@/src/features/admin/adminEmptyStateCopy";
+import { AdminEmptyState } from "@/src/features/admin/components/AdminEmptyState";
 import { safeJson } from "@/src/features/conversions";
 import { useAuth } from "@/src/state/auth";
 
@@ -168,6 +170,14 @@ export default function AdminConversionDetailScreen() {
               </View>
             </SectionCard>
           </>
+        ) : null}
+        {!loading && !error && conversionId && !conversion ? (
+          <SectionCard style={{ marginTop: 16 }}>
+            <AdminEmptyState
+              title={emptyStateCopy.detail.missingTitle}
+              description={emptyStateCopy.detail.missingDescription}
+            />
+          </SectionCard>
         ) : null}
       </ScrollView>
     </SafeAreaView>

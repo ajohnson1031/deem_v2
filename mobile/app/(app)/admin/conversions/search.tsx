@@ -25,6 +25,8 @@ import {
   adminSearchTimestamp,
   adminSearchTitle,
 } from "@/src/features/admin/adminConversionSearchFormat";
+import emptyStateCopy from "@/src/features/admin/adminEmptyStateCopy";
+import { AdminEmptyState } from "@/src/features/admin/components/AdminEmptyState";
 import { useAuth } from "@/src/state/auth";
 
 function SearchResultCard({ item }: { item: AdminConversionSearchItemDto }) {
@@ -257,9 +259,10 @@ export default function AdminConversionSearchScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={{ marginTop: 10, opacity: 0.75 }}>
-                No conversions matched this search.
-              </Text>
+              <AdminEmptyState
+                title={emptyStateCopy.search.noResultsTitle}
+                description={emptyStateCopy.search.noResultsDescription}
+              />
             )}
           </SectionCard>
         ) : null}
