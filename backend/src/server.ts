@@ -5,6 +5,8 @@ import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import Fastify from "fastify";
+import { getEnv } from "./config/env.js";
+import { assertRuntimeEnv } from "./config/validateRuntimeEnv.js";
 import { idempotencyPlugin } from "./plugins/idempotency.js";
 
 // Routes
@@ -20,11 +22,14 @@ import { limitsRoutes } from "./modules/limits/routes.js";
 import { payoutsRoutes } from "./modules/payouts/routes.js";
 import { quoteRoutes } from "./modules/quotes/routes.js";
 
+const env = getEnv();
+assertRuntimeEnv(env);
+
 const app = Fastify({ logger: true });
 
 await app.register(cors, { origin: true });
 
-await app.register(jwt, { secret: process.env.JWT_SECRET! });
+await app.register(jwt, { secret: env.JWT_SECRET });
 
 app.decorate("authenticate", async (req: any, reply: any) => {
   try {
