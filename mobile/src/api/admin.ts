@@ -26,13 +26,13 @@ export type AdminConversionEventDto = {
   amountCents?: number | null;
 };
 
-export type AdminConversionDetailDto = {
+export type AdminConversionSearchItemDto = {
   id: string;
   userId: string;
-  giftCardId: string;
-  bankAccountId?: string | null;
-  quoteId?: string | null;
   status: string;
+  displayStatus?: string;
+  currentStage?: string | null;
+  nextAction?: string | null;
   failureReason?: string | null;
   createdAt?: string;
   updatedAt?: string;
@@ -40,17 +40,6 @@ export type AdminConversionDetailDto = {
   fees?: Money;
   netAmount?: Money;
   xrpAmount?: number | string | null;
-  ui?: {
-    displayStatus?: string;
-    displaySubtitle?: string;
-    processingPercent?: number;
-    percentComplete?: number;
-    requiresBank?: boolean;
-    isTerminal?: boolean;
-    currentStage?: string;
-    nextAction?: string | null;
-    estimatedCompletionMinutes?: number | null;
-  };
   user?: {
     id: string;
     email?: string | null;
@@ -62,13 +51,29 @@ export type AdminConversionDetailDto = {
     type?: string;
     brand?: string | null;
     last4?: string | null;
-    status?: string;
   } | null;
   bankAccount?: {
     id: string;
     provider?: string | null;
     last4?: string | null;
   } | null;
+};
+
+export type AdminConversionDetailDto = AdminConversionSearchItemDto & {
+  giftCardId: string;
+  bankAccountId?: string | null;
+  quoteId?: string | null;
+  ui?: {
+    displayStatus?: string;
+    displaySubtitle?: string;
+    processingPercent?: number;
+    percentComplete?: number;
+    requiresBank?: boolean;
+    isTerminal?: boolean;
+    currentStage?: string;
+    nextAction?: string | null;
+    estimatedCompletionMinutes?: number | null;
+  };
   quote?: {
     id: string;
     balanceUsd?: number;
@@ -91,6 +96,13 @@ export type AdminConversionEventsResponse = {
   category: AdminEventCategory | "all";
   summary: Partial<Record<AdminEventCategory, number>>;
   items: AdminConversionEventDto[];
+};
+
+export type AdminConversionSearchResponse = {
+  query: string;
+  status: string;
+  count: number;
+  items: AdminConversionSearchItemDto[];
 };
 
 export async function getAdminConversionDetail({
@@ -122,4 +134,24 @@ export async function getAdminConversionEvents({
       token,
     },
   );
+}
+
+export async function searchAdminConversions({
+  token,
+  query,
+  status = "all",
+}: {
+  token: string;
+  query: string;
+  status?: string;
+}) {
+  const params = new URLSearchParams({
+    q: query,
+    status,
+  });
+
+  return apiFetch<AdminConversionSearchResponse>(`/admin/search/conversions?${params.toString()}`, {
+    method: "GET",
+    token,
+  });
 }

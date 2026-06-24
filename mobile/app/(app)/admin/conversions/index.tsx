@@ -17,11 +17,24 @@ export default function AdminConversionLookupScreen() {
       <View style={{ flex: 1, padding: 16, paddingBottom: insets.bottom + 28 }}>
         <ScreenHeader
           title="Admin conversions"
-          subtitle="Look up a conversion by ID to inspect status, linked records, and event history."
+          subtitle="Search conversions or open a known conversion by ID."
         />
 
         <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "900", fontSize: 17 }}>Conversion ID</Text>
+          <Text style={{ fontWeight: "900", fontSize: 17 }}>Search conversions</Text>
+          <Text style={{ marginTop: 6, opacity: 0.75, lineHeight: 20 }}>
+            Search by conversion ID, user ID, email, phone, status, gift card, or bank account.
+          </Text>
+
+          <PrimaryButton
+            label="Open conversion search"
+            onPress={() => router.push("/(app)/admin/conversions/search")}
+            style={{ marginTop: 14 }}
+          />
+        </SectionCard>
+
+        <SectionCard style={{ marginTop: 16 }}>
+          <Text style={{ fontWeight: "900", fontSize: 17 }}>Open by conversion ID</Text>
 
           <TextInput
             value={conversionId}

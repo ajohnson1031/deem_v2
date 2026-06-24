@@ -10,6 +10,7 @@ import { idempotencyPlugin } from "./plugins/idempotency.js";
 // Routes
 import { activityRoutes } from "./modules/activity/routes.js";
 import { adminRoutes } from "./modules/admin/routes.js";
+import { adminSearchRoutes } from "./modules/adminSearch/routes.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { balanceRoutes } from "./modules/balance/routes.js";
 import { bankRoutes } from "./modules/bank/routes.js";
@@ -34,7 +35,6 @@ app.decorate("authenticate", async (req: any, reply: any) => {
   }
 });
 
-// ✅ Global auth hook (so rate limiting can reliably use req.user.id on protected routes)
 app.addHook("preHandler", async (req: any, reply) => {
   const url = req.url ?? "";
 
@@ -42,7 +42,7 @@ app.addHook("preHandler", async (req: any, reply) => {
     url.startsWith("/auth/") ||
     url.startsWith("/docs") ||
     url.startsWith("/health") ||
-    url.startsWith("/swagger") || // just in case
+    url.startsWith("/swagger") ||
     url === "/docs";
 
   if (isPublic) return;
@@ -50,19 +50,14 @@ app.addHook("preHandler", async (req: any, reply) => {
   await (app as any).authenticate(req, reply);
 });
 
-// ✅ Rate limit keyed by userId when available, otherwise IP
 await app.register(rateLimit, {
   max: 120,
   timeWindow: "1 minute",
-
-  // ✅ key off userId if auth already ran
   keyGenerator: (req) => {
     const userId = (req as any).user?.id;
     if (typeof userId === "string" && userId.length > 0) return `user:${userId}`;
     return `ip:${req.ip}`;
   },
-
-  // ✅ critical: run rate-limit after auth hook
   hook: "preHandler",
 });
 
@@ -75,7 +70,6 @@ await app.register(swaggerUI, { routePrefix: "/docs" });
 
 await app.register(idempotencyPlugin);
 
-// Mount routes
 await app.register(authRoutes, { prefix: "/auth" });
 await app.register(giftCardRoutes, { prefix: "/gift-cards" });
 await app.register(quoteRoutes, { prefix: "/quotes" });
@@ -85,6 +79,7 @@ await app.register(activityRoutes, { prefix: "/activity" });
 await app.register(limitsRoutes, { prefix: "/limits" });
 await app.register(balanceRoutes, { prefix: "/balance" });
 await app.register(adminRoutes, { prefix: "/admin" });
+await app.register(adminSearchRoutes, { prefix: "/admin/search" });
 await app.register(payoutsRoutes, { prefix: "/payouts" });
 
 app.get("/health", async () => ({ ok: true }));
