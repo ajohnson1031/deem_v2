@@ -170,12 +170,15 @@ export default function AdminConversionDetailScreen() {
               </View>
             </SectionCard>
           </>
-        ) : (
-          <AdminEmptyState
-            title={emptyStateCopy.detail.missingTitle}
-            description={emptyStateCopy.detail.missingDescription}
-          />
-        )}
+        ) : null}
+        {!loading && !error && conversionId && !conversion ? (
+          <SectionCard style={{ marginTop: 16 }}>
+            <AdminEmptyState
+              title={emptyStateCopy.detail.missingTitle}
+              description={emptyStateCopy.detail.missingDescription}
+            />
+          </SectionCard>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
