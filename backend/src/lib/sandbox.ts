@@ -1,5 +1,6 @@
 // src/lib/sandbox.ts
 import type { AppEnv } from "../config/env.js";
+import { getSandboxPresetConfig } from "./sandboxPresets.js";
 
 export type SandboxConfig = {
   seed: number;
@@ -36,6 +37,15 @@ function mulberry32(seed: number) {
 }
 
 export function buildSandboxConfig(env: AppEnv): SandboxConfig {
+  const preset = getSandboxPresetConfig(env.SANDBOX_PRESET);
+
+  if (preset) {
+    return {
+      seed: env.SANDBOX_SEED,
+      ...preset,
+    };
+  }
+
   return {
     seed: env.SANDBOX_SEED,
     delayMinMs: env.SANDBOX_DELAY_MIN_MS,

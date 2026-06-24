@@ -14,6 +14,18 @@ const MockProviderScenario = z
   ])
   .default("success");
 
+const SandboxPreset = z
+  .enum([
+    "custom",
+    "happy_path",
+    "slow_processing",
+    "kyc_failure",
+    "payout_failure",
+    "provider_outage",
+    "chaos",
+  ])
+  .default("custom");
+
 const EnvSchema = z.object({
   // core runtime
   JWT_SECRET: z.string().min(1),
@@ -33,6 +45,9 @@ const EnvSchema = z.object({
 
   // deterministic mock scenario behavior
   MOCK_PROVIDER_SCENARIO: MockProviderScenario,
+
+  // sandbox preset behavior
+  SANDBOX_PRESET: SandboxPreset,
 
   // sandbox behavior
   SANDBOX_SEED: z.coerce.number().int().nonnegative().default(1),
