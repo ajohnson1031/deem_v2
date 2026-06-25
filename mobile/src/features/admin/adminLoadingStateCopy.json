@@ -1,0 +1,11 @@
+{
+  "search": {
+    "message": "Searching conversions\u2026"
+  },
+  "detail": {
+    "message": "Loading admin detail\u2026"
+  },
+  "events": {
+    "message": "Loading events\u2026"
+  }
+}

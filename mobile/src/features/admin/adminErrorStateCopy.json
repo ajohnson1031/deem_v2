@@ -1,0 +1,24 @@
+{
+  "search": {
+    "title": "Search failed",
+    "fallbackMessage": "We couldn\u2019t search conversions. Check your connection and try again.",
+    "primaryLabel": "Try again"
+  },
+  "detail": {
+    "title": "Unable to load conversion",
+    "fallbackMessage": "We couldn\u2019t load this conversion. Check the ID or try again.",
+    "primaryLabel": "Try again",
+    "secondaryLabel": "Go home"
+  },
+  "events": {
+    "title": "Unable to load events",
+    "fallbackMessage": "We couldn\u2019t load reconciliation events for this conversion.",
+    "primaryLabel": "Try again",
+    "secondaryLabel": "Go home"
+  },
+  "auth": {
+    "title": "Admin session unavailable",
+    "fallbackMessage": "Sign in again before using admin tools.",
+    "primaryLabel": "Go home"
+  }
+}
