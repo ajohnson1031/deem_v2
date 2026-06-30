@@ -99,6 +99,20 @@ export default function HomeScreen() {
     <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
       <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16 }}>
         <ScreenHeader title="Deem" subtitle="Convert gift card balances into XRP and cash out." />
+        {/** ! Temporary admin nav button */}
+        <SectionCard style={{ marginTop: 16 }}>
+          <Text style={{ fontWeight: "800", fontSize: 16 }}>Admin tools</Text>
+
+          <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
+            Search and inspect seeded demo conversions, event logs, and reconciliation details.
+          </Text>
+
+          <PrimaryButton
+            label="Open Admin Search"
+            onPress={() => router.push("/(app)/admin/conversions/search")}
+            style={{ marginTop: 14 }}
+          />
+        </SectionCard>
 
         <SectionCard style={{ marginTop: 16 }}>
           <Text style={{ fontWeight: "800", fontSize: 16 }}>Wallet balance</Text>
