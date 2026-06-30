@@ -1,4 +1,4 @@
-import { Decimal } from "@prisma/client/runtime/library";
+import { Prisma } from "@prisma/client";
 
 import "../bootstrap/env.ts";
 import { prisma } from "../db/prisma.js";
@@ -84,8 +84,8 @@ async function main() {
           processingFeeCents: conversion.feesUsd,
           networkFeeCents: 0,
         },
-        rate: new Decimal("1.5"),
-        xrpEstimate: new Decimal(conversion.xrpAmount),
+        rate: new Prisma.Decimal("1.5"),
+        xrpEstimate: new Prisma.Decimal(conversion.xrpAmount),
         expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       },
       create: {
@@ -97,8 +97,8 @@ async function main() {
           processingFeeCents: conversion.feesUsd,
           networkFeeCents: 0,
         },
-        rate: new Decimal("1.5"),
-        xrpEstimate: new Decimal(conversion.xrpAmount),
+        rate: new Prisma.Decimal("1.5"),
+        xrpEstimate: new Prisma.Decimal(conversion.xrpAmount),
         expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       },
     });
@@ -112,7 +112,7 @@ async function main() {
         quoteId: conversion.quoteId,
         sourceAmountUsd: conversion.sourceAmountUsd,
         feesUsd: conversion.feesUsd,
-        xrpAmount: new Decimal(conversion.xrpAmount),
+        xrpAmount: new Prisma.Decimal(conversion.xrpAmount),
         status: conversion.status,
         failureReason: conversion.failureReason ?? null,
       },
@@ -124,7 +124,7 @@ async function main() {
         quoteId: conversion.quoteId,
         sourceAmountUsd: conversion.sourceAmountUsd,
         feesUsd: conversion.feesUsd,
-        xrpAmount: new Decimal(conversion.xrpAmount),
+        xrpAmount: new Prisma.Decimal(conversion.xrpAmount),
         status: conversion.status,
         failureReason: conversion.failureReason ?? null,
       },
