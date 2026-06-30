@@ -122,6 +122,9 @@ export async function getAdminConversionDetail({
   return apiFetch<AdminConversionDetailResponse>(`/admin/conversions/${conversionId}`, {
     method: "GET",
     token,
+    headers: {
+      "x-admin-key": process.env.EXPO_PUBLIC_ADMIN_API_KEY ?? "",
+    },
   });
 }
 
@@ -139,6 +142,9 @@ export async function getAdminConversionEvents({
     {
       method: "GET",
       token,
+      headers: {
+        "x-admin-key": process.env.EXPO_PUBLIC_ADMIN_API_KEY ?? "",
+      },
     },
   );
 }
@@ -169,5 +175,8 @@ export async function searchAdminConversions({
   return apiFetch<AdminConversionSearchResponse>(`/admin/search/conversions?${params.toString()}`, {
     method: "GET",
     token,
+    headers: {
+      "x-admin-key": process.env.EXPO_PUBLIC_ADMIN_API_KEY ?? "",
+    },
   });
 }
