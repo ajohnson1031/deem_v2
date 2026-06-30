@@ -10,6 +10,8 @@ Deem is a monorepo for a mobile-first gift card conversion app that allows users
 - Continue payout flow
 - View status updates and a final receipt
 
+<img width="1550" height="650" alt="deem-mvp" src="https://github.com/user-attachments/assets/a07f68fb-71c0-4839-b06b-bac3dcd9aae1" />
+
 The repository uses **npm workspaces** and contains two main applications:
 
 - `backend/` — Fastify API + Prisma + BullMQ workers
