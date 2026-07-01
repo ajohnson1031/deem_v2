@@ -8,6 +8,7 @@ import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
 import { ActivityCard, formatXrp } from "@/src/features/activity";
 import { API_BASE_URL } from "@/src/lib/api";
 import type { ActivityItem, BankAccountDto } from "@/src/lib/contracts";
+import { APP_ROUTES, getConversionRoute, getDestinationByKey } from "@/src/navigation";
 import { useAuth } from "@/src/state/auth";
 
 export default function HomeScreen() {
@@ -22,6 +23,8 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+
+  const adminDestination = getDestinationByKey("admin");
 
   const loadHome = useCallback(async () => {
     if (!token) return;
@@ -85,7 +88,7 @@ export default function HomeScreen() {
     try {
       setSigningOut(true);
       await signOut();
-      router.replace("/(auth)");
+      router.replace(APP_ROUTES.auth);
     } catch (e: any) {
       Alert.alert("Sign out failed", e?.message ?? "Unable to sign out.");
     } finally {
@@ -99,20 +102,6 @@ export default function HomeScreen() {
     <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
       <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16 }}>
         <ScreenHeader title="Deem" subtitle="Convert gift card balances into XRP and cash out." />
-        {/** ! Temporary admin nav button */}
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "800", fontSize: 16 }}>Admin tools</Text>
-
-          <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
-            Search and inspect seeded demo conversions, event logs, and reconciliation details.
-          </Text>
-
-          <PrimaryButton
-            label="Open Admin Search"
-            onPress={() => router.push("/(app)/admin/conversions/search")}
-            style={{ marginTop: 14 }}
-          />
-        </SectionCard>
 
         <SectionCard style={{ marginTop: 16 }}>
           <Text style={{ fontWeight: "800", fontSize: 16 }}>Wallet balance</Text>
@@ -136,13 +125,29 @@ export default function HomeScreen() {
           <View style={{ flexDirection: "row", gap: 10, marginTop: 16 }}>
             <PrimaryButton
               label="Add Card"
-              onPress={() => router.push("/(app)/add-card")}
+              onPress={() => router.push(APP_ROUTES.addCard)}
               style={{ flex: 1 }}
             />
 
             <PrimaryButton label="Refresh" onPress={onRefresh} style={{ flex: 1 }} />
           </View>
         </SectionCard>
+
+        {adminDestination ? (
+          <SectionCard style={{ marginTop: 16 }}>
+            <Text style={{ fontWeight: "800", fontSize: 16 }}>{adminDestination.label}</Text>
+
+            <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
+              {adminDestination.description}
+            </Text>
+
+            <PrimaryButton
+              label="Open Admin Search"
+              onPress={() => router.push(APP_ROUTES.adminConversionSearch)}
+              style={{ marginTop: 14 }}
+            />
+          </SectionCard>
+        ) : null}
 
         <SectionCard style={{ marginTop: 16 }}>
           <Text style={{ fontWeight: "800", fontSize: 16 }}>Dev Status</Text>
@@ -213,10 +218,7 @@ export default function HomeScreen() {
                   item={item}
                   onPress={() => {
                     if (targetId) {
-                      router.push({
-                        pathname: "/(app)/conversions/[id]",
-                        params: { id: String(targetId) },
-                      });
+                      router.push(getConversionRoute(String(targetId)));
                       return;
                     }
 
@@ -241,7 +243,7 @@ export default function HomeScreen() {
 
                 <PrimaryButton
                   label="Add Card"
-                  onPress={() => router.push("/(app)/add-card")}
+                  onPress={() => router.push(APP_ROUTES.addCard)}
                   style={{ marginTop: 14, minWidth: 160 }}
                 />
               </SectionCard>
