@@ -4,7 +4,7 @@ import { Stack } from "../../layouts";
 import { Text } from "./Text";
 
 const meta = {
-  title: "Design System/Primitives/Text",
+  title: "Foundations/Typography/Text",
   component: Text,
 } satisfies Meta<typeof Text>;
 
