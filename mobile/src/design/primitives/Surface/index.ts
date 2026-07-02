@@ -1,2 +1,2 @@
-export * from "./Surface";
-export * from "./Surface.types";
+export { Surface } from "./Surface";
+export type * from "./Surface.types";
