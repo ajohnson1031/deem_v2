@@ -150,11 +150,40 @@ mobile/src/design/icons/Icon.registry.ts
 
 ## Financial Components
 
+Financial components are Deem-specific components that express money movement, stored value, conversion state, and receipts.
+
+### WalletCard
+
+`WalletCard` presents the user's current wallet balance and should be used on Home and Wallet screens.
+
+```tsx
+<WalletCard fiatValue="$382.44" cryptoValue="145.28 XRP" />
+```
+
+### GiftCard
+
+`GiftCard` presents a registered gift card and its available balance.
+
+```tsx
+<GiftCard brand="Visa Gift Card" last4="1234" balanceLabel="$82.50" network="visa" />
+```
+
+### ConversionCard
+
+`ConversionCard` presents the status and summary of a conversion.
+
+```tsx
+<ConversionCard
+  title="Visa Gift Card"
+  subtitle="$75.00 converted to XRP"
+  amountLabel="102.4 XRP"
+  statusLabel="Completed"
+  tone="success"
+/>
+```
+
 Planned:
 
-- WalletCard
-- GiftCard
-- ConversionCard
 - StatusChip
 - Timeline
 - BalanceHeader
