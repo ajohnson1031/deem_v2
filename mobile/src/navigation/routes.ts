@@ -5,6 +5,7 @@ export const APP_ROUTES = {
   adminConversions: "/(app)/admin/conversions",
   adminConversionSearch: "/(app)/admin/conversions/search",
   auth: "/(auth)",
+  developerComponentGallery: "/(app)/developer/component-gallery",
 } as const;
 
 export type AppRouteKey = keyof typeof APP_ROUTES;
