@@ -1,4 +1,4 @@
-import type { DesignTheme } from "../../themes";
+import type { DesignTheme } from "../../../themes";
 
 import type { GiftCardNetwork } from "./GiftCard.types";
 

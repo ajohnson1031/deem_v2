@@ -1,6 +1,6 @@
-import { Icon } from "../../icons";
-import { Inline, Stack } from "../../layouts";
-import { Surface, Text } from "../../primitives";
+import { Icon } from "../../../icons";
+import { Inline, Stack } from "../../../layouts";
+import { Surface, Text } from "../../../primitives";
 
 import type { WalletCardProps } from "./WalletCard.types";
 
