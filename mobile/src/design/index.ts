@@ -1,3 +1,4 @@
 export * from "./layouts";
-export * from "./tokens";
+export * from "./primitives";
 export * from "./themes";
+export * from "./tokens";

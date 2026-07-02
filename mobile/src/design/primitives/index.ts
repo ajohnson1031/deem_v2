@@ -1,1 +1,2 @@
-export const designPrimitivesNamespace = "primitives";
+export * from "./Surface";
+export * from "./Text";
