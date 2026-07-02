@@ -1,2 +1,2 @@
-export * from "./Text";
-export * from "./Text.types";
+export { Text } from "./Text";
+export type * from "./Text.types";
