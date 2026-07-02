@@ -126,6 +126,28 @@ Use it for filter bars, segmented choices, and lightweight selections.
 <Avatar imageUrl={user.imageUrl} accessibilityLabel="Aaron Johnson profile photo" />
 ```
 
+### Icon
+
+`Icon` is Deem's icon adapter.
+
+Feature screens should use Deem icon names, not icon-library component names.
+
+Use:
+
+```tsx
+<Icon name="wallet" color="secondary" size="md" />
+
+<Icon name="success" color="success" accessibilityLabel="Conversion completed" decorative={false} />
+```
+
+Do not import icon components directly from `lucide-react-native` in feature screens.
+
+The icon registry lives at:
+
+```txt
+mobile/src/design/icons/Icon.registry.ts
+```
+
 ## Financial Components
 
 Planned:
