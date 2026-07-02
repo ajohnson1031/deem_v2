@@ -51,7 +51,12 @@ export function Button({
       >
         <Inline gap="sm" align="center" justify="center">
           {loading ? <ActivityIndicator /> : leftAccessory}
-          <Text variant="button" color={variant === "ghost" ? "processing" : "inverse"}>
+          <Text
+            variant="button"
+            style={{
+              color: resolved.textColor,
+            }}
+          >
             {children}
           </Text>
           {!loading ? rightAccessory : null}
