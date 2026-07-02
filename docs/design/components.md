@@ -37,6 +37,49 @@ Planned:
 - Avatar
 - Icon
 
+## Primitive Components
+
+Primitive components are reusable UI building blocks with no feature-specific business logic.
+
+### Text
+
+`Text` owns typography, semantic text color, alignment, and weight.
+
+Use:
+
+```tsx
+<Text variant="headingMedium" color="primary">
+  Wallet
+</Text>
+
+<Text variant="bodySmall" color="secondary">
+  Updated 3 minutes ago
+</Text>
+```
+
+Do not use raw React Native text styles in feature screens unless there is a specific exception.
+
+### Surface
+
+`Surface` owns reusable containers, cards, padding, radius, borders, and elevation.
+
+Use:
+
+```tsx
+<Surface variant="elevated" padding="lg" radius="xl" border="default">
+  <Text variant="title">Wallet balance</Text>
+</Surface>
+```
+
+Prefer `Surface` over raw `View` for visual containers.
+
+`View` should generally be reserved for:
+
+- flex-only layout wrappers
+- absolute positioning
+- animation wrappers
+- third-party component requirements
+
 ## Financial Components
 
 Planned:
