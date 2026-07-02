@@ -1,2 +1,2 @@
 export { Text } from "./Text";
-export type * from "./Text.types";
+export type { DeemTextProps } from "./Text.types";

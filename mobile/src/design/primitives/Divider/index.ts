@@ -1,2 +1,2 @@
 export { Divider } from "./Divider";
-export type * from "./Divider.types";
+export type { DividerProps } from "./Divider.types";
