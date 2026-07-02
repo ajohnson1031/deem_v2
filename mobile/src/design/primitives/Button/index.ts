@@ -1,3 +1,3 @@
 export { Button } from "./Button";
 export { getButtonStyle } from "./Button.styles";
-export type * from "./Button.types";
+export type { ButtonProps } from "./Button.types";

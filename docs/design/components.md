@@ -80,6 +80,52 @@ Prefer `Surface` over raw `View` for visual containers.
 - animation wrappers
 - third-party component requirements
 
+### Badge
+
+`Badge` communicates compact read-only metadata, especially status.
+
+Use it for conversion states, admin metadata, and small labels that are not interactive.
+
+```tsx
+<Badge tone="success">Completed</Badge>
+
+<Badge tone="warning">Paused</Badge>
+
+<Badge tone="error">Failed</Badge>
+```
+
+### Chip
+
+`Chip` communicates selectable filters or compact options.
+
+Use it for filter bars, segmented choices, and lightweight selections.
+
+```tsx
+<Chip selected onPress={onPress}>
+  Completed
+</Chip>
+
+<Chip tone="primary" onPress={onPress}>
+  Processing
+</Chip>
+
+<Chip disabled>
+  Unavailable
+</Chip>
+```
+
+### Avatar
+
+`Avatar` represents user identity, profile ownership, or account ownership.
+
+```tsx
+<Avatar initials="AJ" />
+
+<Avatar initials="AJ" size="lg" />
+
+<Avatar imageUrl={user.imageUrl} accessibilityLabel="Aaron Johnson profile photo" />
+```
+
 ## Financial Components
 
 Planned:

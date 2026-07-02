@@ -1,2 +1,2 @@
 export { Surface } from "./Surface";
-export type * from "./Surface.types";
+export type { SurfaceProps } from "./Surface.types";
