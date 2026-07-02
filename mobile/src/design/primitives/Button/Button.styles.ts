@@ -14,6 +14,15 @@ export function getButtonStyle(theme: DesignTheme, variant: ButtonVariant, size:
     };
   }
 
+  if (variant === "secondary") {
+    return {
+      backgroundColor: theme.colors.surface.secondary,
+      textColor: theme.colors.text.primary,
+      border: "default" as const,
+      height,
+    };
+  }
+
   if (variant === "danger") {
     return {
       backgroundColor: theme.colors.status.error,
