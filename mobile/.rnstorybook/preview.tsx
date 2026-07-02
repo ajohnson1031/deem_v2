@@ -27,16 +27,27 @@ function StoryCanvas({ children }: StoryWrapperProps) {
 }
 
 const preview: Preview = {
+  globalTypes: {
+    theme: {
+      name: "Theme",
+      description: "Deem theme mode",
+      defaultValue: "light",
+    },
+  },
   decorators: [
-    (Story) => (
-      <SafeAreaProvider>
-        <DesignThemeProvider preference="light">
-          <StoryCanvas>
-            <Story />
-          </StoryCanvas>
-        </DesignThemeProvider>
-      </SafeAreaProvider>
-    ),
+    (Story, context) => {
+      const preference = context.globals.theme === "dark" ? "dark" : "light";
+
+      return (
+        <SafeAreaProvider>
+          <DesignThemeProvider preference={preference}>
+            <StoryCanvas>
+              <Story />
+            </StoryCanvas>
+          </DesignThemeProvider>
+        </SafeAreaProvider>
+      );
+    },
   ],
 };
 
