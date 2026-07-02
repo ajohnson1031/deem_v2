@@ -85,3 +85,4 @@ package-lock.json
 
 # App examples / local playgrounds
 app-example
+/design
