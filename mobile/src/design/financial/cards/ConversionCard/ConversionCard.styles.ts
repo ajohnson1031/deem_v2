@@ -1,4 +1,4 @@
-import type { BadgeTone } from "../../primitives";
+import type { BadgeTone } from "../../../primitives";
 import type { ConversionCardTone } from "./ConversionCard.types";
 
 export function getConversionBadgeTone(tone: ConversionCardTone): BadgeTone {

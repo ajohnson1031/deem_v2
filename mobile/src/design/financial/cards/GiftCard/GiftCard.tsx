@@ -1,7 +1,7 @@
-import { Icon } from "../../icons";
-import { Inline, Stack } from "../../layouts";
-import { Surface, Text } from "../../primitives";
-import { useTheme } from "../../themes";
+import { Icon } from "../../../icons";
+import { Inline, Stack } from "../../../layouts";
+import { Surface, Text } from "../../../primitives";
+import { useTheme } from "../../../themes";
 
 import { getGiftCardAccent } from "./GiftCard.styles";
 import type { GiftCardProps } from "./GiftCard.types";

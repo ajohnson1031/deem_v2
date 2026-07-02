@@ -1,6 +1,6 @@
-import { Icon } from "../../icons";
-import { Inline, Stack } from "../../layouts";
-import { Badge, Surface, Text } from "../../primitives";
+import { Icon } from "../../../icons";
+import { Inline, Stack } from "../../../layouts";
+import { Badge, Surface, Text } from "../../../primitives";
 
 import { getConversionBadgeTone } from "./ConversionCard.styles";
 import type { ConversionCardProps } from "./ConversionCard.types";
