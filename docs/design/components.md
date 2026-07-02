@@ -3,25 +3,43 @@
 The design system is organized into:
 
 1. Tokens
-2. Primitives
-3. Financial components
-4. Patterns
-5. Layouts
-6. Screens
+2. Themes
+3. Layouts
+4. Primitives
+5. Financial components
+6. Patterns
+7. Screens
 
-Primitive components:
+## Layout Primitives
+
+Layout primitives are the first reusable UI building blocks.
+
+Current layout primitives:
+
+- `Screen`
+- `ScrollPage`
+- `Stack`
+- `Inline`
+- `Section`
+- `CardList`
+
+These components consume the active design theme and should be used by redesigned screens instead of ad hoc layout wrappers.
+
+## Primitive Components
+
+Planned:
 
 - Button
 - Text
 - Surface
-- Stack
-- Inline
 - Divider
 - Badge
 - Avatar
 - Icon
 
-Financial components:
+## Financial Components
+
+Planned:
 
 - WalletCard
 - GiftCard
