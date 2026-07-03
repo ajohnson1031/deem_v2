@@ -27,9 +27,9 @@ export type AppRouteKey =
   | "adminConversionSearch"
   | "developerComponentGallery";
 
-export type AppDestinationKey = "home" | "addCard" | "admin";
+export type AppDestinationKey = "home" | "activity" | "addCard" | "admin";
 
-export type BottomNavDestinationKey = "home" | "addCard" | "admin";
+export type BottomNavDestinationKey = "home" | "activity" | "addCard" | "admin";
 
 export type AppDestination = {
   key: AppDestinationKey;

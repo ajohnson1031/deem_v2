@@ -19,6 +19,16 @@ export const PRIMARY_APP_DESTINATIONS = [
     visibility: "authenticated",
   },
   {
+    key: "activity",
+    label: "Activity",
+    shortLabel: "Activity",
+    description: "Track conversions, payouts, and required actions.",
+    route: APP_ROUTES.activity,
+    iconName: "activity",
+    section: "primary",
+    visibility: "authenticated",
+  },
+  {
     key: "addCard",
     label: "Add Card",
     shortLabel: "Add",

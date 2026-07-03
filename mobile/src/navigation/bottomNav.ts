@@ -2,6 +2,7 @@ import type { AppDestination, BottomNavDestinationKey } from "./navigation.types
 
 export const BOTTOM_NAV_DESTINATION_KEYS = [
   "home",
+  "activity",
   "addCard",
   "admin",
 ] as const satisfies readonly BottomNavDestinationKey[];
