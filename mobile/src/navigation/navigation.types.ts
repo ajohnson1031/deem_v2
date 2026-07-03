@@ -1,0 +1,49 @@
+import type { IconName } from "@/src/design";
+
+export type AppSection = "primary" | "admin" | "developer" | "auth";
+
+export type NavigationVisibility = "public" | "authenticated" | "admin" | "developer";
+
+export type StaticRoutePath =
+  | "/(auth)"
+  | "/(app)"
+  | "/(app)/add-card"
+  | "/(app)/admin/conversions"
+  | "/(app)/admin/conversions/search"
+  | "/(app)/developer/component-gallery";
+
+export type DynamicRouteName =
+  | "conversionDetail"
+  | "adminConversionDetail"
+  | "adminConversionEvents";
+
+export type AppRouteKey =
+  | "auth"
+  | "home"
+  | "addCard"
+  | "activity"
+  | "adminConversions"
+  | "adminConversionSearch"
+  | "developerComponentGallery";
+
+export type AppDestinationKey = "home" | "addCard" | "admin";
+
+export type BottomNavDestinationKey = "home" | "addCard" | "admin";
+
+export type AppDestination = {
+  key: AppDestinationKey;
+  label: string;
+  shortLabel: string;
+  description: string;
+  route: StaticRoutePath;
+  iconName: IconName;
+  section: AppSection;
+  visibility: NavigationVisibility;
+  adminOnly?: boolean;
+};
+
+export type NavigationDestinationGroup = {
+  key: AppSection;
+  label: string;
+  destinations: readonly AppDestination[];
+};
