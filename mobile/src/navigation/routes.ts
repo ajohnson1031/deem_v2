@@ -3,7 +3,7 @@ import type { AppRouteKey, DynamicRouteName, StaticRoutePath } from "./navigatio
 export const APP_ROUTES = {
   auth: "/(auth)",
   home: "/(app)",
-  activity: "/(app)",
+  activity: "/(app)/activity",
   addCard: "/(app)/add-card",
   adminConversions: "/(app)/admin/conversions",
   adminConversionSearch: "/(app)/admin/conversions/search",
