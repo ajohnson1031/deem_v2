@@ -11,6 +11,11 @@ const targets = [
     type: "design",
   },
   {
+    label: "Navigation",
+    root: path.join(root, "src", "navigation"),
+    type: "navigation",
+  },
+  {
     label: "Scenarios",
     root: path.join(root, "src", "scenarios"),
     type: "scenario",
@@ -90,6 +95,16 @@ function analyzeStoryFile({ filePath, source, targetType }) {
   }
 
   if (targetType === "design") {
+    if (!exports.includes("Variants")) {
+      addIssue("Missing Variants story.");
+    }
+
+    if (!exports.includes("States")) {
+      addIssue("Missing States story.");
+    }
+  }
+
+  if (targetType === "navigation") {
     if (!exports.includes("Variants")) {
       addIssue("Missing Variants story.");
     }
