@@ -18,23 +18,55 @@ export function FeeBreakdown({ title = "Breakdown", rows, total, style }: FeeBre
 
       <Stack gap="md">
         {rows.map((row) => (
-          <Stack key={`${row.label}-${row.value}`} gap="xs">
-            <Inline align="center" justify="space-between">
-              <Text variant="bodySmall" color="secondary">
+          <Inline
+            key={`${row.label}-${row.value}`}
+            align="flex-start"
+            justify="space-between"
+            gap="md"
+          >
+            <Stack
+              gap="xs"
+              style={{
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
+              <Text
+                variant="bodySmall"
+                color="secondary"
+                style={{
+                  flexShrink: 1,
+                }}
+              >
                 {row.label}
               </Text>
 
-              <Text variant="bodySmall" color={getValueColor(row)} weight="700">
-                {row.value}
-              </Text>
-            </Inline>
+              {row.helperText ? (
+                <Text
+                  variant="caption"
+                  color="tertiary"
+                  style={{
+                    flexShrink: 1,
+                  }}
+                >
+                  {row.helperText}
+                </Text>
+              ) : null}
+            </Stack>
 
-            {row.helperText ? (
-              <Text variant="caption" color="tertiary">
-                {row.helperText}
-              </Text>
-            ) : null}
-          </Stack>
+            <Text
+              variant="bodySmall"
+              color={getValueColor(row)}
+              weight="700"
+              align="right"
+              style={{
+                maxWidth: "42%",
+                flexShrink: 1,
+              }}
+            >
+              {row.value}
+            </Text>
+          </Inline>
         ))}
       </Stack>
 
@@ -42,18 +74,47 @@ export function FeeBreakdown({ title = "Breakdown", rows, total, style }: FeeBre
         <>
           <Divider spacing="sm" />
 
-          <Stack gap="xs">
-            <Inline align="center" justify="space-between">
-              <Text variant="title">{total.label}</Text>
-              <Text variant="title">{total.value}</Text>
-            </Inline>
-
-            {total.helperText ? (
-              <Text variant="caption" color="secondary">
-                {total.helperText}
+          <Inline align="flex-start" justify="space-between" gap="md">
+            <Stack
+              gap="xs"
+              style={{
+                flex: 1,
+                minWidth: 0,
+              }}
+            >
+              <Text
+                variant="title"
+                style={{
+                  flexShrink: 1,
+                }}
+              >
+                {total.label}
               </Text>
-            ) : null}
-          </Stack>
+
+              {total.helperText ? (
+                <Text
+                  variant="caption"
+                  color="secondary"
+                  style={{
+                    flexShrink: 1,
+                  }}
+                >
+                  {total.helperText}
+                </Text>
+              ) : null}
+            </Stack>
+
+            <Text
+              variant="title"
+              align="right"
+              style={{
+                maxWidth: "42%",
+                flexShrink: 1,
+              }}
+            >
+              {total.value}
+            </Text>
+          </Inline>
         </>
       ) : null}
     </Surface>
