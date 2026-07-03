@@ -1,23 +1,15 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Text, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, View } from "react-native";
 
 import { completeBankLink, createPayout, startBankLink } from "@/src/api";
-import {
-  FeedbackBanner,
-  PrimaryButton,
-  ScreenHeader,
-  SecondaryAction,
-  SectionCard,
-} from "@/src/components/ui";
-import { getBankResumeCopy } from "@/src/features/conversions";
 import { getAppErrorCopy } from "@/src/lib/errors";
+import { BankLinkScenario } from "@/src/scenarios";
+import { createBankLinkModel } from "@/src/screens/bankLink";
 import { useAuth } from "@/src/state/auth";
 
 export default function LinkBankScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
   const params = useLocalSearchParams<{
     conversionId?: string;
@@ -32,11 +24,6 @@ export default function LinkBankScreen() {
   const [loadingStart, setLoadingStart] = useState(false);
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [completed, setCompleted] = useState(false);
-
-  const resumeCopy = getBankResumeCopy({
-    conversionId: params.conversionId,
-    returnToQuote: params.returnToQuote,
-  });
 
   useEffect(() => {
     let cancelled = false;
@@ -70,6 +57,26 @@ export default function LinkBankScreen() {
       cancelled = true;
     };
   }, [token]);
+
+  const model = useMemo(
+    () =>
+      createBankLinkModel({
+        conversionId: params.conversionId,
+        returnToQuote: params.returnToQuote,
+        linkToken,
+        loadingStart,
+        loadingComplete,
+        completed,
+      }),
+    [
+      completed,
+      linkToken,
+      loadingComplete,
+      loadingStart,
+      params.conversionId,
+      params.returnToQuote,
+    ],
+  );
 
   async function onComplete() {
     if (!token) return;
@@ -126,75 +133,8 @@ export default function LinkBankScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
-      <View
-        style={{
-          flex: 1,
-          padding: 16,
-          paddingBottom: Math.max(insets.bottom, 16),
-        }}
-      >
-        <ScreenHeader title={resumeCopy.title} subtitle={resumeCopy.subtitle} />
-
-        {completed ? (
-          <View style={{ marginTop: 16 }}>
-            <FeedbackBanner
-              title={resumeCopy.successTitle}
-              message={resumeCopy.successMessage}
-              tone="success"
-            />
-          </View>
-        ) : null}
-
-        {params.conversionId ? (
-          <View style={{ marginTop: 16 }}>
-            <FeedbackBanner
-              title="Payout paused"
-              message="Your conversion is ready to continue, but it needs a bank destination before we can send the payout."
-              tone="warn"
-            />
-          </View>
-        ) : null}
-
-        <SectionCard style={{ marginTop: 16 }}>
-          {loadingStart ? (
-            <View style={{ alignItems: "center", paddingVertical: 8 }}>
-              <ActivityIndicator />
-              <Text style={{ marginTop: 8, opacity: 0.75 }}>Requesting link token…</Text>
-            </View>
-          ) : (
-            <>
-              <Text style={{ fontWeight: "800" }}>Link token</Text>
-
-              <Text style={{ marginTop: 8, opacity: 0.8 }}>{linkToken ?? "(none)"}</Text>
-
-              <PrimaryButton
-                label={resumeCopy.buttonLabel}
-                onPress={onComplete}
-                disabled={loadingComplete || completed}
-                loading={loadingComplete}
-                style={{ marginTop: 14 }}
-              />
-            </>
-          )}
-        </SectionCard>
-
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "800" }}>What happens next</Text>
-
-          <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
-            {resumeCopy.whatHappensNext}
-          </Text>
-        </SectionCard>
-
-        <View style={{ marginTop: "auto" }}>
-          <SecondaryAction
-            label="Cancel"
-            onPress={() => router.back()}
-            disabled={loadingComplete || completed}
-          />
-        </View>
-      </View>
-    </SafeAreaView>
+    <View style={{ flex: 1 }}>
+      <BankLinkScenario model={model} onComplete={onComplete} onCancel={() => router.back()} />
+    </View>
   );
 }
