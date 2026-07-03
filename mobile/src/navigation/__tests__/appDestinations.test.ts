@@ -7,9 +7,24 @@ describe("app destinations", () => {
   it("defines primary destinations for the future navigation shell", () => {
     expect(PRIMARY_APP_DESTINATIONS.map((destination) => destination.key)).toEqual([
       "home",
+      "activity",
       "addCard",
       "admin",
     ]);
+  });
+
+  it("defines activity as a primary authenticated destination", () => {
+    expect(getDestinationByKey("activity")).toEqual(
+      expect.objectContaining({
+        key: "activity",
+        label: "Activity",
+        shortLabel: "Activity",
+        route: APP_ROUTES.activity,
+        iconName: "activity",
+        section: "primary",
+        visibility: "authenticated",
+      }),
+    );
   });
 
   it("marks admin destination as admin-only", () => {
