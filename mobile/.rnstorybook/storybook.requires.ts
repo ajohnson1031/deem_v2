@@ -20,6 +20,18 @@ const normalizedStories = [
   },
   {
     titlePrefix: "",
+    directory: "./src/navigation",
+    files: "**/*.stories.?(ts|tsx|js|jsx)",
+    importPathMatcher:
+      /^\.(?:(?:^|\/|(?:(?:(?!(?:^|\/)\.).)*?)\/)(?!\.)(?=.)[^/]*?\.stories\.(?:ts|tsx|js|jsx)?)$/,
+    req: require.context(
+      "../src/navigation",
+      true,
+      /^\.(?:(?:^|\/|(?:(?:(?!(?:^|\/)\.).)*?)\/)(?!\.)(?=.)[^/]*?\.stories\.(?:ts|tsx|js|jsx)?)$/,
+    ),
+  },
+  {
+    titlePrefix: "",
     directory: "./src/scenarios",
     files: "**/*.stories.?(ts|tsx|js|jsx)",
     importPathMatcher:
