@@ -1,33 +1,40 @@
+import type { AppRouteKey, DynamicRouteName, StaticRoutePath } from "./navigation.types";
+
 export const APP_ROUTES = {
+  auth: "/(auth)",
   home: "/(app)",
-  addCard: "/(app)/add-card",
   activity: "/(app)",
+  addCard: "/(app)/add-card",
   adminConversions: "/(app)/admin/conversions",
   adminConversionSearch: "/(app)/admin/conversions/search",
-  auth: "/(auth)",
   developerComponentGallery: "/(app)/developer/component-gallery",
-} as const;
+} as const satisfies Record<AppRouteKey, StaticRoutePath>;
 
-export type AppRouteKey = keyof typeof APP_ROUTES;
 export type AppRoutePath = (typeof APP_ROUTES)[AppRouteKey];
+
+export const DYNAMIC_ROUTES = {
+  conversionDetail: "/(app)/conversions/[id]",
+  adminConversionDetail: "/(app)/admin/conversions/[id]",
+  adminConversionEvents: "/(app)/admin/conversions/[id]/events",
+} as const satisfies Record<DynamicRouteName, string>;
 
 export function getConversionRoute(id: string) {
   return {
-    pathname: "/(app)/conversions/[id]",
+    pathname: DYNAMIC_ROUTES.conversionDetail,
     params: { id },
   } as const;
 }
 
 export function getAdminConversionRoute(id: string) {
   return {
-    pathname: "/(app)/admin/conversions/[id]",
+    pathname: DYNAMIC_ROUTES.adminConversionDetail,
     params: { id },
   } as const;
 }
 
 export function getAdminConversionEventsRoute(id: string) {
   return {
-    pathname: "/(app)/admin/conversions/[id]/events",
+    pathname: DYNAMIC_ROUTES.adminConversionEvents,
     params: { id },
   } as const;
 }
