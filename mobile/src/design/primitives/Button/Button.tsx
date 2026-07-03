@@ -1,12 +1,11 @@
 import { ActivityIndicator, Pressable } from "react-native";
 
 import { Inline } from "../../layouts";
+import { resolveButton } from "../../resolvers/button";
 import { useTheme } from "../../themes";
-import { opacity } from "../../tokens";
 import { Surface } from "../Surface";
 import { Text } from "../Text";
 
-import { getButtonStyle } from "./Button.styles";
 import type { ButtonProps } from "./Button.types";
 
 export function Button({
@@ -22,7 +21,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const theme = useTheme();
-  const resolved = getButtonStyle(theme, variant, size);
+  const resolved = resolveButton(theme, variant, size);
   const isDisabled = disabled || loading;
 
   return (
@@ -33,7 +32,7 @@ export function Button({
       accessibilityState={{ disabled: isDisabled }}
       style={({ pressed }) => [
         {
-          opacity: isDisabled ? opacity.disabled : pressed ? opacity.pressed : 1,
+          opacity: isDisabled ? resolved.disabledOpacity : pressed ? resolved.pressedOpacity : 1,
           alignSelf: fullWidth ? "stretch" : "flex-start",
         },
         style,
@@ -45,7 +44,7 @@ export function Button({
         border="none"
         style={{
           minHeight: resolved.height,
-          paddingHorizontal: theme.spacing.lg,
+          paddingHorizontal: resolved.paddingHorizontal,
           backgroundColor: resolved.backgroundColor,
           borderColor: resolved.borderColor,
           borderWidth: resolved.borderWidth,

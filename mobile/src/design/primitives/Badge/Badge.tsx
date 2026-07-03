@@ -1,32 +1,31 @@
 import { View } from "react-native";
 
+import { resolveBadge } from "../../resolvers/badge";
 import { useTheme } from "../../themes";
 import { Text } from "../Text";
 
-import { getBadgeColors, getBadgeSize } from "./Badge.styles";
 import type { BadgeProps } from "./Badge.types";
 
 export function Badge({ children, tone = "neutral", size = "sm", style }: BadgeProps) {
   const theme = useTheme();
-  const colors = getBadgeColors(theme, tone);
-  const sizing = getBadgeSize(theme, size);
+  const resolved = resolveBadge(theme, tone, size);
 
   return (
     <View
       style={[
         {
-          alignSelf: "flex-start",
-          borderRadius: theme.radius.round,
-          borderWidth: 1,
-          backgroundColor: colors.backgroundColor,
-          borderColor: colors.borderColor,
-          paddingHorizontal: sizing.paddingHorizontal,
-          paddingVertical: sizing.paddingVertical,
+          alignSelf: resolved.alignSelf,
+          borderRadius: resolved.borderRadius,
+          borderWidth: resolved.borderWidth,
+          backgroundColor: resolved.backgroundColor,
+          borderColor: resolved.borderColor,
+          paddingHorizontal: resolved.paddingHorizontal,
+          paddingVertical: resolved.paddingVertical,
         },
         style,
       ]}
     >
-      <Text variant={sizing.textVariant} style={{ color: colors.textColor }}>
+      <Text variant={resolved.textVariant} style={{ color: resolved.textColor }}>
         {children}
       </Text>
     </View>

@@ -1,14 +1,9 @@
 import { View } from "react-native";
 
+import { resolveSurface } from "../../resolvers/surface";
 import { useTheme } from "../../themes";
 
-import type { SurfaceBorder, SurfaceProps } from "./Surface.types";
-
-function resolveBorderColor(theme: ReturnType<typeof useTheme>, border: SurfaceBorder) {
-  if (border === "none") return "transparent";
-
-  return theme.colors.border[border];
-}
+import type { SurfaceProps } from "./Surface.types";
 
 export function Surface({
   variant = "elevated",
@@ -22,24 +17,17 @@ export function Surface({
   ...props
 }: SurfaceProps) {
   const theme = useTheme();
+  const resolved = resolveSurface(theme, {
+    variant,
+    elevation,
+    padding,
+    radius,
+    gap,
+    border,
+  });
 
   return (
-    <View
-      {...props}
-      style={[
-        {
-          backgroundColor: theme.colors.surface[variant],
-          borderRadius: theme.radius[radius],
-          padding: theme.spacing[padding],
-          gap: gap ? theme.spacing[gap] : undefined,
-          borderWidth: border === "none" ? 0 : 1,
-          borderColor: resolveBorderColor(theme, border),
-          shadowColor: "#000000",
-          ...theme.elevation[elevation],
-        },
-        style,
-      ]}
-    >
+    <View {...props} style={[resolved, style]}>
       {children}
     </View>
   );
