@@ -67,3 +67,38 @@ export const States: Story = {
     </Stack>
   ),
 };
+
+export const VisualQA: Story = {
+  args: {
+    name: "wallet",
+  },
+  render: () => (
+    <Stack gap="lg">
+      <Text variant="headingLarge">Icon Visual QA</Text>
+
+      <Text color="secondary">
+        Icons should remain legible across sizes, tones, and dense wrapping layouts.
+      </Text>
+
+      <Inline gap="lg" wrap>
+        {iconNames.map((name) => (
+          <Stack key={name} gap="xs" align="center" style={{ width: 92 }}>
+            <Icon name={name} size="xl" />
+            <Text variant="caption" align="center" color="secondary">
+              {name}
+            </Text>
+          </Stack>
+        ))}
+      </Inline>
+
+      <Inline gap="lg" wrap>
+        <Icon name="success" color="success" size="xl" />
+        <Icon name="warning" color="warning" size="xl" />
+        <Icon name="error" color="error" size="xl" />
+        <Icon name="pending" color="pending" size="xl" />
+        <Icon name="loader" color="processing" size="xl" />
+        <Icon name="wallet" color="accent" size="xl" />
+      </Inline>
+    </Stack>
+  ),
+};

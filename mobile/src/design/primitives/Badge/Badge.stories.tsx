@@ -52,3 +52,40 @@ export const States: Story = {
     </Stack>
   ),
 };
+
+export const VisualQA: Story = {
+  args: {
+    children: "Badge",
+  },
+  render: () => (
+    <Stack gap="lg">
+      <Text variant="headingLarge">Badge Visual QA</Text>
+
+      <Text color="secondary">
+        Badges should wrap safely in dense layouts and remain legible with long status labels.
+      </Text>
+
+      <Inline gap="sm" wrap>
+        <Badge tone="neutral">Neutral</Badge>
+        <Badge tone="success">Completed Successfully</Badge>
+        <Badge tone="warning">Paused for Bank Verification</Badge>
+        <Badge tone="error">Third-Party Provider Payout Failed</Badge>
+        <Badge tone="pending">Pending Manual Review</Badge>
+        <Badge tone="processing">Processing Provider Acknowledgement</Badge>
+        <Badge tone="info">Additional Information Required</Badge>
+      </Inline>
+
+      <Inline gap="sm" wrap>
+        <Badge size="md" tone="success">
+          Large Success Badge With Long Copy
+        </Badge>
+        <Badge size="md" tone="warning">
+          Verification Required Before Continuing
+        </Badge>
+        <Badge size="md" tone="error">
+          Conversion Reconciliation Failed
+        </Badge>
+      </Inline>
+    </Stack>
+  ),
+};
