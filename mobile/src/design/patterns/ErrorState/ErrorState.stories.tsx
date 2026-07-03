@@ -19,7 +19,7 @@ export const Variants: Story = {
     <ErrorState
       title="Unable to load wallet"
       description="Check your connection and try again."
-      action={<Button variant="secondary">Retry</Button>}
+      action={<Button>Retry</Button>}
     />
   ),
 };
@@ -31,7 +31,7 @@ export const States: Story = {
       <ErrorState
         title="Unable to load cards"
         description="We couldn't retrieve your registered gift cards."
-        action={<Button variant="secondary">Retry</Button>}
+        action={<Button>Retry</Button>}
       />
 
       <ErrorState
@@ -56,7 +56,7 @@ export const VisualQA: Story = {
     <ErrorState
       title="Unable to reconcile conversion with third-party payout provider"
       description="This intentionally long error description should remain readable, actionable, and calm while explaining what happened and how the user can recover."
-      action={<Button variant="secondary">Try reconciliation again</Button>}
+      action={<Button>Try reconciliation again</Button>}
       secondaryAction={<Button variant="ghost">Contact support</Button>}
     />
   ),
