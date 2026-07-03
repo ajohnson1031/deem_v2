@@ -1,34 +1,18 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Alert, ScrollView, View } from "react-native";
 
 import { createConversion, createQuote, getBankAccounts } from "@/src/api";
 import {
-  FeedbackBanner,
-  PrimaryButton,
-  ScreenHeader,
-  SecondaryAction,
-  SectionCard,
-} from "@/src/components/ui";
-import {
   QuoteSummaryCard,
   centsFromUsdString,
-  formatUsdFromCents,
   usdStringFromCents,
   validateQuoteRequest,
 } from "@/src/features/quotes";
 import type { BankAccountDto, QuoteResponse } from "@/src/lib/contracts";
 import { getAppErrorCopy } from "@/src/lib/errors";
+import { QuoteConfirmScenario } from "@/src/scenarios";
+import { createQuoteConfirmModel } from "@/src/screens/quoteConfirm";
 import { useAuth } from "@/src/state/auth";
 
 type InlineQuoteError = {
@@ -38,7 +22,6 @@ type InlineQuoteError = {
 
 export default function QuoteConfirmScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
   const params = useLocalSearchParams<{
     giftCardId?: string;
@@ -179,191 +162,80 @@ export default function QuoteConfirmScreen() {
     }
   }
 
-  const selectedBank = banks.find((bank) => bank.id === selectedBankId) ?? null;
-  const showBankLinkedBanner = params.bankLinked === "1";
-  const showQuoteReadyBanner = Boolean(quote);
-  const canRequestQuote = Boolean(token && giftCardId && amountCents > 0);
+  const model = useMemo(
+    () =>
+      createQuoteConfirmModel({
+        giftCardId,
+        amountUsd,
+        amountCents,
+        quote,
+        quoteError,
+        banks,
+        selectedBankId,
+        banksLoading,
+        loadingQuote,
+        loadingConvert,
+        showBankLinkedBanner: params.bankLinked === "1",
+      }),
+    [
+      amountCents,
+      amountUsd,
+      banks,
+      banksLoading,
+      giftCardId,
+      loadingConvert,
+      loadingQuote,
+      params.bankLinked,
+      quote,
+      quoteError,
+      selectedBankId,
+    ],
+  );
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          padding: 16,
-          paddingBottom: insets.bottom + 28,
+          paddingBottom: 24,
           flexGrow: 1,
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <ScreenHeader
-          title="Quote"
-          subtitle="Review the amount to convert from this gift card, then generate a quote before confirming."
-        />
-
-        {showBankLinkedBanner ? (
-          <View style={{ marginTop: 16 }}>
-            <FeedbackBanner
-              title="Bank linked"
-              message="Your bank account was linked successfully and is now available as a cashout destination."
-              tone="success"
-            />
-          </View>
-        ) : null}
-
-        {quoteError ? (
-          <View style={{ marginTop: 16 }}>
-            <FeedbackBanner title={quoteError.title} message={quoteError.message} tone="warn" />
-          </View>
-        ) : null}
-
-        {showQuoteReadyBanner ? (
-          <View style={{ marginTop: 16 }}>
-            <FeedbackBanner
-              title="Quote ready"
-              message="Your quote is ready to review. If everything looks good, confirm to start the conversion."
-              tone="success"
-            />
-          </View>
-        ) : null}
-
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "800" }}>Amount (USD)</Text>
-
-          <TextInput
-            value={amountUsd}
-            onChangeText={(text) => {
-              setAmountUsd(text);
-              setQuote(null);
-              setQuoteError(null);
-            }}
-            keyboardType="decimal-pad"
-            placeholder="25.00"
-            style={{
-              borderWidth: 1,
-              borderColor: "#333",
-              borderRadius: 10,
-              padding: 12,
-              marginTop: 8,
-            }}
-          />
-
-          <Text style={{ marginTop: 8, opacity: 0.7 }}>
-            Parsed amount: {formatUsdFromCents(amountCents)}
-          </Text>
-        </SectionCard>
-
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "800" }}>Cashout destination</Text>
-          <Text style={{ marginTop: 6, opacity: 0.72, lineHeight: 20 }}>
-            Select a bank now to avoid pausing later, or continue without one and link it during
-            payout.
-          </Text>
-
-          {banksLoading ? (
-            <View style={{ marginTop: 12, alignItems: "center" }}>
-              <ActivityIndicator />
-              <Text style={{ marginTop: 8, opacity: 0.7 }}>Loading linked banks…</Text>
-            </View>
-          ) : banks.length === 0 ? (
-            <>
-              <SectionCard style={{ marginTop: 12 }}>
-                <Text style={{ fontWeight: "800" }}>No banks linked yet.</Text>
-                <Text style={{ marginTop: 6, opacity: 0.75, lineHeight: 20 }}>
-                  You can link a bank now or continue without one and add it later if payout needs a
-                  destination.
-                </Text>
-              </SectionCard>
-
-              <PrimaryButton
-                label="Link a bank"
-                onPress={() =>
-                  router.push({
-                    pathname: "/(app)/bank/link",
-                    params: {
-                      returnToQuote: "1",
-                      giftCardId,
-                      amountCents: amountCents.toString(),
-                    },
-                  })
-                }
-                style={{ marginTop: 12 }}
+        <QuoteConfirmScenario
+          model={model}
+          quoteSummary={
+            quote ? (
+              <QuoteSummaryCard
+                quote={quote}
+                fallbackInputCents={amountCents}
+                loading={loadingConvert}
+                onConfirm={onConfirm}
               />
-            </>
-          ) : (
-            <>
-              <FlatList
-                scrollEnabled={false}
-                style={{ marginTop: 12 }}
-                data={banks}
-                keyExtractor={(bank) => bank.id}
-                ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-                renderItem={({ item }) => {
-                  const selected = item.id === selectedBankId;
-
-                  return (
-                    <Pressable
-                      onPress={() => setSelectedBankId(item.id)}
-                      style={{
-                        borderWidth: 1,
-                        borderColor: "#333",
-                        borderRadius: 12,
-                        padding: 12,
-                        backgroundColor: selected ? "#fff" : "transparent",
-                      }}
-                    >
-                      <Text style={{ fontWeight: "800" }}>
-                        {item.displayLabel ?? "Bank Account"}
-                      </Text>
-
-                      {item.masked ? (
-                        <Text style={{ marginTop: 4, opacity: 0.7 }}>•••• {item.masked}</Text>
-                      ) : null}
-                    </Pressable>
-                  );
-                }}
-              />
-
-              <SecondaryAction
-                label="Continue without bank"
-                onPress={() => setSelectedBankId(null)}
-              />
-            </>
-          )}
-
-          {selectedBank ? (
-            <SectionCard style={{ marginTop: 12 }}>
-              <Text style={{ fontWeight: "800" }}>Selected destination</Text>
-              <Text style={{ marginTop: 6, opacity: 0.75 }}>
-                {selectedBank.displayLabel ?? "Bank Account"}
-                {selectedBank.masked ? ` •••• ${selectedBank.masked}` : ""}
-              </Text>
-            </SectionCard>
-          ) : null}
-        </SectionCard>
-
-        <PrimaryButton
-          label="Get Quote"
-          onPress={onGetQuote}
-          disabled={!canRequestQuote || loadingQuote || loadingConvert}
-          loading={loadingQuote}
-          style={{ marginTop: 18 }}
-        />
-
-        {quote ? (
-          <QuoteSummaryCard
-            quote={quote}
-            fallbackInputCents={amountCents}
-            loading={loadingConvert}
-            onConfirm={onConfirm}
-          />
-        ) : null}
-
-        <SecondaryAction
-          label="Back"
-          onPress={() => router.back()}
-          disabled={loadingQuote || loadingConvert}
+            ) : null
+          }
+          onChangeAmount={(text) => {
+            setAmountUsd(text);
+            setQuote(null);
+            setQuoteError(null);
+          }}
+          onGetQuote={onGetQuote}
+          onConfirm={onConfirm}
+          onBack={() => router.back()}
+          onLinkBank={() =>
+            router.push({
+              pathname: "/(app)/bank/link",
+              params: {
+                returnToQuote: "1",
+                giftCardId,
+                amountCents: amountCents.toString(),
+              },
+            })
+          }
+          onSelectBank={setSelectedBankId}
+          onContinueWithoutBank={() => setSelectedBankId(null)}
         />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
