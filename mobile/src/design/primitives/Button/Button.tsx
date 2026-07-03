@@ -29,6 +29,8 @@ export function Button({
     <Pressable
       {...props}
       disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled }}
       style={({ pressed }) => [
         {
           opacity: isDisabled ? opacity.disabled : pressed ? opacity.pressed : 1,
@@ -40,17 +42,20 @@ export function Button({
       <Surface
         padding="none"
         radius="lg"
-        border={resolved.border}
+        border="none"
         style={{
           minHeight: resolved.height,
           paddingHorizontal: theme.spacing.lg,
           backgroundColor: resolved.backgroundColor,
+          borderColor: resolved.borderColor,
+          borderWidth: resolved.borderWidth,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
         <Inline gap="sm" align="center" justify="center">
-          {loading ? <ActivityIndicator /> : leftAccessory}
+          {loading ? <ActivityIndicator color={resolved.textColor} /> : leftAccessory}
+
           <Text
             variant="button"
             style={{
@@ -59,6 +64,7 @@ export function Button({
           >
             {children}
           </Text>
+
           {!loading ? rightAccessory : null}
         </Inline>
       </Surface>
