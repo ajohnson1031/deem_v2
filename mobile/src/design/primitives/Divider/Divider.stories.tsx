@@ -51,3 +51,42 @@ export const States: Story = {
     </Stack>
   ),
 };
+
+export const VisualQA: Story = {
+  render: () => (
+    <Stack gap="lg">
+      <Text variant="headingLarge">Divider Visual QA</Text>
+
+      <Text color="secondary">
+        Dividers should preserve rhythm in dense financial summaries with long content.
+      </Text>
+
+      <Stack gap="md">
+        <Text variant="title">Extremely Long Quote Summary Section Heading</Text>
+
+        <Text color="secondary">
+          Original stored value from third-party prepaid gift card provider: $18,294.91
+        </Text>
+
+        <Divider />
+
+        <Text color="secondary">
+          Processor convenience fee, platform fee, spread, and estimated XRP network fee:
+          -$378.34004
+        </Text>
+
+        <Divider inset />
+
+        <Text color="secondary">
+          Promotional credit applied from prior failed conversion: +$25.00
+        </Text>
+
+        <Divider spacing="xl" />
+
+        <Text variant="title">
+          Total estimated user receives after all adjustments: 17,941.56996 XRP
+        </Text>
+      </Stack>
+    </Stack>
+  ),
+};

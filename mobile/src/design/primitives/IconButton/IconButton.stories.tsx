@@ -62,3 +62,48 @@ export const States: Story = {
     </Stack>
   ),
 };
+
+export const VisualQA: Story = {
+  args: {
+    icon: <Icon name="search" />,
+    accessibilityLabel: "Search",
+  },
+  render: () => (
+    <Stack gap="lg">
+      <Text variant="headingLarge">IconButton Visual QA</Text>
+
+      <Text color="secondary">
+        Icon buttons should remain distinguishable across variants, sizes, and dense action groups.
+      </Text>
+
+      <Stack gap="md">
+        <IconButton icon={<Icon name="search" />} accessibilityLabel="Search conversions" />
+
+        <IconButton
+          variant="secondary"
+          icon={<Icon name="settings" />}
+          accessibilityLabel="Open settings"
+        />
+
+        <IconButton
+          variant="danger"
+          icon={<Icon name="close" color="inverse" />}
+          accessibilityLabel="Close modal"
+        />
+
+        <IconButton
+          size="lg"
+          icon={<Icon name="menu" />}
+          accessibilityLabel="Open navigation menu"
+        />
+
+        <IconButton
+          disabled
+          variant="secondary"
+          icon={<Icon name="settings" />}
+          accessibilityLabel="Disabled settings"
+        />
+      </Stack>
+    </Stack>
+  ),
+};
