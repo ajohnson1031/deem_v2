@@ -1,0 +1,77 @@
+import type { ButtonSize, ButtonVariant } from "../primitives/Button/Button.types";
+import type { DesignTheme } from "../themes";
+
+export type ResolvedButtonStyle = {
+  backgroundColor: string;
+  textColor: string;
+  borderColor: string;
+  borderWidth: number;
+  height: number;
+  paddingHorizontal: number;
+  disabledOpacity: number;
+  pressedOpacity: number;
+};
+
+export function resolveButton(
+  theme: DesignTheme,
+  variant: ButtonVariant,
+  size: ButtonSize,
+): ResolvedButtonStyle {
+  const height = size === "lg" ? 56 : 48;
+
+  const base = {
+    height,
+    paddingHorizontal: theme.spacing.lg,
+    disabledOpacity: theme.opacity.disabled,
+    pressedOpacity: theme.opacity.pressed,
+  };
+
+  switch (variant) {
+    case "primary":
+      return {
+        ...base,
+        backgroundColor: theme.colors.accent.primary,
+        textColor: theme.colors.text.inverse,
+        borderColor: "transparent",
+        borderWidth: 0,
+      };
+
+    case "secondary":
+      return {
+        ...base,
+        // Secondary buttons intentionally use the primary surface so they remain
+        // visibly interactive inside secondary/elevated cards and state panels.
+        backgroundColor: theme.colors.surface.primary,
+        textColor: theme.colors.text.primary,
+        borderColor: theme.colors.border.default,
+        borderWidth: 1,
+      };
+
+    case "danger":
+      return {
+        ...base,
+        backgroundColor: theme.colors.status.error,
+        textColor: theme.colors.text.inverse,
+        borderColor: "transparent",
+        borderWidth: 0,
+      };
+
+    case "ghost":
+      return {
+        ...base,
+        backgroundColor: "transparent",
+        textColor: theme.colors.accent.primary,
+        borderColor: "transparent",
+        borderWidth: 0,
+      };
+
+    default:
+      return {
+        ...base,
+        backgroundColor: theme.colors.surface.primary,
+        textColor: theme.colors.text.primary,
+        borderColor: theme.colors.border.default,
+        borderWidth: 1,
+      };
+  }
+}

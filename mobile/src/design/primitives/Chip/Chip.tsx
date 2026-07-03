@@ -1,10 +1,9 @@
 import { Pressable } from "react-native";
 
+import { resolveChip } from "../../resolvers/chip";
 import { useTheme } from "../../themes";
-import { opacity } from "../../tokens";
 import { Text } from "../Text";
 
-import { getChipColors } from "./Chip.styles";
 import type { ChipProps } from "./Chip.types";
 
 export function Chip({
@@ -16,7 +15,7 @@ export function Chip({
   ...props
 }: ChipProps) {
   const theme = useTheme();
-  const colors = getChipColors(theme, tone, selected);
+  const resolved = resolveChip(theme, tone, selected);
 
   return (
     <Pressable
@@ -26,19 +25,19 @@ export function Chip({
       accessibilityState={{ selected, disabled }}
       style={({ pressed }) => [
         {
-          alignSelf: "flex-start",
-          borderRadius: theme.radius.round,
-          borderWidth: 1,
-          borderColor: colors.borderColor,
-          backgroundColor: colors.backgroundColor,
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm,
-          opacity: disabled ? opacity.disabled : pressed ? opacity.pressed : 1,
+          alignSelf: resolved.alignSelf,
+          borderRadius: resolved.borderRadius,
+          borderWidth: resolved.borderWidth,
+          borderColor: resolved.borderColor,
+          backgroundColor: resolved.backgroundColor,
+          paddingHorizontal: resolved.paddingHorizontal,
+          paddingVertical: resolved.paddingVertical,
+          opacity: disabled ? resolved.disabledOpacity : pressed ? resolved.pressedOpacity : 1,
         },
         style,
       ]}
     >
-      <Text variant="label" style={{ color: colors.textColor }}>
+      <Text variant="label" style={{ color: resolved.textColor }}>
         {children}
       </Text>
     </Pressable>
