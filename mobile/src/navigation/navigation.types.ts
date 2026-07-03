@@ -7,6 +7,7 @@ export type NavigationVisibility = "public" | "authenticated" | "admin" | "devel
 export type StaticRoutePath =
   | "/(auth)"
   | "/(app)"
+  | "/(app)/activity"
   | "/(app)/add-card"
   | "/(app)/admin/conversions"
   | "/(app)/admin/conversions/search"
