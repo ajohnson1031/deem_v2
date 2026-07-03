@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 
+import { DesignThemeProvider } from "../src/design";
 import { AuthProvider, useAuth } from "../src/state/auth";
 
 function Gate() {
@@ -39,10 +40,12 @@ function Gate() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <AuthProvider>
-        <Gate />
-        <Stack screenOptions={{ headerShown: false }} />
-      </AuthProvider>
+      <DesignThemeProvider>
+        <AuthProvider>
+          <Gate />
+          <Stack screenOptions={{ headerShown: false }} />
+        </AuthProvider>
+      </DesignThemeProvider>
     </SafeAreaProvider>
   );
 }

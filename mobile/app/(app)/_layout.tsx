@@ -1,12 +1,15 @@
 import { Stack } from "expo-router";
 
+import { AppShellRouter } from "@/src/navigation";
+
 export default function AppLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerShown: true,
-        title: "Deem",
-      }}
-    />
+    <AppShellRouter>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      />
+    </AppShellRouter>
   );
 }
