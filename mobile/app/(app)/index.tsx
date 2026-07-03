@@ -1,10 +1,9 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, RefreshControl, Text, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { getActivity, getBankAccounts, getWalletBalance } from "@/src/api";
-import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
+import { PrimaryButton, SectionCard } from "@/src/components/ui";
 import { ActivityCard, formatXrp } from "@/src/features/activity";
 import { API_BASE_URL } from "@/src/lib/api";
 import type { ActivityItem, BankAccountDto } from "@/src/lib/contracts";
@@ -13,7 +12,6 @@ import { useAuth } from "@/src/state/auth";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { token, userId, kycStatus, signOut } = useAuth();
 
   const [balance, setBalance] = useState<any | null>(null);
@@ -73,6 +71,7 @@ export default function HomeScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
+
     try {
       await loadHome();
     } catch (e: any) {
@@ -99,11 +98,9 @@ export default function HomeScreen() {
   const walletXrp = useMemo(() => formatXrp(balance?.xrp ?? null), [balance?.xrp]);
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
-      <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 16 }}>
-        <ScreenHeader title="Deem" subtitle="Convert gift card balances into XRP and cash out." />
-
-        <SectionCard style={{ marginTop: 16 }}>
+    <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
+        <SectionCard>
           <Text style={{ fontWeight: "800", fontSize: 16 }}>Wallet balance</Text>
 
           {loading ? (
@@ -249,12 +246,12 @@ export default function HomeScreen() {
               </SectionCard>
             }
             contentContainerStyle={{
-              paddingBottom: insets.bottom + 24,
+              paddingBottom: 24,
               flexGrow: activity.length === 0 ? 1 : 0,
             }}
           />
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
