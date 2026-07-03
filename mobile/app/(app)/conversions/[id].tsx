@@ -1,29 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView, View } from "react-native";
 
-import { FeedbackBanner, PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
+import { ConversionDetailScenario } from "@/src/scenarios";
+import { createConversionDetailModel } from "@/src/screens/conversionDetail";
 import { useAuth } from "@/src/state/auth";
-
-import {
-  ConversionHeroCard,
-  ConversionStateCard,
-  GroupedTimelineList,
-  MostRecentUpdateCard,
-  StepRow,
-  buildProgressSteps,
-  getProgressEta,
-  getProgressHeadline,
-  getProgressPercent,
-  getProgressTone,
-  requiresUserAction,
-} from "@/src/features/conversions";
 
 export default function ConversionStatusScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
   const params = useLocalSearchParams<{
     id?: string;
@@ -44,165 +29,56 @@ export default function ConversionStatusScreen() {
   const conversion = data?.conversion;
   const timeline = useMemo(() => data?.timeline ?? [], [data?.timeline]);
 
-  const steps = useMemo(() => buildProgressSteps(conversion, timeline), [conversion, timeline]);
+  const model = useMemo(
+    () =>
+      createConversionDetailModel({
+        conversionId,
+        conversion,
+        timeline,
+        loading,
+        error,
+        showStartedBanner: params.started === "1",
+        showBankLinkedBanner: params.bankLinked === "1",
+      }),
+    [conversion, conversionId, error, loading, params.bankLinked, params.started, timeline],
+  );
 
-  const mostRecentEvent = useMemo(() => {
-    if (!timeline.length) return null;
-    return timeline[timeline.length - 1];
-  }, [timeline]);
+  function goHome() {
+    router.replace("/(app)");
+  }
 
-  const progressPercent = getProgressPercent(conversion);
-  const progressHeadline = getProgressHeadline(conversion, timeline);
-  const progressTone = getProgressTone(conversion, timeline);
-  const progressEta = getProgressEta(conversion, timeline);
-  const needsAction = requiresUserAction(conversion, timeline);
-
-  const isFailed = Boolean(conversion?.failureReason) || conversion?.status === "FAILED";
-
-  const showStartedBanner = params.started === "1";
-  const showBankLinkedBanner = params.bankLinked === "1";
-  const hasRenderableConversion = Boolean(conversionId && conversion);
+  function viewReceipt() {
+    router.replace({
+      pathname: "/(app)/receipt/[id]",
+      params: {
+        id: conversion?.id ?? conversionId,
+      },
+    });
+  }
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          padding: 16,
-          paddingBottom: insets.bottom + 28,
+          paddingBottom: 24,
           flexGrow: 1,
         }}
       >
-        <ScreenHeader title="Conversion" />
-
-        {showStartedBanner ? (
-          <View style={{ marginTop: 12 }}>
-            <FeedbackBanner
-              title="Conversion started"
-              message="Your quote was accepted and processing has begun. You can follow each step below in real time."
-              tone="success"
-            />
-          </View>
-        ) : null}
-
-        {showBankLinkedBanner ? (
-          <View style={{ marginTop: 12 }}>
-            <FeedbackBanner
-              title="Bank linked and payout resumed"
-              message="Your bank account is attached and the payout flow has continued automatically."
-              tone="success"
-            />
-          </View>
-        ) : null}
-
-        {!conversionId ? (
-          <ConversionStateCard
-            title="Missing conversion"
-            message="We couldn’t find a conversion ID for this screen."
-            tone="warn"
-            primaryLabel="Go home"
-            onPrimary={() => router.replace("/(app)")}
-          />
-        ) : !loading && error && !conversion ? (
-          <ConversionStateCard
-            title="Unable to load conversion"
-            message={error}
-            tone="bad"
-            primaryLabel="Try again"
-            onPrimary={refresh}
-            secondaryLabel="Go home"
-            onSecondary={() => router.replace("/(app)")}
-          />
-        ) : !loading && !conversion ? (
-          <ConversionStateCard
-            title="Conversion unavailable"
-            message="This conversion could not be found or is no longer available."
-            tone="warn"
-            primaryLabel="Go home"
-            onPrimary={() => router.replace("/(app)")}
-          />
-        ) : (
-          <ConversionHeroCard
-            loading={loading}
-            conversion={conversion}
-            headline={progressHeadline}
-            percent={progressPercent}
-            tone={progressTone}
-            eta={progressEta}
-            requiresAction={needsAction}
-            error={error}
-            onRefresh={refresh}
-            onGoHome={() => router.replace("/(app)")}
-            onStartAnother={() => router.replace("/(app)/add-card")}
-            onLinkBank={() =>
-              router.push({
-                pathname: "/(app)/bank/link",
-                params: { conversionId },
-              })
-            }
-            onViewReceipt={() =>
-              router.replace({
-                pathname: "/(app)/receipt/[id]",
-                params: { id: conversion?.id ?? "" },
-              })
-            }
-          />
-        )}
-
-        {hasRenderableConversion ? (
-          <>
-            <SectionCard style={{ marginTop: 16 }}>
-              <Text style={{ fontSize: 17, fontWeight: "800" }}>Processing steps</Text>
-              <Text
-                style={{
-                  marginTop: 6,
-                  opacity: 0.72,
-                  lineHeight: 20,
-                }}
-              >
-                These update automatically as your conversion moves through each stage.
-              </Text>
-
-              <View style={{ marginTop: 14 }}>
-                {steps.map((step) => (
-                  <StepRow key={step.key} step={step} />
-                ))}
-              </View>
-            </SectionCard>
-
-            {mostRecentEvent ? <MostRecentUpdateCard event={mostRecentEvent} /> : null}
-
-            <SectionCard style={{ marginTop: 16 }}>
-              <Text style={{ fontSize: 17, fontWeight: "800" }}>Updates</Text>
-              <Text
-                style={{
-                  marginTop: 6,
-                  opacity: 0.72,
-                  lineHeight: 20,
-                }}
-              >
-                Key milestones are grouped for quick review. Raw backend events are still available
-                inside each update.
-              </Text>
-
-              <GroupedTimelineList timeline={timeline} />
-            </SectionCard>
-
-            {!loading && conversion?.isTerminal && !isFailed ? (
-              <PrimaryButton
-                label="Done"
-                onPress={() =>
-                  router.replace({
-                    pathname: "/(app)/receipt/[id]",
-                    params: { id: conversion?.id ?? "" },
-                  })
-                }
-                style={{ marginTop: 16 }}
-              />
-            ) : null}
-          </>
-        ) : null}
+        <ConversionDetailScenario
+          model={model}
+          onRefresh={refresh}
+          onGoHome={goHome}
+          onStartAnother={() => router.replace("/(app)/add-card")}
+          onLinkBank={() =>
+            router.push({
+              pathname: "/(app)/bank/link",
+              params: { conversionId },
+            })
+          }
+          onViewReceipt={viewReceipt}
+        />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
