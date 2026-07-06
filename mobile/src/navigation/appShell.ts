@@ -11,20 +11,25 @@ export type AppShellTab = {
 
 const BOTTOM_NAV_PATH_PATTERNS: Record<BottomNavDestinationKey, readonly string[]> = {
   home: ["/", "/(app)"],
-  activity: ["/activity", "/(app)/activity"],
+  cards: ["/cards", "/(app)/cards"],
   addCard: ["/add-card", "/(app)/add-card"],
+  activity: ["/activity", "/(app)/activity"],
   wallet: ["/wallet", "/(app)/wallet"],
 };
 
 export function resolveActiveBottomNavKey(pathname: string): BottomNavDestinationKey {
   const normalizedPathname = pathname.trim() || "/";
 
-  if (BOTTOM_NAV_PATH_PATTERNS.activity.some((pattern) => normalizedPathname.startsWith(pattern))) {
-    return "activity";
+  if (BOTTOM_NAV_PATH_PATTERNS.cards.some((pattern) => normalizedPathname.startsWith(pattern))) {
+    return "cards";
   }
 
   if (BOTTOM_NAV_PATH_PATTERNS.addCard.some((pattern) => normalizedPathname.startsWith(pattern))) {
     return "addCard";
+  }
+
+  if (BOTTOM_NAV_PATH_PATTERNS.activity.some((pattern) => normalizedPathname.startsWith(pattern))) {
+    return "activity";
   }
 
   if (BOTTOM_NAV_PATH_PATTERNS.wallet.some((pattern) => normalizedPathname.startsWith(pattern))) {

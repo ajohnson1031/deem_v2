@@ -12,7 +12,7 @@ export function CardsScenario({ model, onAddCard, onOpenActivity }: CardsScenari
 
       <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="lg">
         <Stack gap="sm">
-          <Text variant="headingSmall">{model.hero.title}</Text>
+          <Text variant="title">{model.hero.title}</Text>
           <Text color="secondary">{model.hero.description}</Text>
         </Stack>
 
@@ -34,7 +34,7 @@ export function CardsScenario({ model, onAddCard, onOpenActivity }: CardsScenari
             <Text color="secondary">{model.status.description}</Text>
           </Stack>
 
-          <Text weight="700" align="right">
+          <Text variant="label" align="right">
             {model.status.value}
           </Text>
         </Inline>
