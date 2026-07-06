@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
+import { ScrollableScreen } from "@/src/layout";
 import { ConversionDetailScenario } from "@/src/scenarios";
 import { createConversionDetailModel } from "@/src/screens/conversionDetail";
 import { useAuth } from "@/src/state/auth";
@@ -58,13 +59,7 @@ export default function ConversionStatusScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          paddingBottom: 24,
-          flexGrow: 1,
-        }}
-      >
+      <ScrollableScreen>
         <ConversionDetailScenario
           model={model}
           onRefresh={refresh}
@@ -78,7 +73,7 @@ export default function ConversionStatusScreen() {
           }
           onViewReceipt={viewReceipt}
         />
-      </ScrollView>
+      </ScrollableScreen>
     </View>
   );
 }
