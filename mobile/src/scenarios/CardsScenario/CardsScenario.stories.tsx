@@ -18,75 +18,82 @@ type Story = StoryObj<typeof meta>;
 export const Ready: Story = {
   args: {
     model: createCardsModel(),
-    onAddCard: noop,
-    onOpenActivity: noop,
+    onAction: noop,
+    onRefresh: noop,
   },
 };
 
-export const WithRegisteredCardCount: Story = {
+export const Loading: Story = {
   args: {
     model: createCardsModel({
-      registeredCardCount: 2,
+      loading: true,
     }),
-    onAddCard: noop,
-    onOpenActivity: noop,
+    onAction: noop,
+    onRefresh: noop,
   },
 };
 
 export const Empty: Story = {
   args: {
-    model: createCardsModel({
-      registeredCardCount: 0,
-    }),
-    onAddCard: noop,
-    onOpenActivity: noop,
+    model: {
+      ...createCardsModel(),
+      inventory: [],
+      hero: {
+        label: "Available Card Value",
+        value: "$0.00",
+        description: "No saved cards yet",
+      },
+      state: {
+        loading: false,
+        refreshing: false,
+        error: null,
+        hasCards: false,
+      },
+    },
+    onAction: noop,
+    onRefresh: noop,
   },
 };
-
-const errorBaseModel = createCardsModel();
 
 export const Error: Story = {
   args: {
-    model: {
-      ...errorBaseModel,
-      hero: {
-        ...errorBaseModel.hero,
-        title: "Unable to load cards",
-        description:
-          "Saved card inventory could not be loaded. You can still add a new card or check activity.",
-      },
-      status: {
-        label: "Saved card inventory",
-        value: "Unavailable",
-        description: "Card inventory is temporarily unavailable.",
-      },
-    },
-    onAddCard: noop,
-    onOpenActivity: noop,
+    model: createCardsModel({
+      error: "Unable to load saved card inventory.",
+    }),
+    onAction: noop,
+    onRefresh: noop,
   },
 };
-
-const visualQaBaseModel = createCardsModel({
-  registeredCardCount: 12,
-});
 
 export const VisualQA: Story = {
   args: {
     model: {
-      ...visualQaBaseModel,
-      hero: {
-        ...visualQaBaseModel.hero,
-        description:
-          "This intentionally long description validates wrapping behavior for card inventory, registration, balance checks, and conversion entry points inside the Cards scenario.",
-      },
-      status: {
-        label: "Saved card inventory and provider sync status",
-        value: "Coming soon after backend inventory endpoint",
-        description:
-          "The current API supports card registration and balance checks, while a saved-card list endpoint remains a future backend contract.",
-      },
+      ...createCardsModel({
+        refreshing: true,
+        error: "Background refresh had a transient issue, but cached cards are still visible.",
+      }),
+      inventory: [
+        {
+          id: "visa-long",
+          brand: "Very Long Visa Gift Card Brand Name For Layout Validation",
+          last4: "1234",
+          type: "OPEN_LOOP",
+          balanceLabel: "$1,240.99",
+          statusLabel: "Ready",
+          tone: "good",
+        },
+        {
+          id: "store-long",
+          brand: "Closed Loop Store Card With Extra Long Merchant Name",
+          last4: "7788",
+          type: "STORE",
+          balanceLabel: "$42.16",
+          statusLabel: "Store card",
+          tone: "neutral",
+        },
+      ],
     },
-    onAddCard: noop,
-    onOpenActivity: noop,
+    onAction: noop,
+    onRefresh: noop,
   },
 };

@@ -1,8 +1,8 @@
-import type { CardsModel } from "@/src/screens/cards";
+import type { CardsActionKey, CardsModel } from "@/src/screens/cards";
 
 export type CardsScenarioProps = {
   model: CardsModel;
 
-  onAddCard: () => void;
-  onOpenActivity: () => void;
+  onAction: (action: CardsActionKey) => void;
+  onRefresh: () => void;
 };
