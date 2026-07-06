@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 export const Ready: Story = {
   args: {
     model: createProfileModel({
-      userId: "user_12345",
+      userId: "aaron.johnson",
       kycStatus: "VERIFIED",
       isAuthenticated: true,
     }),
@@ -29,7 +29,7 @@ export const Ready: Story = {
 export const PendingKyc: Story = {
   args: {
     model: createProfileModel({
-      userId: "user_pending",
+      userId: "aaron.pending",
       kycStatus: "PENDING",
       isAuthenticated: true,
     }),
@@ -50,26 +50,27 @@ export const Empty: Story = {
 
 export const Error: Story = {
   args: {
-    model: {
-      ...createProfileModel({
-        userId: "user_error",
-        kycStatus: "REJECTED",
-        isAuthenticated: true,
-      }),
-      subtitle: "Some account details need attention.",
-    },
+    model: createProfileModel({
+      userId: "aaron.needs-review",
+      kycStatus: "REJECTED",
+      isAuthenticated: true,
+    }),
     onAction: noop,
   },
 };
 
 export const VisualQA: Story = {
   args: {
-    model: createProfileModel({
-      userId: "user_with_a_very_long_identifier_for_layout_validation_1234567890",
-      kycStatus: "REJECTED",
-      isAuthenticated: true,
-      signingOut: true,
-    }),
+    model: {
+      ...createProfileModel({
+        userId: "aaron.johnson.with.an.intentionally.long.identifier",
+        kycStatus: "VERIFIED",
+        isAuthenticated: true,
+        signingOut: true,
+      }),
+      subtitle:
+        "This intentionally long subtitle validates wrapping behavior across the approved profile layout.",
+    },
     onAction: noop,
   },
 };
