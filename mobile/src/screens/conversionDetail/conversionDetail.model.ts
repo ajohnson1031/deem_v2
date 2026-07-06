@@ -1,13 +1,11 @@
+import { buildProgressSteps, type ProgressStep } from "@/src/features/conversions/progress";
+import { getProgressEta, requiresUserAction } from "@/src/features/conversions/progressEta";
 import {
-  buildProgressSteps,
-  getProgressEta,
   getProgressHeadline,
   getProgressPercent,
   getProgressTone,
-  requiresUserAction,
-  type ProgressStep,
   type ProgressTone,
-} from "@/src/features/conversions";
+} from "@/src/features/conversions/progressMetrics";
 import type { ConversionDto, ConversionTimelineItem } from "@/src/lib/contracts";
 
 export type ConversionDetailBannerTone = "success" | "warning" | "error" | "info";

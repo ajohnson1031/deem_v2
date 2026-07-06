@@ -1,34 +1,35 @@
-# Deem 9B4.51.1 Design QA SSOT False Positive Cleanup
+# Deem 9B4.58.2 Flow QA Admin Tools Scenario Awareness
 
-This patch fixes noisy SSOT contract checks from 9B4.51.
+This patch fixes a Flow QA false positive after the Admin Tools route was extracted into `AdminToolsScenario`.
 
-The warnings were caused by contract tokens that were too broad or too literal:
+Before:
 
-- Home expected `Add card`; app uses `Add Card`
-- Cards treated any `Refresh` reference as visible drift
-- Add Card required exact `Enter details manually` copy even though the screen already has Manual Entry + reticle coverage
-- Quote treated internal names like `loadingConvert` as visible `Convert` drift
-- Link Bank treated internal `linkToken` state as visible copy drift
+- `flow-qa.mjs` expected visible SSOT copy like `Admin Tools` directly in `app/(app)/admin/conversions/index.tsx`.
 
-This keeps the SSOT checks useful while avoiding failures on implementation/internal state names.
+After:
+
+- Flow QA checks Admin Tools route + scenario source together.
+- Route still must include the Admin Search navigation.
+- Scenario must include the visible SSOT copy:
+  - Admin Tools
+  - Search Conversions
+  - Event Log
+  - Reconciliation
+  - System Health
 
 ## Apply
 
 From repo root:
 
 ```bash
-unzip -o deem_9b4_51_1_design_qa_ssot_false_positive_cleanup_files.zip
-npm run test -w mobile
-npm run lint -w mobile
-npm run flow:qa -w mobile
-npm run design:qa -w mobile
-npm run design:qa:strict -w mobile
+unzip -o deem_9b4_58_2_flow_qa_admin_tools_scenario_awareness_files.zip
+npm run ssot:qa -w mobile
 ```
 
 ## Commit
 
 ```bash
-git checkout -b fix/9b4-51-1-design-qa-ssot-false-positive-cleanup
-git add mobile/scripts/design-qa.mjs
-git commit -m "fix: 9B4.51.1 reduce SSOT design QA false positives"
+git checkout -b fix/9b4-58-2-flow-qa-admin-tools-scenario-awareness
+git add mobile/scripts/flow-qa.mjs
+git commit -m "fix: 9B4.58.2 make flow QA aware of admin tools scenario"
 ```

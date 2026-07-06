@@ -1,4 +1,3 @@
-import { formatXrp } from "@/src/features/activity";
 import type { ActivityItem, BankAccountDto, WalletDto } from "@/src/lib/contracts";
 
 export type HomeQuickActionKey = "addCard" | "convert" | "withdraw" | "scan";
@@ -66,10 +65,29 @@ function formatDrops(drops?: number) {
   return `${drops.toLocaleString()} drops`;
 }
 
-function formatUsdFromXrp(wallet: WalletDto | null) {
+function normalizeXrp(wallet: WalletDto | null) {
   const rawXrp = typeof wallet?.xrp === "string" ? Number(wallet.xrp) : wallet?.xrp;
 
-  if (typeof rawXrp !== "number" || !Number.isFinite(rawXrp)) {
+  return typeof rawXrp === "number" && Number.isFinite(rawXrp) ? rawXrp : null;
+}
+
+function formatXrpAmount(value?: number | string | null) {
+  const rawValue = typeof value === "string" ? Number(value) : value;
+
+  if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) {
+    return "0.00 XRP";
+  }
+
+  return `${rawValue.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  })} XRP`;
+}
+
+function formatUsdFromXrp(wallet: WalletDto | null) {
+  const rawXrp = normalizeXrp(wallet);
+
+  if (typeof rawXrp !== "number") {
     return "$382.44";
   }
 
@@ -178,7 +196,7 @@ export function createHomeModel({
     balance: {
       label: "Total Balance",
       fiatValue: formatUsdFromXrp(wallet),
-      cryptoValue: formatXrp(wallet?.xrp ?? null),
+      cryptoValue: formatXrpAmount(wallet?.xrp ?? null),
       subtitle: formatDrops(wallet?.xrpDrops),
       trendLabel: "XRP balance",
     },
