@@ -44,6 +44,7 @@ export const Empty: Story = {
     model: {
       ...createCardsModel(),
       inventory: [],
+      inventorySubtitle: "No saved cards",
       state: {
         ...createCardsModel().state,
         hasCards: false,
@@ -60,6 +61,7 @@ export const VisualQA: Story = {
       ...createCardsModel(),
       subtitle:
         "This intentionally long subtitle validates wrapping behavior across the saved gift-card inventory screen.",
+      inventorySubtitle: "3 saved cards with long metadata",
       inventory: [
         ...createCardsModel().inventory,
         {
