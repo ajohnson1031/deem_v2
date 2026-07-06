@@ -41,16 +41,21 @@ export type ReceiptModel = {
     title: string;
     value: string;
     subtitle: string;
+    amountLabel: string;
   } | null;
-  rows: ReceiptRow[];
-  metadataRows: ReceiptRow[];
-  timelineRows: ReceiptRow[];
+  sections: {
+    breakdownTitle: string;
+    detailsTitle: string;
+    destinationTitle: string;
+  };
+  breakdownRows: ReceiptRow[];
+  detailsRows: ReceiptRow[];
+  destinationRows: ReceiptRow[];
   actions: {
     shareLabel: string;
-    downloadLabel: string;
+    doneLabel: string;
     statusLabel: string;
     startAnotherLabel: string;
-    homeLabel: string;
   };
   summary: {
     loading: boolean;
@@ -89,14 +94,6 @@ function formatXrp(value?: number | null) {
   return `${value.toLocaleString(undefined, {
     maximumFractionDigits: 6,
   })} XRP`;
-}
-
-function eventTitle(event: ConversionTimelineItem) {
-  return event.title ?? event.displayLabel ?? event.type ?? event.kind ?? "Timeline update";
-}
-
-function eventSubtitle(event: ConversionTimelineItem) {
-  return event.message ?? event.reason ?? event.error ?? event.at ?? "Conversion update recorded.";
 }
 
 export function createReceiptModel({
@@ -140,56 +137,52 @@ export function createReceiptModel({
     };
   }
 
-  const banners: ReceiptBanner[] = [];
-
-  if (isSuccessfulTerminal) {
-    banners.push({
-      title: "Conversion complete",
-      message: "Your gift card conversion completed successfully.",
-      tone: "success",
-    });
-  }
-
-  const visibleTimeline = [...timeline].slice(-3).reverse();
+  const sourceAmount = formatMoney(
+    conversion?.sourceAmount?.cents,
+    conversion?.sourceAmount?.currency,
+  );
+  const feeAmount = formatMoney(conversion?.fees?.cents, conversion?.fees?.currency);
+  const netAmount = formatMoney(conversion?.netAmount?.cents, conversion?.netAmount?.currency);
+  const xrpAmount = formatXrp(conversion?.xrpAmount);
 
   return {
     title: "Receipt",
-    subtitle: isSuccessfulTerminal
-      ? "Your conversion has finished processing."
-      : "Here is the latest available summary for this conversion.",
-    banners,
+    subtitle: isSuccessfulTerminal ? "Conversion complete" : "Latest conversion receipt",
+    banners: [],
     stateCard,
     hero: stateCard
       ? null
       : {
           loading,
-          title: isSuccessfulTerminal ? "XRP received" : "Receipt summary",
-          value: formatXrp(conversion?.xrpAmount),
-          subtitle: conversion?.displayStatus ?? "Conversion details",
+          title: isSuccessfulTerminal ? "Conversion Complete" : "Receipt Summary",
+          value: xrpAmount,
+          subtitle: "XRP received",
+          amountLabel: netAmount,
         },
-    rows: [
+    sections: {
+      breakdownTitle: "Breakdown",
+      detailsTitle: "Receipt Details",
+      destinationTitle: "Destination",
+    },
+    breakdownRows: [
       {
-        label: "Gift card amount",
-        value: formatMoney(conversion?.sourceAmount?.cents, conversion?.sourceAmount?.currency),
-        helper: "Original card balance submitted.",
+        label: "Gift Card Value",
+        value: sourceAmount,
       },
       {
-        label: "Processing fee",
-        value: formatMoney(conversion?.fees?.cents, conversion?.fees?.currency),
-        helper: "Provider and platform processing.",
+        label: "Fees",
+        value: feeAmount,
       },
       {
-        label: "Net value",
-        value: formatMoney(conversion?.netAmount?.cents, conversion?.netAmount?.currency),
-        helper: "Estimated value after fees.",
+        label: "Net Amount",
+        value: netAmount,
       },
       {
-        label: "Destination",
-        value: bankLabel ?? "XRP wallet",
-        helper: bankLabel ? "Linked payout destination." : "Wallet credit destination.",
+        label: "XRP Received",
+        value: xrpAmount,
       },
     ],
-    metadataRows: [
+    detailsRows: [
       {
         label: "Conversion ID",
         value: conversion?.id ?? (conversionId || "—"),
@@ -203,17 +196,21 @@ export function createReceiptModel({
         value: conversion?.updatedAt ?? "—",
       },
     ],
-    timelineRows: visibleTimeline.map((event) => ({
-      label: eventTitle(event),
-      value: event.at ?? event.to ?? event.step ?? "Recorded",
-      helper: eventSubtitle(event),
-    })),
+    destinationRows: [
+      {
+        label: "Destination",
+        value: bankLabel ?? "XRP Wallet",
+      },
+      {
+        label: "Payout",
+        value: bankLabel ? "Linked bank" : "Wallet credit",
+      },
+    ],
     actions: {
-      shareLabel: receiptCopied ? "Receipt shared" : "Share Receipt",
-      downloadLabel: "Download PDF",
+      shareLabel: receiptCopied ? "Receipt Shared" : "Share Receipt",
+      doneLabel: "Done",
       statusLabel: "View Status",
       startAnotherLabel: "Start Another",
-      homeLabel: "Home",
     },
     summary: stateCard
       ? null
