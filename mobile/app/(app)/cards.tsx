@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 
+import { ScrollableScreen } from "@/src/layout";
 import { APP_ROUTES } from "@/src/navigation";
 import { CardsScenario } from "@/src/scenarios";
 import { createCardsModel, type CardsActionKey } from "@/src/screens/cards";
@@ -44,8 +45,8 @@ export default function CardsScreen() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScrollableScreen>
       <CardsScenario model={model} onAction={onAction} onRefresh={onRefresh} />
-    </View>
+    </ScrollableScreen>
   );
 }

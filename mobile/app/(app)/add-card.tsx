@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 
 import { checkGiftCardBalance, createGiftCard } from "@/src/api";
 import { getBalanceCentsFromResponse, normalizeLast4 } from "@/src/features/giftCards/addCard";
+import { ScrollableScreen } from "@/src/layout";
 import { getAppErrorCopy } from "@/src/lib/errors";
 import { AddCardScenario } from "@/src/scenarios";
 import {
@@ -103,7 +104,7 @@ export default function AddCardScreen() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScrollableScreen>
       <AddCardScenario
         model={model}
         onSelectEntryMode={setEntryMode}
@@ -113,6 +114,6 @@ export default function AddCardScreen() {
         onSubmit={onCreateAndCheck}
         onBack={() => router.back()}
       />
-    </View>
+    </ScrollableScreen>
   );
 }

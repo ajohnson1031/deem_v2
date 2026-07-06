@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 
+import { ScrollableScreen } from "@/src/layout";
 import { APP_ROUTES } from "@/src/navigation";
 import { ProfileScenario } from "@/src/scenarios";
 import { createProfileModel, type ProfileActionKey } from "@/src/screens/profile";
@@ -52,8 +53,8 @@ export default function ProfileScreen() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScrollableScreen>
       <ProfileScenario model={model} onAction={onAction} />
-    </View>
+    </ScrollableScreen>
   );
 }
