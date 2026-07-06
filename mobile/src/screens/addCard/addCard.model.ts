@@ -43,6 +43,8 @@ export type AddCardModel = {
   scanLabel: string;
   manualLabel: string;
   helperText: string;
+  scanTitle: string;
+  scanDescription: string;
   typeTitle: string;
   detailsTitle: string;
   balanceTitle: string;
@@ -77,7 +79,10 @@ export function createAddCardModel({
 
   return {
     title: "Add Card",
-    subtitle: "Enter card details to check the available balance.",
+    subtitle:
+      entryMode === "scan"
+        ? "Scan your gift card to capture the details."
+        : "Enter card details to check the available balance.",
     type,
     brand,
     last4,
@@ -86,13 +91,19 @@ export function createAddCardModel({
     loading,
     stage,
     loadingLabel: getAddCardLoadingLabel(stage),
-    submitLabel: loading ? getAddCardLoadingLabel(stage) : "Check Balance",
+    submitLabel: loading
+      ? getAddCardLoadingLabel(stage)
+      : entryMode === "scan"
+        ? "Scan Card"
+        : "Check Balance",
     scanLabel: "Scan Card",
     manualLabel: "Manual Entry",
     helperText:
       entryMode === "scan"
-        ? "Scan the card or continue with manual details."
+        ? "Position the card inside the frame. Make sure the card number and balance area are visible."
         : "Enter the card brand and last 4 digits manually.",
+    scanTitle: "Position your card",
+    scanDescription: "Align the card within the reticle to capture details.",
     typeTitle: "Card Type",
     detailsTitle: "Card Details",
     balanceTitle: "Balance Check",
