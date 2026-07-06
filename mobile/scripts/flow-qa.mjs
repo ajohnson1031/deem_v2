@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+
+const requiredFiles = [
+  "app/(app)/index.tsx",
+  "app/(app)/cards.tsx",
+  "app/(app)/wallet.tsx",
+  "app/(app)/activity.tsx",
+  "app/(app)/profile.tsx",
+  "app/(app)/add-card.tsx",
+  "app/(app)/quote-confirm.tsx",
+  "app/(app)/conversions/[id].tsx",
+  "app/(app)/receipt/[id].tsx",
+  "app/(app)/bank/link.tsx",
+  "app/(app)/admin/conversions/search.tsx",
+  "app/(app)/admin/conversions/[id].tsx",
+  "app/(app)/admin/conversions/[id]/events.tsx",
+  "src/navigation/routes.ts",
+  "src/navigation/appDestinations.ts",
+  "src/navigation/appShellRouter.ts",
+];
+
+const requiredRouteConstants = [
+  "home",
+  "activity",
+  "cards",
+  "profile",
+  "wallet",
+  "addCard",
+  "adminConversions",
+  "adminConversionSearch",
+  "developerComponentGallery",
+];
+
+const requiredDynamicRoutes = [
+  "conversionDetail",
+  "adminConversionDetail",
+  "adminConversionEvents",
+];
+
+const requiredNavOrder = ["home", "cards", "wallet", "activity", "profile"];
+
+function read(relPath) {
+  return fs.readFileSync(path.join(root, relPath), "utf8");
+}
+
+function exists(relPath) {
+  return fs.existsSync(path.join(root, relPath));
+}
+
+const failures = [];
+const warnings = [];
+
+for (const relPath of requiredFiles) {
+  if (!exists(relPath)) {
+    failures.push(`Missing required flow file: ${relPath}`);
+  }
+}
+
+if (exists("src/navigation/routes.ts")) {
+  const routes = read("src/navigation/routes.ts");
+
+  for (const key of requiredRouteConstants) {
+    if (!routes.includes(`${key}:`)) {
+      failures.push(`APP_ROUTES is missing key: ${key}`);
+    }
+  }
+
+  for (const key of requiredDynamicRoutes) {
+    if (!routes.includes(`${key}:`)) {
+      failures.push(`DYNAMIC_ROUTES is missing key: ${key}`);
+    }
+  }
+
+  if (!routes.includes('adminConversionSearch: "/(app)/admin/conversions/search"')) {
+    failures.push("Admin search route path changed unexpectedly.");
+  }
+}
+
+if (exists("src/navigation/appDestinations.ts")) {
+  const destinations = read("src/navigation/appDestinations.ts");
+
+  for (const key of requiredNavOrder) {
+    if (!destinations.includes(`key: "${key}"`) && !destinations.includes(`"${key}"`)) {
+      failures.push(`Bottom nav destination appears missing: ${key}`);
+    }
+  }
+
+  const addCardDestinationPattern = /key:\s*"addCard"|key:\s*"add-card"/;
+  if (addCardDestinationPattern.test(destinations)) {
+    failures.push("Add Card appears to be registered as a primary/bottom nav destination.");
+  }
+}
+
+if (exists("src/navigation/bottomNav.ts")) {
+  const bottomNav = read("src/navigation/bottomNav.ts");
+  const foundOrder = requiredNavOrder
+    .map((key) => ({ key, index: bottomNav.indexOf(`"${key}"`) }))
+    .filter((item) => item.index >= 0);
+
+  if (foundOrder.length === requiredNavOrder.length) {
+    const sorted = [...foundOrder].sort((a, b) => a.index - b.index).map((item) => item.key);
+    if (sorted.join(",") !== requiredNavOrder.join(",")) {
+      failures.push(`Bottom nav order is ${sorted.join(" > ")}, expected ${requiredNavOrder.join(" > ")}.`);
+    }
+  } else {
+    warnings.push("Could not fully verify bottom nav order from bottomNav.ts.");
+  }
+
+  if (bottomNav.includes('"addCard"') || bottomNav.includes('"add-card"')) {
+    failures.push("Add Card appears in bottomNav.ts.");
+  }
+
+  if (bottomNav.includes('"admin"') || bottomNav.includes("adminConversion")) {
+    failures.push("Admin appears in bottomNav.ts.");
+  }
+}
+
+const scrollableRoutes = [
+  "app/(app)/index.tsx",
+  "app/(app)/cards.tsx",
+  "app/(app)/wallet.tsx",
+  "app/(app)/activity.tsx",
+  "app/(app)/profile.tsx",
+  "app/(app)/add-card.tsx",
+  "app/(app)/quote-confirm.tsx",
+  "app/(app)/conversions/[id].tsx",
+  "app/(app)/receipt/[id].tsx",
+  "app/(app)/bank/link.tsx",
+  "app/(app)/admin/conversions/search.tsx",
+  "app/(app)/admin/conversions/[id].tsx",
+  "app/(app)/admin/conversions/[id]/events.tsx",
+];
+
+for (const relPath of scrollableRoutes) {
+  if (!exists(relPath)) continue;
+  const source = read(relPath);
+  if (!source.includes("ScrollableScreen") && !source.includes("ScrollView")) {
+    warnings.push(`${relPath} does not appear to use ScrollableScreen or ScrollView.`);
+  }
+}
+
+const flowChecks = [
+  {
+    file: "app/(app)/add-card.tsx",
+    contains: ["/(app)/quote-confirm", "giftCardId", "prefillCents"],
+    label: "Add Card routes to Quote Confirm with giftCardId and prefillCents",
+  },
+  {
+    file: "app/(app)/quote-confirm.tsx",
+    contains: ["/(app)/conversions/[id]", "quote", "bank"],
+    label: "Quote Confirm can create conversion and reference bank state",
+  },
+  {
+    file: "app/(app)/conversions/[id].tsx",
+    contains: ["/(app)/receipt/[id]", "/(app)/bank/link"],
+    label: "Conversion Detail can route to Receipt and Link Bank",
+  },
+  {
+    file: "app/(app)/receipt/[id].tsx",
+    contains: ["/(app)/conversions/[id]", "/(app)/add-card"],
+    label: "Receipt can route back to status and start another conversion",
+  },
+  {
+    file: "app/(app)/profile.tsx",
+    contains: ["adminConversionSearch"],
+    label: "Profile can reach hidden Admin Search",
+  },
+  {
+    file: "app/(app)/admin/conversions/search.tsx",
+    contains: ["/(app)/admin/conversions/[id]"],
+    label: "Admin Search can route to Admin Detail",
+  },
+  {
+    file: "app/(app)/admin/conversions/[id].tsx",
+    contains: ["/(app)/admin/conversions/[id]/events", "/(app)/admin/conversions/search"],
+    label: "Admin Detail can route to Events and back to Search",
+  },
+];
+
+for (const check of flowChecks) {
+  if (!exists(check.file)) continue;
+  const source = read(check.file);
+  for (const token of check.contains) {
+    if (!source.includes(token)) {
+      failures.push(`${check.label}: missing "${token}" in ${check.file}`);
+    }
+  }
+}
+
+console.log("Deem flow QA");
+console.log("============");
+console.log(`Checked ${requiredFiles.length} required files and ${flowChecks.length} route contracts.`);
+
+if (warnings.length) {
+  console.log("");
+  console.log("Warnings:");
+  for (const warning of warnings) {
+    console.log(`- ${warning}`);
+  }
+}
+
+if (failures.length) {
+  console.log("");
+  console.error("Failures:");
+  for (const failure of failures) {
+    console.error(`- ${failure}`);
+  }
+  process.exit(1);
+}
+
+console.log("");
+console.log("Flow QA passed.");
