@@ -23,6 +23,7 @@ const requiredFiles = [
   "app/(app)/admin/conversions/[id]/events.tsx",
   "src/navigation/routes.ts",
   "src/navigation/appDestinations.ts",
+  "src/navigation/appShell.ts",
   "src/navigation/appShellRouter.ts",
 ];
 
@@ -94,6 +95,39 @@ if (exists("src/navigation/routes.ts")) {
 
   if (!routes.includes('adminConversionSearch: "/(app)/admin/conversions/search"')) {
     failures.push("Admin search route path changed unexpectedly.");
+  }
+}
+
+if (exists("src/navigation/appShell.ts")) {
+  const appShell = read("src/navigation/appShell.ts");
+
+  const shellContracts = [
+    {
+      tab: "cards",
+      tokens: [
+        "/(app)/add-card",
+        "/(app)/quote-confirm",
+        "/(app)/confirm-conversion",
+        "/(app)/conversions",
+        "/(app)/receipt",
+      ],
+    },
+    {
+      tab: "wallet",
+      tokens: ["/(app)/withdraw"],
+    },
+    {
+      tab: "profile",
+      tokens: ["/(app)/admin", "/(app)/developer"],
+    },
+  ];
+
+  for (const contract of shellContracts) {
+    for (const token of contract.tokens) {
+      if (!appShell.includes(token)) {
+        failures.push(`AppShell active-tab metadata missing ${token} for ${contract.tab}.`);
+      }
+    }
   }
 }
 
