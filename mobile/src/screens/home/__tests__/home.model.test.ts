@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createHomeModel, getHomeGreetingEyebrow } from "../home.model";
+import { createHomeModel, getDisplayName, getHomeGreetingEyebrow } from "../home.model";
 
 const wallet = {
   id: "wallet-1",
@@ -42,6 +42,20 @@ describe("getHomeGreetingEyebrow", () => {
   });
 });
 
+describe("getDisplayName", () => {
+  it("turns email and handle-like ids into a polished first name", () => {
+    expect(getDisplayName("aaron.johnson1031@gmail.com")).toBe("Aaron");
+    expect(getDisplayName("aaron_johnson")).toBe("Aaron");
+    expect(getDisplayName("aaron-johnson")).toBe("Aaron");
+    expect(getDisplayName("AARON.JOHNSON")).toBe("Aaron");
+  });
+
+  it("falls back safely for missing or unusable user ids", () => {
+    expect(getDisplayName(null)).toBe("Aaron");
+    expect(getDisplayName("1031")).toBe("Aaron");
+  });
+});
+
 describe("createHomeModel", () => {
   it("creates the SSOT home contract", () => {
     const model = createHomeModel({
@@ -71,6 +85,23 @@ describe("createHomeModel", () => {
     expect(model.recentConversion?.statusLabel).toBe("Completed");
     expect(model.inProgressConversion?.title).toBe("Amazon eGift Card");
     expect(model.inProgressConversion?.statusLabel).toBe("Processing");
+  });
+
+  it("uses polished first name when user id is an email", () => {
+    const model = createHomeModel({
+      wallet,
+      activity: [],
+      banks: [],
+      token: "token",
+      userId: "aaron.johnson1031@gmail.com",
+      kycStatus: "VERIFIED",
+      apiBaseUrl: "http://localhost:3000",
+      loading: false,
+      signingOut: false,
+      now: new Date("2026-06-19T09:00:00"),
+    });
+
+    expect(model.greeting.title).toBe("Aaron");
   });
 
   it("uses afternoon greeting when local time is after noon", () => {

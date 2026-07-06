@@ -105,18 +105,17 @@ function getAvatarLabel(userId?: string | null) {
   return cleaned.slice(0, 2).toUpperCase();
 }
 
-function getDisplayName(userId?: string | null) {
+export function getDisplayName(userId?: string | null) {
   if (!userId) return "Aaron";
 
-  if (userId.includes("@")) return userId.split("@")[0];
-
-  const cleaned = userId.replace(/[._-]/g, " ").trim();
+  const localPart = userId.includes("@") ? userId.split("@")[0] : userId;
+  const cleaned = localPart.replace(/[._-]/g, " ").replace(/\d+/g, " ").trim();
 
   if (!cleaned) return "Aaron";
 
   const first = cleaned.split(/\s+/)[0];
 
-  return first ? first[0].toUpperCase() + first.slice(1) : "Aaron";
+  return first ? first[0].toUpperCase() + first.slice(1).toLowerCase() : "Aaron";
 }
 
 export function getHomeGreetingEyebrow(now = new Date()) {
