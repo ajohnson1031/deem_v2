@@ -9,8 +9,23 @@ describe("app destinations", () => {
       "home",
       "activity",
       "addCard",
+      "wallet",
       "admin",
     ]);
+  });
+
+  it("defines wallet as a primary authenticated destination", () => {
+    expect(getDestinationByKey("wallet")).toEqual(
+      expect.objectContaining({
+        key: "wallet",
+        label: "Wallet",
+        shortLabel: "Wallet",
+        route: APP_ROUTES.wallet,
+        iconName: "wallet",
+        section: "primary",
+        visibility: "authenticated",
+      }),
+    );
   });
 
   it("defines activity as a primary authenticated destination", () => {

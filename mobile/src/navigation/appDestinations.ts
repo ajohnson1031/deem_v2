@@ -39,6 +39,16 @@ export const PRIMARY_APP_DESTINATIONS = [
     visibility: "authenticated",
   },
   {
+    key: "wallet",
+    label: "Wallet",
+    shortLabel: "Wallet",
+    description: "Review your XRP balance and custodial wallet status.",
+    route: APP_ROUTES.wallet,
+    iconName: "wallet",
+    section: "primary",
+    visibility: "authenticated",
+  },
+  {
     key: "admin",
     label: "Admin tools",
     shortLabel: "Admin",
