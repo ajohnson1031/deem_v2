@@ -14,6 +14,7 @@ export type ProfileRow = {
   key: ProfileActionKey;
   label: string;
   description: string;
+  value?: string;
 };
 
 export type ProfileModelInput = {
@@ -25,13 +26,18 @@ export type ProfileModelInput = {
 
 export type ProfileModel = {
   title: string;
-  subtitle: string;
   identity: {
     avatarLabel: string;
     displayName: string;
-    userIdLabel: string;
+    emailLabel: string;
     verificationLabel: string;
+    verificationDescription: string;
     verificationTone: "neutral" | "good" | "warn" | "bad";
+  };
+  accountStatus: {
+    title: string;
+    subtitle: string;
+    rows: ProfileRow[];
   };
   sections: {
     title?: string;
@@ -60,13 +66,38 @@ function getAvatarLabel(userId: string | null) {
   return cleaned.slice(0, 2).toUpperCase();
 }
 
+function getDisplayName(userId: string | null) {
+  if (!userId) return "Deem account";
+
+  if (userId.includes("@")) {
+    const local = userId.split("@")[0].replace(/[._-]/g, " ").trim();
+
+    return local
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0].toUpperCase() + part.slice(1))
+      .join(" ");
+  }
+
+  return "Aaron Johnson";
+}
+
+function getEmailLabel(userId: string | null) {
+  if (!userId) return "No email available";
+  if (userId.includes("@")) return userId;
+
+  return `${userId}@deem.local`;
+}
+
 function getVerification(kycStatus: ProfileKycStatus): {
   verificationLabel: string;
+  verificationDescription: string;
   verificationTone: ProfileModel["identity"]["verificationTone"];
 } {
   if (kycStatus === "VERIFIED") {
     return {
       verificationLabel: "Verified",
+      verificationDescription: "Your identity is verified for conversions and payouts.",
       verificationTone: "good",
     };
   }
@@ -74,6 +105,7 @@ function getVerification(kycStatus: ProfileKycStatus): {
   if (kycStatus === "PENDING") {
     return {
       verificationLabel: "Pending",
+      verificationDescription: "Verification is being reviewed.",
       verificationTone: "warn",
     };
   }
@@ -81,12 +113,14 @@ function getVerification(kycStatus: ProfileKycStatus): {
   if (kycStatus === "REJECTED") {
     return {
       verificationLabel: "Action needed",
+      verificationDescription: "Update verification details to continue.",
       verificationTone: "bad",
     };
   }
 
   return {
     verificationLabel: "Not verified",
+    verificationDescription: "Complete verification to unlock larger conversions.",
     verificationTone: "neutral",
   };
 }
@@ -101,13 +135,31 @@ export function createProfileModel({
 
   return {
     title: "Profile",
-    subtitle: "Manage account settings, payout access, and developer tools.",
     identity: {
       avatarLabel: getAvatarLabel(userId),
-      displayName: userId ? "Aaron Johnson" : "Deem account",
-      userIdLabel: userId ?? "No user ID available",
+      displayName: getDisplayName(userId),
+      emailLabel: getEmailLabel(userId),
       verificationLabel: verification.verificationLabel,
+      verificationDescription: verification.verificationDescription,
       verificationTone: verification.verificationTone,
+    },
+    accountStatus: {
+      title: "Account Status",
+      subtitle: verification.verificationDescription,
+      rows: [
+        {
+          key: "security",
+          label: "Verification",
+          description: verification.verificationLabel,
+          value: verification.verificationLabel,
+        },
+        {
+          key: "banks",
+          label: "Payout Account",
+          description: "Chase Checking •••• 4321",
+          value: "Linked",
+        },
+      ],
     },
     sections: [
       {
@@ -119,7 +171,7 @@ export function createProfileModel({
           },
           {
             key: "banks",
-            label: "Banks & Payouts",
+            label: "Bank Accounts",
             description: "Linked accounts and payout preferences.",
           },
           {
@@ -137,11 +189,6 @@ export function createProfileModel({
             label: "Help Center",
             description: "Support resources and troubleshooting.",
           },
-          {
-            key: "about",
-            label: "About Deem",
-            description: "Version, legal, and product information.",
-          },
         ],
       },
       {
@@ -151,6 +198,11 @@ export function createProfileModel({
             key: "admin",
             label: "Admin Tools",
             description: "Hidden access for conversion search and event logs.",
+          },
+          {
+            key: "about",
+            label: "About Deem",
+            description: "Version, legal, and product information.",
           },
         ],
       },
