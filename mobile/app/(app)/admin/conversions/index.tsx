@@ -1,69 +1,140 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, View } from "react-native";
 
-import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
+import { Button, Inline, Stack, Surface, Text } from "@/src/design";
+import { ScrollableScreen } from "@/src/layout";
+
+type AdminTool = {
+  title: string;
+  description: string;
+  value: string;
+  onPress?: () => void;
+};
+
+function AdminToolRow({ tool }: { tool: AdminTool }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={!tool.onPress}
+      onPress={tool.onPress}
+      style={({ pressed }) => ({
+        opacity: !tool.onPress ? 0.6 : pressed ? 0.72 : 1,
+      })}
+    >
+      <Surface
+        variant="secondary"
+        padding="md"
+        radius="xl"
+        border="default"
+        gap="xs"
+        style={{
+          backgroundColor: "rgba(224, 242, 254, 0.08)",
+          borderColor: "rgba(224, 242, 254, 0.14)",
+        }}
+      >
+        <Inline align="center" justify="space-between" gap="md">
+          <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+            <Text variant="label" style={{ color: "#FFFFFF" }}>
+              {tool.title}
+            </Text>
+            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+              {tool.description}
+            </Text>
+          </Stack>
+
+          <Text variant="label" align="right" style={{ color: "#14B8A6" }}>
+            {tool.value}
+          </Text>
+        </Inline>
+      </Surface>
+    </Pressable>
+  );
+}
 
 export default function AdminConversionLookupScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const [conversionId, setConversionId] = useState("");
 
-  const trimmed = conversionId.trim();
+  const tools: AdminTool[] = [
+    {
+      title: "Search Conversions",
+      description: "Find conversions by ID, user, status, card, or bank account.",
+      value: "Open",
+      onPress: () => router.push("/(app)/admin/conversions/search"),
+    },
+    {
+      title: "Event Log",
+      description: "Inspect conversion event trails from a selected conversion detail.",
+      value: "Detail",
+    },
+    {
+      title: "Reconciliation",
+      description: "Review payout, ledger, and provider matching states.",
+      value: "Soon",
+    },
+    {
+      title: "System Health",
+      description: "Check queues, providers, and operational status.",
+      value: "Soon",
+    },
+  ];
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
-      <View style={{ flex: 1, padding: 16, paddingBottom: insets.bottom + 28 }}>
-        <ScreenHeader
-          title="Admin conversions"
-          subtitle="Search conversions or open a known conversion by ID."
-        />
+    <ScrollableScreen>
+      <Stack gap="lg" style={{ flex: 1 }}>
+        <Inline align="center" justify="space-between" gap="md">
+          <Pressable accessibilityRole="button" onPress={() => router.back()}>
+            <Text variant="label">‹ Back</Text>
+          </Pressable>
 
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "900", fontSize: 17 }}>Search conversions</Text>
-          <Text style={{ marginTop: 6, opacity: 0.75, lineHeight: 20 }}>
-            Search by conversion ID, user ID, email, phone, status, gift card, or bank account.
+          <Text variant="headingMedium">Admin Tools</Text>
+
+          <View style={{ width: 42 }} />
+        </Inline>
+
+        <Surface
+          variant="elevated"
+          padding="xl"
+          radius="xl"
+          border="default"
+          gap="lg"
+          style={{
+            backgroundColor: "#0B1331",
+            borderColor: "rgba(224, 242, 254, 0.16)",
+          }}
+        >
+          <Stack gap="xs">
+            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+              Developer access
+            </Text>
+
+            <Text variant="headingMedium" style={{ color: "#FFFFFF" }}>
+              Admin Tools
+            </Text>
+
+            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+              Hidden operational tools for conversion search, event diagnostics, reconciliation, and
+              system health.
+            </Text>
+          </Stack>
+
+          <Stack gap="md">
+            {tools.map((tool) => (
+              <AdminToolRow key={tool.title} tool={tool} />
+            ))}
+          </Stack>
+        </Surface>
+
+        <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
+          <Text variant="title">Access hint</Text>
+          <Text variant="bodySmall" color="secondary">
+            Long press version 5 times to access.
           </Text>
+        </Surface>
 
-          <PrimaryButton
-            label="Open conversion search"
-            onPress={() => router.push("/(app)/admin/conversions/search")}
-            style={{ marginTop: 14 }}
-          />
-        </SectionCard>
-
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "900", fontSize: 17 }}>Open by conversion ID</Text>
-
-          <TextInput
-            value={conversionId}
-            onChangeText={setConversionId}
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder="conv_..."
-            style={{
-              marginTop: 10,
-              borderWidth: 1,
-              borderColor: "#333",
-              borderRadius: 12,
-              padding: 12,
-            }}
-          />
-
-          <PrimaryButton
-            label="Open conversion"
-            disabled={!trimmed}
-            onPress={() =>
-              router.push({
-                pathname: "/(app)/admin/conversions/[id]",
-                params: { id: trimmed },
-              })
-            }
-            style={{ marginTop: 14 }}
-          />
-        </SectionCard>
-      </View>
-    </SafeAreaView>
+        <Button variant="secondary" onPress={() => router.back()}>
+          Done
+        </Button>
+      </Stack>
+    </ScrollableScreen>
   );
 }
