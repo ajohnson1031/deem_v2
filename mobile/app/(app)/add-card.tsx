@@ -6,13 +6,19 @@ import { checkGiftCardBalance, createGiftCard } from "@/src/api";
 import { getBalanceCentsFromResponse, normalizeLast4 } from "@/src/features/giftCards/addCard";
 import { getAppErrorCopy } from "@/src/lib/errors";
 import { AddCardScenario } from "@/src/scenarios";
-import { createAddCardModel, type AddCardStage, type AddCardType } from "@/src/screens/addCard";
+import {
+  createAddCardModel,
+  type AddCardEntryMode,
+  type AddCardStage,
+  type AddCardType,
+} from "@/src/screens/addCard";
 import { useAuth } from "@/src/state/auth";
 
 export default function AddCardScreen() {
   const router = useRouter();
   const { token } = useAuth();
 
+  const [entryMode, setEntryMode] = useState<AddCardEntryMode>("scan");
   const [type, setType] = useState<AddCardType>("OPEN_LOOP");
   const [brand, setBrand] = useState("Visa");
   const [last4, setLast4] = useState("1234");
@@ -28,8 +34,9 @@ export default function AddCardScreen() {
         last4,
         loading,
         stage,
+        entryMode,
       }),
-    [brand, last4, loading, stage, type],
+    [brand, entryMode, last4, loading, stage, type],
   );
 
   async function onCreateAndCheck() {
@@ -99,6 +106,7 @@ export default function AddCardScreen() {
     <View style={{ flex: 1 }}>
       <AddCardScenario
         model={model}
+        onSelectEntryMode={setEntryMode}
         onSelectType={setType}
         onChangeBrand={setBrand}
         onChangeLast4={setLast4}
