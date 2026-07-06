@@ -37,7 +37,7 @@ describe("createReceiptModel", () => {
       timeline,
       loading: false,
       error: null,
-      receiptCopied: false,
+      receiptShareStatus: "idle",
     });
 
     expect(model.title).toBe("Receipt");
@@ -46,8 +46,11 @@ describe("createReceiptModel", () => {
     expect(model.hero?.value).toBe("117.83 XRP");
     expect(model.hero?.subtitle).toBe("XRP received");
     expect(model.actions.shareLabel).toBe("Share Receipt");
-    expect(model.actions.shareHint).toBe("Copy a receipt summary you can save or send.");
+    expect(model.actions.shareHint).toBe(
+      "Open the share sheet or copy a receipt summary you can save or send.",
+    );
     expect(model.flags.receiptCopied).toBe(false);
+    expect(model.flags.receiptShareStatus).toBe("idle");
 
     expect(model.detailsRows.map((row) => row.label)).toEqual([
       "From",
@@ -63,7 +66,50 @@ describe("createReceiptModel", () => {
     );
   });
 
-  it("falls back to XRP wallet when no bank event exists", () => {
+  it("shows native shared feedback when the share sheet succeeds", () => {
+    const model = createReceiptModel({
+      conversionId: "conversion-shared",
+      conversion: {
+        ...conversion,
+        id: "conversion-shared",
+      },
+      timeline: [],
+      loading: false,
+      error: null,
+      receiptShareStatus: "shared",
+    });
+
+    expect(model.detailsRows.find((row) => row.label === "To")?.value).toBe("XRP Wallet");
+    expect(model.actions.shareLabel).toBe("Receipt Shared");
+    expect(model.actions.shareHint).toBe("Your receipt is ready to send or save.");
+    expect(model.flags.receiptCopied).toBe(true);
+    expect(model.flags.receiptShareStatus).toBe("shared");
+    expect(model.summary?.receiptShareStatus).toBe("shared");
+  });
+
+  it("shows clipboard fallback feedback when native sharing falls back to copy", () => {
+    const model = createReceiptModel({
+      conversionId: "conversion-copied",
+      conversion: {
+        ...conversion,
+        id: "conversion-copied",
+      },
+      timeline: [],
+      loading: false,
+      error: null,
+      receiptShareStatus: "copied",
+    });
+
+    expect(model.actions.shareLabel).toBe("Receipt Copied");
+    expect(model.actions.shareHint).toBe(
+      "A polished receipt summary was copied to your clipboard.",
+    );
+    expect(model.flags.receiptCopied).toBe(true);
+    expect(model.flags.receiptShareStatus).toBe("copied");
+    expect(model.summary?.receiptCopied).toBe(true);
+  });
+
+  it("keeps backwards-compatible copied state for older callers", () => {
     const model = createReceiptModel({
       conversionId: "conversion-wallet",
       conversion: {
@@ -76,13 +122,8 @@ describe("createReceiptModel", () => {
       receiptCopied: true,
     });
 
-    expect(model.detailsRows.find((row) => row.label === "To")?.value).toBe("XRP Wallet");
-    expect(model.actions.shareLabel).toBe("Receipt Shared");
-    expect(model.actions.shareHint).toBe(
-      "A polished receipt summary was copied to your clipboard.",
-    );
-    expect(model.flags.receiptCopied).toBe(true);
-    expect(model.summary?.receiptCopied).toBe(true);
+    expect(model.actions.shareLabel).toBe("Receipt Copied");
+    expect(model.flags.receiptShareStatus).toBe("copied");
   });
 
   it("creates recovery state when receipt is unavailable", () => {
@@ -92,7 +133,7 @@ describe("createReceiptModel", () => {
       timeline: [],
       loading: false,
       error: "Unable to load receipt.",
-      receiptCopied: false,
+      receiptShareStatus: "idle",
     });
 
     expect(model.stateCard?.title).toBe("Unable to load receipt");
