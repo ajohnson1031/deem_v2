@@ -8,6 +8,7 @@ export type CardInventoryItem = {
   balanceLabel: string;
   balanceCaption: string;
   statusLabel: string;
+  statusHelper?: string;
   tone: "neutral" | "good" | "warn" | "bad";
   canConvert: boolean;
 };
@@ -16,6 +17,7 @@ export type CardsModelInput = {
   loading?: boolean;
   refreshing?: boolean;
   error?: string | null;
+  showEmpty?: boolean;
 };
 
 export type CardsModel = {
@@ -36,66 +38,87 @@ export type CardsModel = {
   };
 };
 
-export function createCardsModel({
-  loading = false,
-  refreshing = false,
-  error = null,
-}: CardsModelInput = {}): CardsModel {
-  const inventory: CardInventoryItem[] = [
+function normalizeBrandLabel(brand: string) {
+  if (brand.toUpperCase() === "VISA") return "Visa";
+  if (brand.toUpperCase() === "BEST BUY") return "Best Buy";
+
+  return brand
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function createInventory(): CardInventoryItem[] {
+  return [
     {
       id: "visa-1234",
-      brand: "VISA",
+      brand: "Visa",
       last4: "1234",
       networkLabel: "Visa Gift Card",
       balanceLabel: "$82.50",
-      balanceCaption: "Balance",
-      statusLabel: "Ready",
+      balanceCaption: "Available balance",
+      statusLabel: "Ready to convert",
       tone: "good",
       canConvert: true,
     },
     {
       id: "amazon-5678",
-      brand: "amazon",
+      brand: "Amazon",
       last4: "5678",
       networkLabel: "Amazon Gift Card",
       balanceLabel: "$41.00",
-      balanceCaption: "Balance",
-      statusLabel: "Ready",
+      balanceCaption: "Available balance",
+      statusLabel: "Ready to convert",
       tone: "good",
       canConvert: true,
     },
     {
       id: "target-9012",
-      brand: "TARGET",
+      brand: "Target",
       last4: "9012",
       networkLabel: "Target Gift Card",
       balanceLabel: "$25.00",
-      balanceCaption: "Balance",
-      statusLabel: "Ready",
+      balanceCaption: "Available balance",
+      statusLabel: "Ready to convert",
       tone: "good",
       canConvert: true,
     },
     {
       id: "best-buy-3456",
-      brand: "BEST BUY",
+      brand: "Best Buy",
       last4: "3456",
       networkLabel: "Best Buy Gift Card",
       balanceLabel: "$0.00",
-      balanceCaption: "Balance",
+      balanceCaption: "No available balance",
       statusLabel: "Expired",
+      statusHelper: "This card can’t be converted.",
       tone: "bad",
       canConvert: false,
     },
-  ];
+  ].map((card) => ({
+    ...card,
+    brand: normalizeBrandLabel(card.brand),
+  }));
+}
+
+export function createCardsModel({
+  loading = false,
+  refreshing = false,
+  error = null,
+  showEmpty = false,
+}: CardsModelInput = {}): CardsModel {
+  const inventory = showEmpty ? [] : createInventory();
 
   return {
     title: "My Cards",
     headerActionLabel: "Add card",
-    convertLabel: refreshing ? "Refreshing" : "Convert",
+    convertLabel: refreshing ? "Refreshing..." : "Convert",
     inventory,
     empty: {
-      title: "No cards yet",
-      description: "Tap the add icon to register your first gift card.",
+      title: "No gift cards yet",
+      description: "Add a Visa, Amazon, Target, or Best Buy gift card to start a conversion.",
       actionLabel: "Add Card",
     },
     state: {

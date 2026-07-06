@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, Pressable } from "react-native";
 
 import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 
@@ -33,66 +33,6 @@ function AddIconButton({ label, onPress }: { label: string; onPress: () => void 
   );
 }
 
-function CardArtwork({ card }: { card: CardInventoryItem }) {
-  return (
-    <Surface
-      variant="elevated"
-      padding="lg"
-      radius="xl"
-      border="default"
-      gap="lg"
-      style={{
-        backgroundColor: cardBackground,
-        borderColor: cardBorder,
-        minHeight: 96,
-      }}
-    >
-      <Inline align="flex-start" justify="space-between" gap="md">
-        <Stack gap="lg" style={{ flex: 1, minWidth: 0 }}>
-          <Stack gap="xs">
-            <Text variant="title" style={{ color: "#FFFFFF" }}>
-              {card.brand}
-            </Text>
-            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.78)" }}>
-              •••• {card.last4}
-            </Text>
-          </Stack>
-
-          <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.64)" }}>
-            {card.networkLabel}
-          </Text>
-        </Stack>
-
-        <Stack gap="sm" style={{ alignItems: "flex-end" }}>
-          <Stack gap="xs" style={{ alignItems: "flex-end" }}>
-            <Text variant="title" align="right" style={{ color: "#FFFFFF" }}>
-              {card.balanceLabel}
-            </Text>
-            <Text variant="bodySmall" align="right" style={{ color: "rgba(224, 242, 254, 0.64)" }}>
-              {card.balanceCaption}
-            </Text>
-          </Stack>
-
-          {card.canConvert ? (
-            <Button variant="secondary" onPress={undefined}>
-              Convert
-            </Button>
-          ) : (
-            <Badge tone={card.tone}>{card.statusLabel}</Badge>
-          )}
-        </Stack>
-      </Inline>
-
-      <View
-        style={{
-          height: 1,
-          backgroundColor: "rgba(224, 242, 254, 0.08)",
-        }}
-      />
-    </Surface>
-  );
-}
-
 function SavedCard({
   card,
   convertLabel,
@@ -112,11 +52,11 @@ function SavedCard({
       style={{
         backgroundColor: cardBackground,
         borderColor: cardBorder,
-        minHeight: 108,
+        minHeight: 112,
       }}
     >
       <Inline align="flex-start" justify="space-between" gap="md">
-        <Stack gap="lg" style={{ flex: 1, minWidth: 0 }}>
+        <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
           <Stack gap="xs">
             <Text variant="title" style={{ color: "#FFFFFF" }}>
               {card.brand}
@@ -125,6 +65,23 @@ function SavedCard({
               •••• {card.last4}
             </Text>
           </Stack>
+
+          <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.64)" }}>
+            {card.networkLabel}
+          </Text>
+
+          {card.canConvert ? (
+            <Badge tone={card.tone}>{card.statusLabel}</Badge>
+          ) : (
+            <Stack gap="xs">
+              <Badge tone={card.tone}>{card.statusLabel}</Badge>
+              {card.statusHelper ? (
+                <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.64)" }}>
+                  {card.statusHelper}
+                </Text>
+              ) : null}
+            </Stack>
+          )}
         </Stack>
 
         <Stack gap="sm" style={{ alignItems: "flex-end" }}>
@@ -141,11 +98,7 @@ function SavedCard({
             <Button variant="secondary" onPress={onConvert}>
               {convertLabel}
             </Button>
-          ) : (
-            <Text variant="label" color="error">
-              {card.statusLabel}
-            </Text>
-          )}
+          ) : null}
         </Stack>
       </Inline>
     </Surface>
