@@ -30,6 +30,12 @@ describe("createCardsModel", () => {
     expect(
       model.inventory.slice(0, 3).every((card) => card.statusLabel === "Ready to convert"),
     ).toBe(true);
+    expect(model.inventory.slice(0, 3).every((card) => card.convertActionLabel === "Convert")).toBe(
+      true,
+    );
+    expect(model.inventory.slice(0, 3).every((card) => card.convertActionDisabled === false)).toBe(
+      true,
+    );
     expect(
       model.inventory.find((card) => card.networkLabel === "Best Buy Gift Card")?.statusLabel,
     ).toBe("Expired");
@@ -39,18 +45,32 @@ describe("createCardsModel", () => {
     expect(
       model.inventory.find((card) => card.networkLabel === "Best Buy Gift Card")?.canConvert,
     ).toBe(false);
+    expect(
+      model.inventory.find((card) => card.networkLabel === "Best Buy Gift Card")
+        ?.convertActionLabel,
+    ).toBeUndefined();
   });
 
-  it("keeps refresh state in labels without changing the primary screen contract", () => {
+  it("uses per-card updating labels while refreshing", () => {
     const model = createCardsModel({
       refreshing: true,
       error: "Unable to refresh cards.",
     });
 
     expect(model.title).toBe("My Cards");
-    expect(model.convertLabel).toBe("Refreshing...");
+    expect(model.convertLabel).toBe("Updating...");
     expect(model.state.error).toBe("Unable to refresh cards.");
     expect(model.state.hasCards).toBe(true);
+    expect(
+      model.inventory.slice(0, 3).every((card) => card.statusLabel === "Checking balance"),
+    ).toBe(true);
+    expect(
+      model.inventory.slice(0, 3).every((card) => card.convertActionLabel === "Updating..."),
+    ).toBe(true);
+    expect(model.inventory.slice(0, 3).every((card) => card.convertActionDisabled === true)).toBe(
+      true,
+    );
+    expect(model.inventory[3].statusLabel).toBe("Expired");
   });
 
   it("creates polished empty-state copy", () => {
