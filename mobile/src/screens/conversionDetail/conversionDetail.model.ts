@@ -62,15 +62,15 @@ export type ConversionDetailModel = {
   steps: ProgressStep[];
   summaryRows: ConversionDetailSummaryRow[];
   payoutRows: ConversionDetailSummaryRow[];
+  receiptRows: ConversionDetailSummaryRow[];
   mostRecentEvent: ConversionTimelineItem | null;
   timeline: ConversionTimelineItem[];
   sections: {
     stepsTitle: string;
-    stepsDescription: string;
     summaryTitle: string;
     payoutTitle: string;
+    receiptTitle: string;
     updatesTitle: string;
-    updatesDescription: string;
   };
   actions: {
     primaryLabel: string;
@@ -136,16 +136,15 @@ export function createConversionDetailModel({
   if (showStartedBanner) {
     banners.push({
       title: "Conversion started",
-      message:
-        "Your quote was accepted and processing has begun. You can follow each step below in real time.",
+      message: "Your quote was accepted and processing has begun.",
       tone: "success",
     });
   }
 
   if (showBankLinkedBanner) {
     banners.push({
-      title: "Bank linked and payout resumed",
-      message: "Your bank account is attached and the payout flow has continued automatically.",
+      title: "Bank linked",
+      message: "Your bank account is attached and payout can continue.",
       tone: "success",
     });
   }
@@ -189,8 +188,8 @@ export function createConversionDetailModel({
   const eta = getProgressEta(conversion, timeline);
 
   return {
-    title: "Conversion",
-    subtitle: conversion?.displaySubtitle ?? "Track this conversion from gift card to XRP payout.",
+    title: isTerminal && !isFailed ? "Conversion Complete" : "Conversion Detail",
+    subtitle: conversion?.displayStatus ?? headline,
     banners,
     stateCard,
     hero: stateCard
@@ -208,54 +207,59 @@ export function createConversionDetailModel({
     steps,
     summaryRows: [
       {
-        label: "Gift card amount",
+        label: "Gift Card Value",
         value: formatMoney(conversion?.sourceAmount?.cents, conversion?.sourceAmount?.currency),
-        helper: "Original card balance submitted.",
       },
       {
-        label: "Processing fee",
+        label: "Fees",
         value: formatMoney(conversion?.fees?.cents, conversion?.fees?.currency),
-        helper: "Provider and platform processing.",
       },
       {
-        label: "Net value",
+        label: "Net Amount",
         value: formatMoney(conversion?.netAmount?.cents, conversion?.netAmount?.currency),
-        helper: "Estimated value after fees.",
       },
       {
-        label: "XRP amount",
+        label: "XRP Received",
         value: formatXrp(conversion?.xrpAmount),
-        helper: "Estimated XRP credited through this flow.",
       },
     ],
     payoutRows: [
       {
         label: "Status",
         value: conversion?.displayStatus ?? headline,
-        helper: conversion?.currentStage ?? conversion?.status ?? "Waiting for status.",
       },
       {
         label: "ETA",
         value: eta ?? "—",
-        helper: "Estimated completion window.",
       },
       {
-        label: "Latest update",
+        label: "Latest Update",
         value: eventLabel(mostRecentEvent),
         helper: eventMessage(mostRecentEvent),
+      },
+    ],
+    receiptRows: [
+      {
+        label: "Conversion ID",
+        value: (conversion?.id ?? conversionId) || "—",
+      },
+      {
+        label: "Stage",
+        value: conversion?.currentStage ?? conversion?.status ?? "—",
+      },
+      {
+        label: "Receipt",
+        value: isTerminal && !isFailed ? "Available" : "Pending",
       },
     ],
     mostRecentEvent,
     timeline,
     sections: {
-      stepsTitle: "Processing steps",
-      stepsDescription:
-        "Each step updates as Deem moves the balance through conversion and payout.",
-      summaryTitle: "Conversion summary",
-      payoutTitle: "Payout status",
-      updatesTitle: "Updates",
-      updatesDescription:
-        "Key milestones are grouped for quick review. Raw backend events are still available inside each update.",
+      stepsTitle: "Progress",
+      summaryTitle: "Conversion Summary",
+      payoutTitle: "Payout Details",
+      receiptTitle: "Receipt Details",
+      updatesTitle: "Timeline",
     },
     actions: {
       primaryLabel:
