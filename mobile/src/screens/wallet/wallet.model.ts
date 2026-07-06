@@ -29,7 +29,7 @@ export type WalletModelInput = {
 
 export type WalletModel = {
   title: string;
-  subtitle: string;
+  visibilityLabel: string;
   hero: {
     label: string;
     cryptoValue: string;
@@ -37,7 +37,9 @@ export type WalletModel = {
     trendLabel: string;
   };
   actions: WalletAction[];
+  linkedAccountsTitle: string;
   linkedAccounts: WalletLinkedAccount[];
+  xrpTitle: string;
   xrpRows: WalletBalanceRow[];
   empty: {
     title: string;
@@ -69,9 +71,10 @@ function normalizeXrp(wallet?: WalletDto | null) {
 }
 
 function formatXrpAmount(value: number | null) {
-  if (typeof value !== "number") return "0 XRP";
+  if (typeof value !== "number") return "0.00 XRP";
 
   return `${value.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
     maximumFractionDigits: 6,
   })} XRP`;
 }
@@ -94,12 +97,12 @@ export function createWalletModel({
 
   return {
     title: "Wallet",
-    subtitle: "Manage XRP balance, linked accounts, and payout movement.",
+    visibilityLabel: "Toggle balance visibility",
     hero: {
       label: "Total Balance",
       cryptoValue: formatXrpAmount(xrp),
       fiatValue: formatUsdEstimate(xrp),
-      trendLabel: refreshing ? "Refreshing…" : "XRP balance",
+      trendLabel: refreshing ? "Refreshing…" : "Live XRP balance",
     },
     actions: [
       {
@@ -118,6 +121,7 @@ export function createWalletModel({
         description: "Send XRP to another destination.",
       },
     ],
+    linkedAccountsTitle: "Linked Accounts",
     linkedAccounts: [
       {
         id: "checking",
@@ -131,6 +135,7 @@ export function createWalletModel({
         masked: "•••• 9876",
       },
     ],
+    xrpTitle: "XRP",
     xrpRows: [
       {
         label: "Available",

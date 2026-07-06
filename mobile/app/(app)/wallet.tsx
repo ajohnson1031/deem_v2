@@ -77,7 +77,17 @@ export default function WalletScreen() {
       return;
     }
 
-    Alert.alert("Coming soon", "This wallet action will be connected in a later PR.");
+    if (action === "deposit") {
+      router.push(APP_ROUTES.addCard);
+      return;
+    }
+
+    if (action === "withdraw") {
+      Alert.alert("Withdraw coming soon", "The withdraw flow will be connected in a later PR.");
+      return;
+    }
+
+    Alert.alert("Send coming soon", "The send flow will be connected in a later PR.");
   }
 
   const model = useMemo(
