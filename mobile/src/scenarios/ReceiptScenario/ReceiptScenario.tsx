@@ -94,31 +94,23 @@ export function ReceiptScenario({
             </Text>
           </Surface>
 
-          <ReceiptSection title={model.sections.breakdownTitle} rows={model.breakdownRows} />
-
           <ReceiptSection title={model.sections.detailsTitle} rows={model.detailsRows} />
 
-          <ReceiptSection title={model.sections.destinationTitle} rows={model.destinationRows} />
+          <Button onPress={onShareReceipt}>{model.actions.shareLabel}</Button>
 
           <Inline gap="md" wrap>
-            <Button onPress={onShareReceipt} style={{ flexGrow: 1 }}>
-              {model.actions.shareLabel}
-            </Button>
-
             <Button variant="secondary" onPress={onHome} style={{ flexGrow: 1 }}>
               {model.actions.doneLabel}
             </Button>
-          </Inline>
 
-          <Inline gap="md" wrap>
             <Button variant="secondary" onPress={onBackToStatus} style={{ flexGrow: 1 }}>
               {model.actions.statusLabel}
             </Button>
-
-            <Button variant="secondary" onPress={onStartAnother} style={{ flexGrow: 1 }}>
-              {model.actions.startAnotherLabel}
-            </Button>
           </Inline>
+
+          <Button variant="secondary" onPress={onStartAnother}>
+            {model.actions.startAnotherLabel}
+          </Button>
         </>
       ) : null}
     </Stack>

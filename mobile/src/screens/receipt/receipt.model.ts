@@ -44,13 +44,9 @@ export type ReceiptModel = {
     amountLabel: string;
   } | null;
   sections: {
-    breakdownTitle: string;
     detailsTitle: string;
-    destinationTitle: string;
   };
-  breakdownRows: ReceiptRow[];
   detailsRows: ReceiptRow[];
-  destinationRows: ReceiptRow[];
   actions: {
     shareLabel: string;
     doneLabel: string;
@@ -94,6 +90,10 @@ function formatXrp(value?: number | null) {
   return `${value.toLocaleString(undefined, {
     maximumFractionDigits: 6,
   })} XRP`;
+}
+
+function formatReceiptDate(conversion: ConversionDto | null | undefined) {
+  return conversion?.completedAt ?? conversion?.updatedAt ?? conversion?.createdAt ?? "—";
 }
 
 export function createReceiptModel({
@@ -141,74 +141,47 @@ export function createReceiptModel({
     conversion?.sourceAmount?.cents,
     conversion?.sourceAmount?.currency,
   );
-  const feeAmount = formatMoney(conversion?.fees?.cents, conversion?.fees?.currency);
   const netAmount = formatMoney(conversion?.netAmount?.cents, conversion?.netAmount?.currency);
   const xrpAmount = formatXrp(conversion?.xrpAmount);
 
   return {
     title: "Receipt",
-    subtitle: isSuccessfulTerminal ? "Conversion complete" : "Latest conversion receipt",
+    subtitle: isSuccessfulTerminal ? "Completed" : "Latest conversion receipt",
     banners: [],
     stateCard,
     hero: stateCard
       ? null
       : {
           loading,
-          title: isSuccessfulTerminal ? "Conversion Complete" : "Receipt Summary",
+          title: isSuccessfulTerminal ? "Completed" : "Receipt",
           value: xrpAmount,
           subtitle: "XRP received",
           amountLabel: netAmount,
         },
     sections: {
-      breakdownTitle: "Breakdown",
       detailsTitle: "Receipt Details",
-      destinationTitle: "Destination",
     },
-    breakdownRows: [
-      {
-        label: "Gift Card Value",
-        value: sourceAmount,
-      },
-      {
-        label: "Fees",
-        value: feeAmount,
-      },
-      {
-        label: "Net Amount",
-        value: netAmount,
-      },
-      {
-        label: "XRP Received",
-        value: xrpAmount,
-      },
-    ],
     detailsRows: [
       {
-        label: "Conversion ID",
-        value: conversion?.id ?? (conversionId || "—"),
+        label: "From",
+        value: sourceAmount === "—" ? "Gift Card" : `Gift Card • ${sourceAmount}`,
       },
       {
-        label: "Status",
-        value: conversion?.displayStatus ?? conversion?.status ?? "—",
-      },
-      {
-        label: "Completed",
-        value: conversion?.updatedAt ?? "—",
-      },
-    ],
-    destinationRows: [
-      {
-        label: "Destination",
+        label: "To",
         value: bankLabel ?? "XRP Wallet",
       },
       {
-        label: "Payout",
-        value: bankLabel ? "Linked bank" : "Wallet credit",
+        label: "Date",
+        value: formatReceiptDate(conversion),
+      },
+      {
+        label: "Transaction ID",
+        value: conversion?.id ?? (conversionId || "—"),
       },
     ],
     actions: {
       shareLabel: receiptCopied ? "Receipt Shared" : "Share Receipt",
-      doneLabel: "Done",
+      doneLabel: "Back to Home",
       statusLabel: "View Status",
       startAnotherLabel: "Start Another",
     },
