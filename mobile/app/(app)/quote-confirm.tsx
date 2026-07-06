@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
-import { createConversion, createQuote, getBankAccounts } from "@/src/api";
+import { createQuote, getBankAccounts } from "@/src/api";
 import {
   centsFromUsdString,
   usdStringFromCents,
@@ -10,6 +10,7 @@ import {
 } from "@/src/features/quotes";
 import type { BankAccountDto, QuoteResponse } from "@/src/lib/contracts";
 import { getAppErrorCopy } from "@/src/lib/errors";
+import { APP_ROUTES } from "@/src/navigation";
 import { QuoteConfirmScenario } from "@/src/scenarios";
 import { createQuoteConfirmModel } from "@/src/screens/quoteConfirm";
 import { useAuth } from "@/src/state/auth";
@@ -18,6 +19,17 @@ type InlineQuoteError = {
   title: string;
   message: string;
 };
+
+function quoteValue(quote: QuoteResponse | null, key: string) {
+  const container = quote?.quote as Record<string, unknown> | undefined;
+  const direct = quote as unknown as Record<string, unknown> | undefined;
+  const value = container?.[key] ?? direct?.[key];
+
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return String(value);
+
+  return "";
+}
 
 export default function QuoteConfirmScreen() {
   const router = useRouter();
@@ -39,7 +51,7 @@ export default function QuoteConfirmScreen() {
   );
 
   const [loadingQuote, setLoadingQuote] = useState(false);
-  const [loadingConvert, setLoadingConvert] = useState(false);
+  const [loadingConvert] = useState(false);
 
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [quoteError, setQuoteError] = useState<InlineQuoteError | null>(null);
@@ -124,10 +136,10 @@ export default function QuoteConfirmScreen() {
     }
   }
 
-  async function onConfirm() {
-    if (!token) return;
+  function onConfirm() {
+    const quoteId = quoteValue(quote, "id");
 
-    if (!quote?.quote?.id) {
+    if (!quoteId) {
       setQuoteError({
         title: "Missing quote",
         message: "Please generate a quote first.",
@@ -135,30 +147,19 @@ export default function QuoteConfirmScreen() {
       return;
     }
 
-    setLoadingConvert(true);
+    const selectedBank = banks.find((bank) => bank.id === selectedBankId);
 
-    try {
-      const response = await createConversion({
-        token,
-        body: {
-          quoteId: quote.quote.id,
-          ...(selectedBankId ? { bankAccountId: selectedBankId } : {}),
-        },
-      });
-
-      router.replace({
-        pathname: "/(app)/conversions/[id]",
-        params: {
-          id: response.conversion.id,
-          started: "1",
-        },
-      });
-    } catch (e: any) {
-      const copy = getAppErrorCopy(e, "Conversion failed");
-      Alert.alert(copy.title, copy.message);
-    } finally {
-      setLoadingConvert(false);
-    }
+    router.push({
+      pathname: APP_ROUTES.confirmConversion,
+      params: {
+        quoteId,
+        giftCardId,
+        amountCents: amountCents.toString(),
+        xrpAmount: quoteValue(quote, "xrpAmount"),
+        ...(selectedBankId ? { bankAccountId: selectedBankId } : {}),
+        ...(selectedBank?.displayLabel ? { bankLabel: selectedBank.displayLabel } : {}),
+      },
+    });
   }
 
   const model = useMemo(

@@ -9,6 +9,7 @@ export const APP_ROUTES = {
   wallet: "/(app)/wallet",
   withdraw: "/(app)/withdraw",
   addCard: "/(app)/add-card",
+  confirmConversion: "/(app)/confirm-conversion",
   adminConversions: "/(app)/admin/conversions",
   adminConversionSearch: "/(app)/admin/conversions/search",
   developerComponentGallery: "/(app)/developer/component-gallery",
