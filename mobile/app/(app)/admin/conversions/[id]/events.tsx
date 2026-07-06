@@ -1,14 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 
 import {
   getAdminConversionEvents,
   type AdminConversionEventsResponse,
   type AdminEventCategory,
+  type AdminConversionEventDto,
 } from "@/src/api";
-import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
+import { Badge, Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 import emptyStateCopy from "@/src/features/admin/adminEmptyStateCopy";
 import {
   ADMIN_EVENT_FILTERS,
@@ -17,13 +17,100 @@ import {
   adminEventSummaryCount,
   adminEventTitle,
 } from "@/src/features/admin/adminEventLogFormat";
-import { AdminEmptyState } from "@/src/features/admin/components/AdminEmptyState";
 import { safeJson } from "@/src/features/conversions";
+import { ScrollableScreen } from "@/src/layout";
 import { useAuth } from "@/src/state/auth";
+
+function toneForCategory(category?: string | null) {
+  if (category === "error" || category === "job") return "error";
+  if (category === "provider" || category === "ledger") return "warning";
+  if (category === "status" || category === "step") return "success";
+
+  return "info";
+}
+
+function EventFilterChip({
+  item,
+  selected,
+  onPress,
+}: {
+  item: AdminEventCategory | "all";
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => ({
+        borderRadius: 999,
+        opacity: pressed ? theme.opacity.pressed : 1,
+      })}
+    >
+      <Surface
+        variant={selected ? "elevated" : "secondary"}
+        padding="sm"
+        radius="pill"
+        border={selected ? "strong" : "default"}
+      >
+        <Text variant="label" color={selected ? "primary" : "secondary"}>
+          {adminEventCategoryLabel(item)}
+        </Text>
+      </Surface>
+    </Pressable>
+  );
+}
+
+function EventCard({ event }: { event: AdminConversionEventDto }) {
+  return (
+    <Surface variant="elevated" padding="md" radius="xl" border="default" gap="sm">
+      <Inline align="center" justify="space-between" gap="md">
+        <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+          <Text variant="title">{adminEventTitle(event)}</Text>
+          <Text variant="bodySmall" color="secondary">
+            {adminEventSubtitle(event)}
+          </Text>
+        </Stack>
+
+        <Badge tone={toneForCategory(event.category)}>{event.category ?? "misc"}</Badge>
+      </Inline>
+
+      <Stack gap="xs">
+        <Text variant="bodySmall" color="secondary">
+          {event.createdAt ?? "No timestamp"}
+        </Text>
+
+        {event.provider ? (
+          <Text variant="bodySmall" color="secondary">
+            Provider: {event.provider}
+            {event.op ? ` · ${event.op}` : ""}
+            {event.result ? ` · ${event.result}` : ""}
+          </Text>
+        ) : null}
+
+        {event.reason ? (
+          <Text variant="bodySmall" color="secondary">
+            Reason: {event.reason}
+          </Text>
+        ) : null}
+
+        {event.providerRef ? (
+          <Text variant="bodySmall" color="secondary">
+            Provider ref: {event.providerRef}
+          </Text>
+        ) : null}
+
+        <Text variant="bodySmall" color="secondary">
+          {safeJson(event.payload)}
+        </Text>
+      </Stack>
+    </Surface>
+  );
+}
 
 export default function AdminConversionEventsScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id?: string }>();
   const conversionId = params.id ?? "";
   const { token } = useAuth();
@@ -54,129 +141,147 @@ export default function AdminConversionEventsScreen() {
   }, [load]);
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          padding: 16,
-          paddingBottom: insets.bottom + 28,
-          flexGrow: 1,
-        }}
-      >
-        <ScreenHeader
-          title="Reconciliation event log"
-          subtitle={conversionId || "Missing conversion ID"}
-        />
+    <View style={{ flex: 1 }}>
+      <ScrollableScreen>
+        <Stack gap="lg">
+          <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="md">
+            <Inline align="center" justify="space-between" gap="md">
+              <Badge tone="warning">Developer only</Badge>
+              <Badge tone="info">Diagnostics</Badge>
+            </Inline>
 
-        {!conversionId ? (
-          <SectionCard style={{ marginTop: 16 }}>
-            <Text style={{ fontWeight: "900", fontSize: 18 }}>Missing conversion ID</Text>
-            <Text style={{ marginTop: 6, opacity: 0.75 }}>
-              Open this screen with a conversion ID to inspect reconciliation events.
+            <Stack gap="xs">
+              <Text variant="headingMedium">Reconciliation event log</Text>
+              <Text color="secondary">{conversionId || "Missing conversion ID"}</Text>
+            </Stack>
+
+            <Text variant="bodySmall" color="secondary">
+              Inspect status, provider, ledger, job, and error events for a conversion without
+              exposing this route in primary navigation.
             </Text>
-            <PrimaryButton
-              label="Go home"
-              onPress={() => router.replace("/(app)")}
-              style={{ marginTop: 16 }}
-            />
-          </SectionCard>
-        ) : null}
+          </Surface>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 16 }}>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {ADMIN_EVENT_FILTERS.map((item) => {
-              const selected = item === category;
-
-              return (
-                <Pressable
-                  key={item}
-                  onPress={() => setCategory(item)}
-                  style={{
-                    borderWidth: 1,
-                    borderColor: selected ? "#fff" : "#333",
-                    borderRadius: 999,
-                    paddingHorizontal: 12,
-                    paddingVertical: 8,
-                  }}
-                >
-                  <Text
-                    style={{ fontWeight: selected ? "900" : "700", opacity: selected ? 1 : 0.7 }}
-                  >
-                    {adminEventCategoryLabel(item)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </ScrollView>
-
-        {loading ? (
-          <SectionCard style={{ marginTop: 16 }}>
-            <View style={{ alignItems: "center", paddingVertical: 12 }}>
-              <ActivityIndicator />
-              <Text style={{ marginTop: 8, opacity: 0.75 }}>Loading events…</Text>
-            </View>
-          </SectionCard>
-        ) : null}
-
-        {!!error ? (
-          <SectionCard style={{ marginTop: 16 }}>
-            <Text style={{ fontWeight: "900", fontSize: 18 }}>Unable to load events</Text>
-            <Text style={{ marginTop: 6, opacity: 0.75 }}>{error}</Text>
-            <PrimaryButton label="Try again" onPress={load} style={{ marginTop: 16 }} />
-          </SectionCard>
-        ) : null}
-
-        {data ? (
-          <>
-            <SectionCard style={{ marginTop: 16 }}>
-              <Text style={{ fontWeight: "900", fontSize: 17 }}>Summary</Text>
-              <Text style={{ marginTop: 6, opacity: 0.75 }}>
-                Showing {adminEventCategoryLabel(data.category)} ·{" "}
-                {adminEventSummaryCount(data.summary)}
+          {!conversionId ? (
+            <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+              <Badge tone="warning">Missing ID</Badge>
+              <Text variant="title">Missing conversion ID</Text>
+              <Text color="secondary">
+                Open this screen with a conversion ID to inspect reconciliation events.
               </Text>
-              <Text style={{ marginTop: 6, opacity: 0.75 }}>Status: {data.conversion.status}</Text>
-              {data.conversion.failureReason ? (
-                <Text style={{ marginTop: 6, opacity: 0.75 }}>
-                  Failure: {data.conversion.failureReason}
-                </Text>
-              ) : null}
-            </SectionCard>
+              <Button onPress={() => router.replace("/(app)")}>Go home</Button>
+            </Surface>
+          ) : null}
 
-            <SectionCard style={{ marginTop: 16 }}>
-              <Text style={{ fontWeight: "900", fontSize: 17 }}>Events</Text>
+          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+            <Stack gap="xs">
+              <Text variant="title">Event category</Text>
+              <Text color="secondary">
+                Filter raw events by the diagnostic lane you want to inspect.
+              </Text>
+            </Stack>
 
-              {data.items.length ? (
-                <View style={{ marginTop: 10 }}>
-                  {data.items.map((event) => (
-                    <View
-                      key={event.id}
-                      style={{
-                        borderWidth: 1,
-                        borderColor: "#333",
-                        borderRadius: 12,
-                        padding: 10,
-                        marginTop: 10,
-                      }}
-                    >
-                      <Text style={{ fontWeight: "900" }}>{adminEventTitle(event)}</Text>
-                      <Text style={{ marginTop: 6, opacity: 0.72, lineHeight: 20 }}>
-                        {adminEventSubtitle(event)}
-                      </Text>
-                      <Text style={{ marginTop: 8, opacity: 0.82 }}>{safeJson(event.payload)}</Text>
-                    </View>
-                  ))}
-                </View>
-              ) : (
-                <AdminEmptyState
-                  title={emptyStateCopy.events.noEventsTitle}
-                  description={emptyStateCopy.events.noEventsDescription}
-                />
-              )}
-            </SectionCard>
-          </>
-        ) : null}
-      </ScrollView>
-    </SafeAreaView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <Inline gap="sm">
+                {ADMIN_EVENT_FILTERS.map((item) => (
+                  <EventFilterChip
+                    key={item}
+                    item={item}
+                    selected={item === category}
+                    onPress={() => setCategory(item)}
+                  />
+                ))}
+              </Inline>
+            </ScrollView>
+          </Surface>
+
+          {loading ? (
+            <Surface variant="secondary" padding="lg" radius="xl" border="default">
+              <Inline align="center" justify="center" gap="sm">
+                <ActivityIndicator />
+                <Text variant="label">Loading events…</Text>
+              </Inline>
+            </Surface>
+          ) : null}
+
+          {!!error ? (
+            <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+              <Badge tone="error">Error</Badge>
+              <Text variant="title">Unable to load events</Text>
+              <Text color="secondary">{error}</Text>
+              <Button onPress={load}>Try again</Button>
+            </Surface>
+          ) : null}
+
+          {data ? (
+            <>
+              <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+                <Inline align="center" justify="space-between" gap="md">
+                  <Stack gap="xs" style={{ flex: 1 }}>
+                    <Text variant="title">Summary</Text>
+                    <Text color="secondary">
+                      Showing {adminEventCategoryLabel(data.category)} ·{" "}
+                      {adminEventSummaryCount(data.summary)}
+                    </Text>
+                  </Stack>
+
+                  <Badge tone={data.conversion.failureReason ? "error" : "info"}>
+                    {data.conversion.status}
+                  </Badge>
+                </Inline>
+
+                {data.conversion.failureReason ? (
+                  <Surface variant="elevated" padding="md" radius="lg" border="default" gap="xs">
+                    <Text variant="label">Failure reason</Text>
+                    <Text variant="bodySmall" color="secondary">
+                      {data.conversion.failureReason}
+                    </Text>
+                  </Surface>
+                ) : null}
+              </Surface>
+
+              <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+                <Inline align="center" justify="space-between" gap="md">
+                  <Stack gap="xs" style={{ flex: 1 }}>
+                    <Text variant="title">Events</Text>
+                    <Text color="secondary">
+                      {data.items.length} event{data.items.length === 1 ? "" : "s"} returned
+                    </Text>
+                  </Stack>
+
+                  <Badge tone={data.items.length ? "info" : "warning"}>
+                    {data.items.length ? "Raw" : "Empty"}
+                  </Badge>
+                </Inline>
+
+                {data.items.length ? (
+                  <Stack gap="md">
+                    {data.items.map((event) => (
+                      <EventCard key={event.id} event={event} />
+                    ))}
+                  </Stack>
+                ) : (
+                  <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="sm">
+                    <Text variant="title">{emptyStateCopy.events.noEventsTitle}</Text>
+                    <Text color="secondary">{emptyStateCopy.events.noEventsDescription}</Text>
+                  </Surface>
+                )}
+              </Surface>
+
+              <Button
+                variant="secondary"
+                onPress={() =>
+                  router.replace({
+                    pathname: "/(app)/admin/conversions/[id]",
+                    params: { id: conversionId },
+                  })
+                }
+              >
+                Back to admin detail
+              </Button>
+            </>
+          ) : null}
+        </Stack>
+      </ScrollableScreen>
+    </View>
   );
 }
