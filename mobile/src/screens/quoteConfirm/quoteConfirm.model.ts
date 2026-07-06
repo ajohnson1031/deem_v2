@@ -60,6 +60,7 @@ export type QuoteConfirmModel = {
     minLabel: string;
     maxLabel: string;
   };
+  quoteDetailsTitle: string;
   rows: QuoteConfirmSummaryRow[];
   bank: {
     title: string;
@@ -157,8 +158,7 @@ export function createQuoteConfirmModel({
   if (showBankLinkedBanner) {
     banners.push({
       title: "Bank linked",
-      message:
-        "Your bank account was linked successfully and is now available as a cashout destination.",
+      message: "Your bank account was linked successfully.",
       tone: "success",
     });
   }
@@ -171,69 +171,63 @@ export function createQuoteConfirmModel({
     });
   }
 
-  if (quote) {
-    banners.push({
-      title: "Quote ready",
-      message: "Review the rate, fee, and XRP amount before continuing.",
-      tone: "success",
-    });
-  }
-
   return {
-    title: "Your Quote",
-    subtitle: "Review the conversion estimate before continuing.",
+    title: "Review Quote",
+    subtitle: quote
+      ? "Quote expires soon. Review before converting."
+      : "Confirm the balance and get a quote.",
     card: {
       title: "Visa Gift Card",
-      subtitle: `Card ID ${giftCardId || "—"}`,
+      subtitle: giftCardId ? `Card ID ${giftCardId}` : "Card details pending",
       amountLabel: formatUsdFromCents(amountCents),
     },
     receive: {
-      label: "You receive",
+      label: "You Receive",
       value: formatXrp(xrpAmount),
-      helper: quote ? "Estimated XRP after fees" : "Generate a quote to preview XRP received.",
+      helper: quote ? "Estimated XRP after fees" : "Get a quote to preview XRP received.",
     },
     amount: {
-      label: "Gift card balance",
+      label: "Gift Card Value",
       value: amountUsd,
-      parsedLabel: `Parsed amount: ${formatUsdFromCents(amountCents)}`,
-      helperText: "Confirm the gift card balance you want to convert.",
+      parsedLabel: formatUsdFromCents(amountCents),
+      helperText: "Confirm the card value to convert.",
       minLabel: `Min ${formatUsdFromCents(QUOTE_MIN_CENTS)}`,
       maxLabel: `Max ${formatUsdFromCents(QUOTE_MAX_CENTS)}`,
     },
+    quoteDetailsTitle: "Quote Details",
     rows: [
       {
-        label: "Exchange rate",
-        value: quoteRateLabel(quote, amountCents),
-        helper: quote ? "Estimated at quote time" : "Available after quote",
+        label: "Card Value",
+        value: formatUsdFromCents(amountCents),
       },
       {
-        label: "Processing fee",
+        label: "Fees",
         value: typeof feeCents === "number" ? formatUsdFromCents(feeCents) : "—",
-        helper: "Provider and platform processing",
       },
       {
-        label: "Net received",
+        label: "Net Amount",
         value: typeof netCents === "number" ? formatUsdFromCents(netCents) : "—",
-        helper: "Estimated value after fees",
+      },
+      {
+        label: "Exchange Rate",
+        value: quoteRateLabel(quote, amountCents),
       },
     ],
     bank: {
-      title: "Payout destination",
-      description:
-        "Select a bank now to avoid pausing later, or continue without one and link it during payout.",
+      title: "Payout Destination",
+      description: "Optional now. You can link a bank before payout if needed.",
       loading: banksLoading,
       options: bankOptions,
       selectedOption,
-      emptyTitle: "No banks linked yet.",
-      emptyDescription:
-        "You can link a bank now or continue without one and add it later if payout needs a destination.",
+      emptyTitle: "No bank linked",
+      emptyDescription: "Continue without a bank or link one before payout.",
     },
     quote,
     banners,
     actions: {
       canRequestQuote: Boolean(giftCardId && amountCents > 0 && !loadingQuote && !loadingConvert),
       getQuoteLabel: loadingQuote ? "Getting Quote…" : quote ? "Refresh Quote" : "Get Quote",
-      confirmLabel: loadingConvert ? "Starting Conversion…" : quote ? "Continue" : "Continue",
+      confirmLabel: loadingConvert ? "Starting Conversion…" : "Convert",
       backDisabled: loadingQuote || loadingConvert,
     },
     state: {

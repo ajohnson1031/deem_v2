@@ -19,16 +19,18 @@ function bannerToneToBadgeTone(tone: QuoteConfirmBanner["tone"]) {
 
 function Banner({ banner }: { banner: QuoteConfirmBanner }) {
   return (
-    <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
+    <Surface variant="secondary" padding="md" radius="xl" border="default" gap="sm">
       <Inline align="center" justify="space-between" gap="md">
-        <Text variant="title" style={{ flex: 1 }}>
+        <Text variant="label" style={{ flex: 1 }}>
           {banner.title}
         </Text>
 
         <Badge tone={bannerToneToBadgeTone(banner.tone)}>{banner.tone}</Badge>
       </Inline>
 
-      <Text color="secondary">{banner.message}</Text>
+      <Text variant="bodySmall" color="secondary">
+        {banner.message}
+      </Text>
     </Surface>
   );
 }
@@ -57,7 +59,7 @@ function AmountInput({
   return (
     <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
       <Stack gap="xs">
-        <Text variant="title">{label}</Text>
+        <Text variant="label">{label}</Text>
         <Text variant="bodySmall" color="secondary">
           {helperText}
         </Text>
@@ -99,15 +101,10 @@ function AmountInput({
 
 function SummaryRow({ row }: { row: QuoteConfirmSummaryRow }) {
   return (
-    <Inline align="flex-start" justify="space-between" gap="md">
-      <Stack gap="xs" style={{ flex: 1 }}>
-        <Text variant="label">{row.label}</Text>
-        {row.helper ? (
-          <Text variant="bodySmall" color="secondary">
-            {row.helper}
-          </Text>
-        ) : null}
-      </Stack>
+    <Inline align="center" justify="space-between" gap="md">
+      <Text color="secondary" style={{ flex: 1 }}>
+        {row.label}
+      </Text>
 
       <Text variant="label" align="right" style={{ flex: 1 }}>
         {row.value}
@@ -154,7 +151,7 @@ function BankOption({
 
             {option.masked ? (
               <Text variant="bodySmall" color="secondary">
-                •••• {option.masked}
+                {option.masked}
               </Text>
             ) : null}
           </Stack>
@@ -168,7 +165,6 @@ function BankOption({
 
 export function QuoteConfirmScenario({
   model,
-  quoteSummary,
   onChangeAmount,
   onGetQuote,
   onConfirm,
@@ -181,33 +177,62 @@ export function QuoteConfirmScenario({
 
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
-      <Stack gap="xs">
+      <Inline align="center" justify="space-between" gap="md">
+        <Pressable
+          accessibilityRole="button"
+          onPress={onBack}
+          disabled={model.actions.backDisabled}
+        >
+          <Text variant="label">‹ Back</Text>
+        </Pressable>
+
         <Text variant="headingMedium">{model.title}</Text>
-        <Text color="secondary">{model.subtitle}</Text>
-      </Stack>
+
+        <Text variant="label" color="secondary">
+          2/3
+        </Text>
+      </Inline>
+
+      <Text color="secondary">{model.subtitle}</Text>
 
       {model.banners.map((banner) => (
         <Banner key={`${banner.title}-${banner.message}`} banner={banner} />
       ))}
 
-      <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="lg">
+      <Surface
+        variant="elevated"
+        padding="lg"
+        radius="xl"
+        border="default"
+        gap="lg"
+        style={{
+          backgroundColor: "#0B1331",
+          borderColor: "rgba(224, 242, 254, 0.16)",
+        }}
+      >
         <Inline align="center" justify="space-between" gap="md">
           <Stack gap="xs" style={{ flex: 1 }}>
-            <Text variant="label">{model.card.title}</Text>
-            <Text variant="bodySmall" color="secondary">
+            <Text variant="label" style={{ color: "#FFFFFF" }}>
+              {model.card.title}
+            </Text>
+            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
               {model.card.subtitle}
             </Text>
           </Stack>
 
-          <Text variant="label" align="right">
+          <Text variant="title" align="right" style={{ color: "#FFFFFF" }}>
             {model.card.amountLabel}
           </Text>
         </Inline>
 
         <Stack gap="xs">
-          <Text color="secondary">{model.receive.label}</Text>
-          <Text variant="headingMedium">{model.receive.value}</Text>
-          <Text variant="bodySmall" color="secondary">
+          <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+            {model.receive.label}
+          </Text>
+          <Text variant="headingMedium" style={{ color: "#FFFFFF" }}>
+            {model.receive.value}
+          </Text>
+          <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
             {model.receive.helper}
           </Text>
         </Stack>
@@ -225,7 +250,7 @@ export function QuoteConfirmScenario({
       />
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Text variant="title">Quote details</Text>
+        <Text variant="title">{model.quoteDetailsTitle}</Text>
 
         <Stack gap="md">
           {model.rows.map((row) => (
@@ -238,12 +263,12 @@ export function QuoteConfirmScenario({
         </Button>
       </Surface>
 
-      {quoteSummary ? <Stack gap="md">{quoteSummary}</Stack> : null}
-
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
         <Stack gap="xs">
           <Text variant="title">{model.bank.title}</Text>
-          <Text color="secondary">{model.bank.description}</Text>
+          <Text variant="bodySmall" color="secondary">
+            {model.bank.description}
+          </Text>
         </Stack>
 
         {model.bank.loading ? (
@@ -252,14 +277,16 @@ export function QuoteConfirmScenario({
             <Text variant="label">Loading linked banks…</Text>
           </Inline>
         ) : model.bank.options.length === 0 ? (
-          <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="md">
-            <Text variant="title">{model.bank.emptyTitle}</Text>
-            <Text color="secondary">{model.bank.emptyDescription}</Text>
+          <Stack gap="md">
+            <Text variant="label">{model.bank.emptyTitle}</Text>
+            <Text variant="bodySmall" color="secondary">
+              {model.bank.emptyDescription}
+            </Text>
 
-            <Button onPress={onLinkBank} disabled={disabled}>
+            <Button variant="secondary" onPress={onLinkBank} disabled={disabled}>
               Link Bank
             </Button>
-          </Surface>
+          </Stack>
         ) : (
           <Stack gap="md">
             {model.bank.options.map((option) => (
@@ -280,10 +307,6 @@ export function QuoteConfirmScenario({
 
       <Button onPress={onConfirm} disabled={disabled || !model.state.hasQuote}>
         {model.actions.confirmLabel}
-      </Button>
-
-      <Button variant="secondary" onPress={onBack} disabled={model.actions.backDisabled}>
-        Back
       </Button>
     </Stack>
   );
