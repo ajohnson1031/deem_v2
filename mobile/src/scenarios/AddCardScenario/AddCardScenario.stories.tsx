@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { Stack, Text } from "@/src/design";
 import { createAddCardModel } from "@/src/screens/addCard";
 
 import { AddCardScenario } from "./AddCardScenario";
@@ -8,7 +7,7 @@ import { AddCardScenario } from "./AddCardScenario";
 const noop = () => undefined;
 
 const meta = {
-  title: "Scenarios/AddCard",
+  title: "Scenarios/Add Card",
   component: AddCardScenario,
 } satisfies Meta<typeof AddCardScenario>;
 
@@ -24,7 +23,9 @@ export const Ready: Story = {
       last4: "1234",
       loading: false,
       stage: "idle",
+      entryMode: "scan",
     }),
+    onSelectEntryMode: noop,
     onSelectType: noop,
     onChangeBrand: noop,
     onChangeLast4: noop,
@@ -33,15 +34,17 @@ export const Ready: Story = {
   },
 };
 
-export const StoreCard: Story = {
+export const Manual: Story = {
   args: {
     model: createAddCardModel({
       type: "STORE",
-      brand: "Target",
-      last4: "9012",
+      brand: "Amazon",
+      last4: "5678",
       loading: false,
       stage: "idle",
+      entryMode: "manual",
     }),
+    onSelectEntryMode: noop,
     onSelectType: noop,
     onChangeBrand: noop,
     onChangeLast4: noop,
@@ -50,24 +53,7 @@ export const StoreCard: Story = {
   },
 };
 
-export const Creating: Story = {
-  args: {
-    model: createAddCardModel({
-      type: "OPEN_LOOP",
-      brand: "Visa",
-      last4: "1234",
-      loading: true,
-      stage: "creating",
-    }),
-    onSelectType: noop,
-    onChangeBrand: noop,
-    onChangeLast4: noop,
-    onSubmit: noop,
-    onBack: noop,
-  },
-};
-
-export const CheckingBalance: Story = {
+export const Loading: Story = {
   args: {
     model: createAddCardModel({
       type: "OPEN_LOOP",
@@ -75,7 +61,9 @@ export const CheckingBalance: Story = {
       last4: "1234",
       loading: true,
       stage: "checking",
+      entryMode: "scan",
     }),
+    onSelectEntryMode: noop,
     onSelectType: noop,
     onChangeBrand: noop,
     onChangeLast4: noop,
@@ -84,7 +72,7 @@ export const CheckingBalance: Story = {
   },
 };
 
-export const EmptyForm: Story = {
+export const Empty: Story = {
   args: {
     model: createAddCardModel({
       type: "OPEN_LOOP",
@@ -92,7 +80,31 @@ export const EmptyForm: Story = {
       last4: "",
       loading: false,
       stage: "idle",
+      entryMode: "scan",
     }),
+    onSelectEntryMode: noop,
+    onSelectType: noop,
+    onChangeBrand: noop,
+    onChangeLast4: noop,
+    onSubmit: noop,
+    onBack: noop,
+  },
+};
+
+export const Error: Story = {
+  args: {
+    model: {
+      ...createAddCardModel({
+        type: "OPEN_LOOP",
+        brand: "Visa",
+        last4: "12",
+        loading: false,
+        stage: "idle",
+        entryMode: "manual",
+      }),
+      subtitle: "Last 4 must be exactly four digits before continuing.",
+    },
+    onSelectEntryMode: noop,
     onSelectType: noop,
     onChangeBrand: noop,
     onChangeLast4: noop,
@@ -105,53 +117,17 @@ export const VisualQA: Story = {
   args: {
     model: createAddCardModel({
       type: "STORE",
-      brand: "Extremely Long Retailer Gift Card Brand Name",
-      last4: "9876",
-      loading: false,
-      stage: "idle",
+      brand: "Very Long Retailer Gift Card Brand For Layout Validation",
+      last4: "9999",
+      loading: true,
+      stage: "creating",
+      entryMode: "manual",
     }),
+    onSelectEntryMode: noop,
     onSelectType: noop,
     onChangeBrand: noop,
     onChangeLast4: noop,
     onSubmit: noop,
     onBack: noop,
   },
-  render: (args) => (
-    <Stack gap="lg">
-      <Text variant="headingLarge">Add Card Visual QA</Text>
-      <Text color="secondary">
-        Validates long brand names, selected card type, form fields, instructions, and action
-        layout.
-      </Text>
-      <AddCardScenario {...args} />
-    </Stack>
-  ),
-};
-
-export const Error: Story = {
-  args: {
-    model: createAddCardModel({
-      type: "OPEN_LOOP",
-      brand: "",
-      last4: "12",
-      loading: false,
-      stage: "idle",
-    }),
-    onSelectType: noop,
-    onChangeBrand: noop,
-    onChangeLast4: noop,
-    onSubmit: noop,
-    onBack: noop,
-  },
-  render: (args) => (
-    <Stack gap="lg">
-      <Text variant="headingLarge">Add Card Error State</Text>
-
-      <Text color="secondary">
-        Represents the recovery path for incomplete or invalid card details before submission.
-      </Text>
-
-      <AddCardScenario {...args} />
-    </Stack>
-  ),
 };

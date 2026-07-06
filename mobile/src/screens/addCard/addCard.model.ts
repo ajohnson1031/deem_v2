@@ -4,6 +4,8 @@ export type AddCardType = "OPEN_LOOP" | "STORE";
 
 export type AddCardStage = "idle" | "creating" | "checking";
 
+export type AddCardEntryMode = "scan" | "manual";
+
 export type AddCardTypeOption = {
   value: AddCardType;
   label: string;
@@ -21,6 +23,7 @@ export type AddCardModelInput = {
   last4: string;
   loading: boolean;
   stage: AddCardStage;
+  entryMode?: AddCardEntryMode;
 };
 
 export type AddCardModel = {
@@ -30,10 +33,14 @@ export type AddCardModel = {
   brand: string;
   last4: string;
   cleanedLast4: string;
+  entryMode: AddCardEntryMode;
   loading: boolean;
   stage: AddCardStage;
   loadingLabel: string;
   submitLabel: string;
+  scanLabel: string;
+  manualLabel: string;
+  helperText: string;
   typeOptions: AddCardTypeOption[];
   instructions: AddCardInstruction[];
   validation: {
@@ -56,6 +63,7 @@ export function createAddCardModel({
   last4,
   loading,
   stage,
+  entryMode = "scan",
 }: AddCardModelInput): AddCardModel {
   const cleanedLast4 = normalizeLast4(last4);
   const hasBrand = brand.trim().length > 0;
@@ -63,15 +71,22 @@ export function createAddCardModel({
 
   return {
     title: "Add Card",
-    subtitle: "Add a gift card and we’ll check the balance before taking you to the quote screen.",
+    subtitle: "Scan the card to verify balance and card details, or enter details manually.",
     type,
     brand,
     last4,
     cleanedLast4,
+    entryMode,
     loading,
     stage,
     loadingLabel: getAddCardLoadingLabel(stage),
-    submitLabel: loading ? getAddCardLoadingLabel(stage) : "Create card + continue",
+    submitLabel: loading ? getAddCardLoadingLabel(stage) : "Scan Card",
+    scanLabel: "Scan",
+    manualLabel: "Manual",
+    helperText:
+      entryMode === "scan"
+        ? "Scan your card with the balance and card details visible."
+        : "Enter card details manually if scanning is unavailable.",
     typeOptions: [
       {
         value: "OPEN_LOOP",
@@ -86,8 +101,8 @@ export function createAddCardModel({
     ],
     instructions: [
       {
-        title: "1. Save card",
-        description: "We securely register the card details needed for conversion.",
+        title: "1. Scan or enter details",
+        description: "Capture the card information needed to validate the card.",
       },
       {
         title: "2. Check balance",
