@@ -1,27 +1,20 @@
 import { ActivityIndicator } from "react-native";
 
-import {
-  Button,
-  ConversionCard,
-  EmptyState,
-  Inline,
-  Stack,
-  Surface,
-  Text,
-  WalletCard,
-} from "@/src/design";
+import { Button, ConversionCard, Inline, Stack, Surface, Text, WalletCard } from "@/src/design";
 
 import type { HomeQuickAction } from "@/src/screens/home";
 import type { HomeScenarioProps } from "./HomeScenario.types";
 
 function quickActionIcon(action: HomeQuickAction) {
-  if (action.key === "cards") return "▣";
-  if (action.key === "wallet") return "◎";
+  if (action.key === "addCard") return "+";
+  if (action.key === "convert") return "↻";
+  if (action.key === "withdraw") return "↓";
+  if (action.key === "scan") return "⌁";
 
   return "•";
 }
 
-export function HomeScenario({ model, activityList, onQuickAction, onRefresh }: HomeScenarioProps) {
+export function HomeScenario({ model, onQuickAction, onRefresh }: HomeScenarioProps) {
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
       <Inline align="center" justify="space-between" gap="md">
@@ -30,9 +23,6 @@ export function HomeScenario({ model, activityList, onQuickAction, onRefresh }: 
             {model.greeting.eyebrow}
           </Text>
           <Text variant="headingMedium">{model.greeting.title}</Text>
-          <Text variant="bodySmall" color="secondary">
-            {model.greeting.subtitle}
-          </Text>
         </Stack>
 
         <Surface variant="elevated" padding="md" radius="xl" border="default">
@@ -50,60 +40,30 @@ export function HomeScenario({ model, activityList, onQuickAction, onRefresh }: 
         trendLabel={model.balance.trendLabel}
       />
 
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Stack gap="xs">
-          <Text variant="title">{model.primaryAction.label}</Text>
-          <Text variant="bodySmall" color="secondary">
-            {model.primaryAction.description}
-          </Text>
-        </Stack>
+      <Stack gap="sm">
+        <Text variant="label">Quick Actions</Text>
 
-        <Button onPress={() => onQuickAction(model.primaryAction.key)}>Start Conversion</Button>
-      </Surface>
-
-      <Inline gap="md" wrap>
-        {model.quickActions.map((action) => (
-          <Surface
-            key={action.key}
-            variant="secondary"
-            padding="md"
-            radius="lg"
-            border="default"
-            style={{ flexGrow: 1, flexBasis: "44%" }}
-          >
-            <Stack gap="sm">
-              <Text variant="title">{quickActionIcon(action)}</Text>
-              <Stack gap="xs">
-                <Text variant="label">{action.label}</Text>
-                <Text variant="bodySmall" color="secondary">
-                  {action.description}
-                </Text>
-              </Stack>
+        <Inline gap="sm" wrap>
+          {model.quickActions.map((action) => (
+            <Surface
+              key={action.key}
+              variant="secondary"
+              padding="md"
+              radius="lg"
+              border="default"
+              style={{ flexGrow: 1, flexBasis: "22%" }}
+            >
               <Button variant="secondary" onPress={() => onQuickAction(action.key)}>
-                Open
+                {quickActionIcon(action)} {action.label}
               </Button>
-            </Stack>
-          </Surface>
-        ))}
-      </Inline>
-
-      {model.inProgressConversion ? (
-        <Stack gap="sm">
-          <Text variant="label">Continue Conversion</Text>
-          <ConversionCard
-            title={model.inProgressConversion.title}
-            subtitle={model.inProgressConversion.subtitle}
-            amountLabel={model.inProgressConversion.amountLabel}
-            statusLabel={model.inProgressConversion.statusLabel}
-            tone={model.inProgressConversion.tone}
-            timestampLabel={model.inProgressConversion.timestampLabel}
-          />
-        </Stack>
-      ) : null}
+            </Surface>
+          ))}
+        </Inline>
+      </Stack>
 
       {model.recentConversion ? (
         <Stack gap="sm">
-          <Text variant="label">Latest Conversion</Text>
+          <Text variant="label">Recent Conversion</Text>
           <ConversionCard
             title={model.recentConversion.title}
             subtitle={model.recentConversion.subtitle}
@@ -115,44 +75,36 @@ export function HomeScenario({ model, activityList, onQuickAction, onRefresh }: 
         </Stack>
       ) : null}
 
+      {model.inProgressConversion ? (
+        <Stack gap="sm">
+          <Text variant="label">Conversion in Progress</Text>
+          <ConversionCard
+            title={model.inProgressConversion.title}
+            subtitle={model.inProgressConversion.subtitle}
+            amountLabel={model.inProgressConversion.amountLabel}
+            statusLabel={model.inProgressConversion.statusLabel}
+            tone={model.inProgressConversion.tone}
+            timestampLabel={model.inProgressConversion.timestampLabel}
+          />
+        </Stack>
+      ) : null}
+
       {model.loadError ? (
         <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
-          <Text variant="title">Unable to load account data</Text>
+          <Text variant="title">Unable to load some data</Text>
           <Text color="secondary">{model.loadError}</Text>
           <Button onPress={onRefresh}>Retry</Button>
         </Surface>
       ) : null}
 
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Inline align="center" justify="space-between">
-          <Stack gap="xs" style={{ flex: 1 }}>
-            <Text variant="title">{model.activityPreviewTitle}</Text>
-            <Text variant="bodySmall" color="secondary">
-              {model.activityPreviewSubtitle}
-            </Text>
-          </Stack>
-
-          <Button variant="secondary" onPress={onRefresh}>
-            Refresh
-          </Button>
-        </Inline>
-
-        {model.loading ? (
-          <Surface variant="secondary" padding="xl" radius="xl" border="default" gap="md">
-            <ActivityIndicator />
-            <Text color="secondary" align="center">
-              Loading activity…
-            </Text>
-          </Surface>
-        ) : model.activityCount > 0 ? (
-          <Stack gap="md">{activityList}</Stack>
-        ) : (
-          <EmptyState
-            title={model.emptyActivity.title}
-            description={model.emptyActivity.description}
-          />
-        )}
-      </Surface>
+      {model.loading ? (
+        <Surface variant="secondary" padding="xl" radius="xl" border="default" gap="md">
+          <ActivityIndicator />
+          <Text color="secondary" align="center">
+            Loading account…
+          </Text>
+        </Surface>
+      ) : null}
     </Stack>
   );
 }

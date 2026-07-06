@@ -92,17 +92,12 @@ export default function HomeScreen() {
   }
 
   function onQuickAction(action: HomeQuickActionKey) {
-    if (action === "addCard" || action === "scan") {
+    if (action === "addCard" || action === "convert" || action === "scan") {
       router.push(APP_ROUTES.addCard);
       return;
     }
 
-    if (action === "cards") {
-      router.push(APP_ROUTES.cards);
-      return;
-    }
-
-    if (action === "wallet") {
+    if (action === "withdraw") {
       router.push(APP_ROUTES.wallet);
     }
   }
