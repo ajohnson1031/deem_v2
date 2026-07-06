@@ -16,7 +16,8 @@
     "storybook:android": "cross-env STORYBOOK_ENABLED=true expo start --android",
     "design:qa": "node scripts/design-qa.mjs",
     "design:qa:strict": "node scripts/design-qa.mjs --strict",
-    "flow:qa": "node scripts/flow-qa.mjs"
+    "flow:qa": "node scripts/flow-qa.mjs",
+    "ssot:qa": "node scripts/ssot-qa.mjs"
   },
   "dependencies": {
     "@babel/core": "^7.26.0",
