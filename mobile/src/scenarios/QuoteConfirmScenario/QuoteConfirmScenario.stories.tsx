@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { FeeBreakdown, Stack, Surface, Text } from "@/src/design";
+import { Surface, Text } from "@/src/design";
 import { createQuoteConfirmModel } from "@/src/screens/quoteConfirm";
 
 import { QuoteConfirmScenario } from "./QuoteConfirmScenario";
@@ -9,74 +9,15 @@ const noop = () => undefined;
 
 const quote = {
   quote: {
-    id: "quote-1",
-    inputCents: 7500,
-    outputXrp: 102.4,
-  },
-  ui: {
-    subtitle: "$75.00 converts to approximately 102.4 XRP.",
-    feeLabel: "$1.99",
-    rateLabel: "1 USD ≈ 1.39 XRP",
-    totalLabel: "102.4 XRP",
+    id: "quote-123",
+    xrpAmount: "117.83",
+    feeCents: 199,
+    netCents: 2301,
   },
 };
 
-const banks = [
-  {
-    id: "bank-1",
-    displayLabel: "Chase Checking",
-    masked: "4321",
-  },
-  {
-    id: "bank-2",
-    displayLabel: "Capital One Savings",
-    masked: "6789",
-  },
-];
-
-function QuoteSummaryFixture() {
-  return (
-    <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="md">
-      <Text variant="title">Quote Summary</Text>
-
-      <FeeBreakdown
-        rows={[
-          {
-            label: "Gift card balance",
-            value: "$75.00",
-          },
-          {
-            label: "Estimated fees",
-            value: "-$1.99",
-            tone: "negative",
-          },
-          {
-            label: "Estimated XRP",
-            value: "102.4 XRP",
-            tone: "positive",
-          },
-        ]}
-      />
-    </Surface>
-  );
-}
-
-const baseModel = createQuoteConfirmModel({
-  giftCardId: "gift-card-1",
-  amountUsd: "75.00",
-  amountCents: 7500,
-  quote: null,
-  quoteError: null,
-  banks,
-  selectedBankId: "bank-1",
-  banksLoading: false,
-  loadingQuote: false,
-  loadingConvert: false,
-  showBankLinkedBanner: false,
-});
-
 const meta = {
-  title: "Scenarios/QuoteConfirm",
+  title: "Scenarios/Quote Confirm",
   component: QuoteConfirmScenario,
 } satisfies Meta<typeof QuoteConfirmScenario>;
 
@@ -86,7 +27,23 @@ type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {
   args: {
-    model: baseModel,
+    model: createQuoteConfirmModel({
+      giftCardId: "gift-card-123",
+      amountUsd: "25.00",
+      amountCents: 2500,
+      quote: quote as any,
+      banks: [{ id: "bank-1", displayLabel: "Chase Checking", masked: "4321" }],
+      selectedBankId: "bank-1",
+      banksLoading: false,
+      loadingQuote: false,
+      loadingConvert: false,
+      showBankLinkedBanner: false,
+    }),
+    quoteSummary: (
+      <Surface variant="secondary" padding="lg" radius="xl" border="default">
+        <Text color="secondary">Quote summary fixture</Text>
+      </Surface>
+    ),
     onChangeAmount: noop,
     onGetQuote: noop,
     onConfirm: noop,
@@ -97,22 +54,21 @@ export const Ready: Story = {
   },
 };
 
-export const QuoteReady: Story = {
+export const Empty: Story = {
   args: {
     model: createQuoteConfirmModel({
-      giftCardId: "gift-card-1",
-      amountUsd: "75.00",
-      amountCents: 7500,
-      quote,
-      quoteError: null,
-      banks,
-      selectedBankId: "bank-1",
+      giftCardId: "gift-card-123",
+      amountUsd: "25.00",
+      amountCents: 2500,
+      quote: null,
+      banks: [],
+      selectedBankId: null,
       banksLoading: false,
       loadingQuote: false,
       loadingConvert: false,
       showBankLinkedBanner: false,
     }),
-    quoteSummary: <QuoteSummaryFixture />,
+    quoteSummary: null,
     onChangeAmount: noop,
     onGetQuote: noop,
     onConfirm: noop,
@@ -126,18 +82,18 @@ export const QuoteReady: Story = {
 export const Loading: Story = {
   args: {
     model: createQuoteConfirmModel({
-      giftCardId: "gift-card-1",
-      amountUsd: "75.00",
-      amountCents: 7500,
+      giftCardId: "gift-card-123",
+      amountUsd: "25.00",
+      amountCents: 2500,
       quote: null,
-      quoteError: null,
-      banks,
-      selectedBankId: "bank-1",
+      banks: [],
+      selectedBankId: null,
       banksLoading: true,
-      loadingQuote: false,
+      loadingQuote: true,
       loadingConvert: false,
       showBankLinkedBanner: false,
     }),
+    quoteSummary: null,
     onChangeAmount: noop,
     onGetQuote: noop,
     onConfirm: noop,
@@ -151,39 +107,14 @@ export const Loading: Story = {
 export const Error: Story = {
   args: {
     model: createQuoteConfirmModel({
-      giftCardId: "gift-card-1",
+      giftCardId: "gift-card-123",
       amountUsd: "5.00",
       amountCents: 500,
       quote: null,
       quoteError: {
         title: "Amount too low",
-        message: "The minimum conversion amount is $10.00.",
+        message: "Gift card conversions must meet the minimum quote amount.",
       },
-      banks,
-      selectedBankId: "bank-1",
-      banksLoading: false,
-      loadingQuote: false,
-      loadingConvert: false,
-      showBankLinkedBanner: false,
-    }),
-    onChangeAmount: noop,
-    onGetQuote: noop,
-    onConfirm: noop,
-    onBack: noop,
-    onLinkBank: noop,
-    onSelectBank: noop,
-    onContinueWithoutBank: noop,
-  },
-};
-
-export const NoBanks: Story = {
-  args: {
-    model: createQuoteConfirmModel({
-      giftCardId: "gift-card-1",
-      amountUsd: "75.00",
-      amountCents: 7500,
-      quote: null,
-      quoteError: null,
       banks: [],
       selectedBankId: null,
       banksLoading: false,
@@ -191,6 +122,7 @@ export const NoBanks: Story = {
       loadingConvert: false,
       showBankLinkedBanner: false,
     }),
+    quoteSummary: null,
     onChangeAmount: noop,
     onGetQuote: noop,
     onConfirm: noop,
@@ -204,34 +136,40 @@ export const NoBanks: Story = {
 export const VisualQA: Story = {
   args: {
     model: createQuoteConfirmModel({
-      giftCardId: "gift-card-1",
-      amountUsd: "999999.99",
-      amountCents: 99999999,
-      quote,
+      giftCardId: "gift-card-with-a-very-long-identifier-for-layout-validation-1234567890",
+      amountUsd: "250.00",
+      amountCents: 25000,
+      quote: {
+        quote: {
+          id: "quote-long",
+          xrpAmount: "1178.345678",
+          feeCents: 399,
+          netCents: 24601,
+        },
+      } as any,
       quoteError: {
-        title: "Extremely Long Quote Validation Message",
+        title: "Quote refresh warning",
         message:
-          "This intentionally long validation message verifies wrapping behavior for financial guidance, recovery copy, and constrained mobile layouts.",
+          "This intentionally long message validates wrapping behavior for inline quote alerts during visual QA.",
       },
       banks: [
         {
           id: "bank-1",
-          displayLabel: "Very Long Primary Checking Account Name From A Financial Institution",
+          displayLabel: "Chase Checking With Extra Long Account Name",
           masked: "4321",
-        },
-        {
-          id: "bank-2",
-          displayLabel: "Secondary Savings Account With A Long Label",
-          masked: "6789",
         },
       ],
       selectedBankId: "bank-1",
       banksLoading: false,
       loadingQuote: false,
-      loadingConvert: false,
+      loadingConvert: true,
       showBankLinkedBanner: true,
     }),
-    quoteSummary: <QuoteSummaryFixture />,
+    quoteSummary: (
+      <Surface variant="secondary" padding="lg" radius="xl" border="default">
+        <Text color="secondary">Long quote summary fixture for visual QA validation.</Text>
+      </Surface>
+    ),
     onChangeAmount: noop,
     onGetQuote: noop,
     onConfirm: noop,

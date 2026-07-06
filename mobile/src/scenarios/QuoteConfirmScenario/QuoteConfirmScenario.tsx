@@ -2,7 +2,11 @@ import { ActivityIndicator, Pressable, TextInput } from "react-native";
 
 import { Badge, Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 
-import type { QuoteConfirmBankOption, QuoteConfirmBanner } from "@/src/screens/quoteConfirm";
+import type {
+  QuoteConfirmBankOption,
+  QuoteConfirmBanner,
+  QuoteConfirmSummaryRow,
+} from "@/src/screens/quoteConfirm";
 import type { QuoteConfirmScenarioProps } from "./QuoteConfirmScenario.types";
 
 function bannerToneToBadgeTone(tone: QuoteConfirmBanner["tone"]) {
@@ -51,10 +55,12 @@ function AmountInput({
   const theme = useTheme();
 
   return (
-    <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="md">
+    <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
       <Stack gap="xs">
         <Text variant="title">{label}</Text>
-        <Text color="secondary">{helperText}</Text>
+        <Text variant="bodySmall" color="secondary">
+          {helperText}
+        </Text>
       </Stack>
 
       <TextInput
@@ -65,7 +71,7 @@ function AmountInput({
         placeholderTextColor={theme.colors.text.tertiary}
         editable={!disabled}
         style={{
-          minHeight: 56,
+          minHeight: 52,
           borderWidth: 1,
           borderColor: theme.colors.border.default,
           borderRadius: theme.radius.lg,
@@ -73,7 +79,7 @@ function AmountInput({
           paddingVertical: theme.spacing.sm,
           color: theme.colors.text.primary,
           backgroundColor: theme.colors.surface.primary,
-          fontSize: 20,
+          fontSize: 18,
           fontWeight: "800",
         }}
       />
@@ -88,6 +94,25 @@ function AmountInput({
         </Text>
       </Inline>
     </Surface>
+  );
+}
+
+function SummaryRow({ row }: { row: QuoteConfirmSummaryRow }) {
+  return (
+    <Inline align="flex-start" justify="space-between" gap="md">
+      <Stack gap="xs" style={{ flex: 1 }}>
+        <Text variant="label">{row.label}</Text>
+        {row.helper ? (
+          <Text variant="bodySmall" color="secondary">
+            {row.helper}
+          </Text>
+        ) : null}
+      </Stack>
+
+      <Text variant="label" align="right" style={{ flex: 1 }}>
+        {row.value}
+      </Text>
+    </Inline>
   );
 }
 
@@ -111,12 +136,10 @@ function BankOption({
       }}
       disabled={disabled}
       onPress={() => onSelectBank(option.id)}
-      style={({ pressed }) => [
-        {
-          borderRadius: theme.radius.xl,
-          opacity: disabled ? theme.opacity.disabled : pressed ? theme.opacity.pressed : 1,
-        },
-      ]}
+      style={({ pressed }) => ({
+        borderRadius: theme.radius.xl,
+        opacity: disabled ? theme.opacity.disabled : pressed ? theme.opacity.pressed : 1,
+      })}
     >
       <Surface
         variant={option.selected ? "elevated" : "secondary"}
@@ -127,7 +150,7 @@ function BankOption({
       >
         <Inline align="center" justify="space-between" gap="md">
           <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-            <Text variant="title">{option.label}</Text>
+            <Text variant="label">{option.label}</Text>
 
             {option.masked ? (
               <Text variant="bodySmall" color="secondary">
@@ -167,6 +190,29 @@ export function QuoteConfirmScenario({
         <Banner key={`${banner.title}-${banner.message}`} banner={banner} />
       ))}
 
+      <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="lg">
+        <Inline align="center" justify="space-between" gap="md">
+          <Stack gap="xs" style={{ flex: 1 }}>
+            <Text variant="label">{model.card.title}</Text>
+            <Text variant="bodySmall" color="secondary">
+              {model.card.subtitle}
+            </Text>
+          </Stack>
+
+          <Text variant="label" align="right">
+            {model.card.amountLabel}
+          </Text>
+        </Inline>
+
+        <Stack gap="xs">
+          <Text color="secondary">{model.receive.label}</Text>
+          <Text variant="headingMedium">{model.receive.value}</Text>
+          <Text variant="bodySmall" color="secondary">
+            {model.receive.helper}
+          </Text>
+        </Stack>
+      </Surface>
+
       <AmountInput
         label={model.amount.label}
         value={model.amount.value}
@@ -177,6 +223,22 @@ export function QuoteConfirmScenario({
         disabled={disabled}
         onChangeAmount={onChangeAmount}
       />
+
+      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+        <Text variant="title">Quote details</Text>
+
+        <Stack gap="md">
+          {model.rows.map((row) => (
+            <SummaryRow key={row.label} row={row} />
+          ))}
+        </Stack>
+
+        <Button onPress={onGetQuote} disabled={!model.actions.canRequestQuote}>
+          {model.actions.getQuoteLabel}
+        </Button>
+      </Surface>
+
+      {quoteSummary ? <Stack gap="md">{quoteSummary}</Stack> : null}
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
         <Stack gap="xs">
@@ -195,7 +257,7 @@ export function QuoteConfirmScenario({
             <Text color="secondary">{model.bank.emptyDescription}</Text>
 
             <Button onPress={onLinkBank} disabled={disabled}>
-              Link a bank
+              Link Bank
             </Button>
           </Surface>
         ) : (
@@ -214,31 +276,11 @@ export function QuoteConfirmScenario({
             </Button>
           </Stack>
         )}
-
-        {model.bank.selectedOption ? (
-          <Surface variant="elevated" padding="md" radius="lg" border="default" gap="xs">
-            <Text variant="label">Selected destination</Text>
-            <Text color="secondary">
-              {model.bank.selectedOption.label}
-              {model.bank.selectedOption.masked ? ` •••• ${model.bank.selectedOption.masked}` : ""}
-            </Text>
-          </Surface>
-        ) : null}
       </Surface>
 
-      <Button onPress={onGetQuote} disabled={!model.actions.canRequestQuote}>
-        {model.actions.getQuoteLabel}
+      <Button onPress={onConfirm} disabled={disabled || !model.state.hasQuote}>
+        {model.actions.confirmLabel}
       </Button>
-
-      {quoteSummary ? (
-        <Stack gap="md">
-          {quoteSummary}
-
-          <Button onPress={onConfirm} disabled={disabled || !model.state.hasQuote}>
-            {model.actions.confirmLabel}
-          </Button>
-        </Stack>
-      ) : null}
 
       <Button variant="secondary" onPress={onBack} disabled={model.actions.backDisabled}>
         Back

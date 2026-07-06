@@ -16,6 +16,12 @@ export type QuoteConfirmBankOption = {
   selected: boolean;
 };
 
+export type QuoteConfirmSummaryRow = {
+  label: string;
+  value: string;
+  helper?: string;
+};
+
 export type QuoteConfirmModelInput = {
   giftCardId: string;
   amountUsd: string;
@@ -36,6 +42,16 @@ export type QuoteConfirmModelInput = {
 export type QuoteConfirmModel = {
   title: string;
   subtitle: string;
+  card: {
+    title: string;
+    subtitle: string;
+    amountLabel: string;
+  };
+  receive: {
+    label: string;
+    value: string;
+    helper: string;
+  };
   amount: {
     label: string;
     value: string;
@@ -44,6 +60,7 @@ export type QuoteConfirmModel = {
     minLabel: string;
     maxLabel: string;
   };
+  rows: QuoteConfirmSummaryRow[];
   bank: {
     title: string;
     description: string;
@@ -85,6 +102,37 @@ function mapBankOption(
   };
 }
 
+function quoteNumber(quote: QuoteResponse | null, key: "xrpAmount" | "feeCents" | "netCents") {
+  const container = quote?.quote as Record<string, unknown> | undefined;
+  const direct = quote as unknown as Record<string, unknown> | undefined;
+  const value = container?.[key] ?? direct?.[key];
+
+  if (typeof value === "number") return value;
+
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
+}
+
+function formatXrp(value: number | null) {
+  if (typeof value !== "number") return "— XRP";
+
+  return `${value.toLocaleString(undefined, {
+    maximumFractionDigits: 6,
+  })} XRP`;
+}
+
+function quoteRateLabel(quote: QuoteResponse | null, amountCents: number) {
+  const xrpAmount = quoteNumber(quote, "xrpAmount");
+
+  if (!xrpAmount || amountCents <= 0) return "1 XRP = —";
+
+  return `1 XRP ≈ $${(amountCents / 100 / xrpAmount).toFixed(2)}`;
+}
+
 export function createQuoteConfirmModel({
   giftCardId,
   amountUsd,
@@ -100,6 +148,9 @@ export function createQuoteConfirmModel({
 }: QuoteConfirmModelInput): QuoteConfirmModel {
   const bankOptions = banks.map((bank) => mapBankOption(bank, selectedBankId));
   const selectedOption = bankOptions.find((option) => option.selected) ?? null;
+  const xrpAmount = quoteNumber(quote, "xrpAmount");
+  const feeCents = quoteNumber(quote, "feeCents");
+  const netCents = quoteNumber(quote, "netCents");
 
   const banners: QuoteConfirmBanner[] = [];
 
@@ -123,26 +174,51 @@ export function createQuoteConfirmModel({
   if (quote) {
     banners.push({
       title: "Quote ready",
-      message:
-        "Your quote is ready to review. If everything looks good, confirm to start the conversion.",
+      message: "Review the rate, fee, and XRP amount before continuing.",
       tone: "success",
     });
   }
 
   return {
-    title: "Quote",
-    subtitle:
-      "Review the amount to convert from this gift card, then generate a quote before confirming.",
+    title: "Your Quote",
+    subtitle: "Review the conversion estimate before continuing.",
+    card: {
+      title: "Visa Gift Card",
+      subtitle: `Card ID ${giftCardId || "—"}`,
+      amountLabel: formatUsdFromCents(amountCents),
+    },
+    receive: {
+      label: "You receive",
+      value: formatXrp(xrpAmount),
+      helper: quote ? "Estimated XRP after fees" : "Generate a quote to preview XRP received.",
+    },
     amount: {
-      label: "Amount (USD)",
+      label: "Gift card balance",
       value: amountUsd,
       parsedLabel: `Parsed amount: ${formatUsdFromCents(amountCents)}`,
-      helperText: "Enter the gift card balance you want to convert.",
+      helperText: "Confirm the gift card balance you want to convert.",
       minLabel: `Min ${formatUsdFromCents(QUOTE_MIN_CENTS)}`,
       maxLabel: `Max ${formatUsdFromCents(QUOTE_MAX_CENTS)}`,
     },
+    rows: [
+      {
+        label: "Exchange rate",
+        value: quoteRateLabel(quote, amountCents),
+        helper: quote ? "Estimated at quote time" : "Available after quote",
+      },
+      {
+        label: "Processing fee",
+        value: typeof feeCents === "number" ? formatUsdFromCents(feeCents) : "—",
+        helper: "Provider and platform processing",
+      },
+      {
+        label: "Net received",
+        value: typeof netCents === "number" ? formatUsdFromCents(netCents) : "—",
+        helper: "Estimated value after fees",
+      },
+    ],
     bank: {
-      title: "Cashout destination",
+      title: "Payout destination",
       description:
         "Select a bank now to avoid pausing later, or continue without one and link it during payout.",
       loading: banksLoading,
@@ -156,8 +232,8 @@ export function createQuoteConfirmModel({
     banners,
     actions: {
       canRequestQuote: Boolean(giftCardId && amountCents > 0 && !loadingQuote && !loadingConvert),
-      getQuoteLabel: loadingQuote ? "Getting quote…" : "Get Quote",
-      confirmLabel: loadingConvert ? "Starting conversion…" : "Confirm conversion",
+      getQuoteLabel: loadingQuote ? "Getting Quote…" : quote ? "Refresh Quote" : "Get Quote",
+      confirmLabel: loadingConvert ? "Starting Conversion…" : quote ? "Continue" : "Continue",
       backDisabled: loadingQuote || loadingConvert,
     },
     state: {
