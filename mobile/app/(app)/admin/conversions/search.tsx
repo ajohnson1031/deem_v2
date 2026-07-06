@@ -1,7 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
 
 import {
   searchAdminConversions,
@@ -10,7 +9,7 @@ import {
   type AdminConversionProviderFilter,
   type AdminConversionSearchItemDto,
 } from "@/src/api";
-import { PrimaryButton, ScreenHeader, SectionCard } from "@/src/components/ui";
+import { Badge, Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 import {
   ADMIN_CONVERSION_DATE_RANGE_FILTERS,
   ADMIN_CONVERSION_FAILURE_FILTERS,
@@ -26,11 +25,12 @@ import {
   adminSearchTitle,
 } from "@/src/features/admin/adminConversionSearchFormat";
 import emptyStateCopy from "@/src/features/admin/adminEmptyStateCopy";
-import { AdminEmptyState } from "@/src/features/admin/components/AdminEmptyState";
+import { ScrollableScreen } from "@/src/layout";
 import { useAuth } from "@/src/state/auth";
 
 function SearchResultCard({ item }: { item: AdminConversionSearchItemDto }) {
   const router = useRouter();
+  const theme = useTheme();
 
   return (
     <Pressable
@@ -40,27 +40,39 @@ function SearchResultCard({ item }: { item: AdminConversionSearchItemDto }) {
           params: { id: item.id },
         })
       }
-      style={{
-        borderWidth: 1,
-        borderColor: "#333",
-        borderRadius: 14,
-        padding: 12,
-        marginTop: 10,
-      }}
+      style={({ pressed }) => ({
+        borderRadius: theme.radius.xl,
+        opacity: pressed ? theme.opacity.pressed : 1,
+      })}
     >
-      <Text style={{ fontWeight: "900", fontSize: 16 }}>{adminSearchTitle(item)}</Text>
-      <Text style={{ marginTop: 6, opacity: 0.72, lineHeight: 20 }}>
-        {adminSearchSubtitle(item)}
-      </Text>
+      <Surface variant="elevated" padding="md" radius="xl" border="default" gap="sm">
+        <Inline align="center" justify="space-between" gap="md">
+          <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+            <Text variant="title">{adminSearchTitle(item)}</Text>
+            <Text variant="bodySmall" color="secondary">
+              {adminSearchSubtitle(item)}
+            </Text>
+          </Stack>
 
-      <View
-        style={{ flexDirection: "row", justifyContent: "space-between", gap: 12, marginTop: 10 }}
-      >
-        <Text style={{ opacity: 0.68 }}>{adminSearchAmount(item)}</Text>
-        <Text style={{ opacity: 0.68 }}>{adminSearchTimestamp(item)}</Text>
-      </View>
+          <Badge tone={item.failureReason ? "error" : "info"}>
+            {item.displayStatus ?? item.status}
+          </Badge>
+        </Inline>
 
-      <Text style={{ marginTop: 8, opacity: 0.55, fontSize: 12 }}>{item.id}</Text>
+        <Inline align="center" justify="space-between" gap="md">
+          <Text variant="bodySmall" color="secondary">
+            {adminSearchAmount(item)}
+          </Text>
+
+          <Text variant="bodySmall" color="secondary" align="right">
+            {adminSearchTimestamp(item)}
+          </Text>
+        </Inline>
+
+        <Text variant="bodySmall" color="secondary">
+          {item.id}
+        </Text>
+      </Surface>
     </Pressable>
   );
 }
@@ -78,12 +90,14 @@ function FilterChips<T extends string>({
   labelFor: (item: T) => string;
   onChange: (item: T) => void;
 }) {
-  return (
-    <View style={{ marginTop: 12 }}>
-      <Text style={{ fontWeight: "800", opacity: 0.84 }}>{title}</Text>
+  const theme = useTheme();
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
-        <View style={{ flexDirection: "row", gap: 8 }}>
+  return (
+    <Stack gap="sm">
+      <Text variant="label">{title}</Text>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <Inline gap="sm">
           {items.map((item) => {
             const selected = item === value;
 
@@ -91,29 +105,33 @@ function FilterChips<T extends string>({
               <Pressable
                 key={item}
                 onPress={() => onChange(item)}
-                style={{
-                  borderWidth: 1,
-                  borderColor: selected ? "#fff" : "#333",
+                style={({ pressed }) => ({
                   borderRadius: 999,
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                }}
+                  opacity: pressed ? theme.opacity.pressed : 1,
+                })}
               >
-                <Text style={{ fontWeight: selected ? "900" : "700", opacity: selected ? 1 : 0.7 }}>
-                  {labelFor(item)}
-                </Text>
+                <Surface
+                  variant={selected ? "elevated" : "secondary"}
+                  padding="sm"
+                  radius="pill"
+                  border={selected ? "strong" : "default"}
+                >
+                  <Text variant="label" color={selected ? "primary" : "secondary"}>
+                    {labelFor(item)}
+                  </Text>
+                </Surface>
               </Pressable>
             );
           })}
-        </View>
+        </Inline>
       </ScrollView>
-    </View>
+    </Stack>
   );
 }
 
 export default function AdminConversionSearchScreen() {
-  const insets = useSafeAreaInsets();
   const { token } = useAuth();
+  const theme = useTheme();
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
@@ -156,117 +174,136 @@ export default function AdminConversionSearchScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          padding: 16,
-          paddingBottom: insets.bottom + 28,
-          flexGrow: 1,
-        }}
-      >
-        <ScreenHeader
-          title="Admin conversion search"
-          subtitle="Search and filter conversions by status, provider events, outcome, and recency."
-        />
+    <View style={{ flex: 1 }}>
+      <ScrollableScreen>
+        <Stack gap="lg">
+          <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="md">
+            <Badge tone="warning">Developer only</Badge>
 
-        <SectionCard style={{ marginTop: 16 }}>
-          <Text style={{ fontWeight: "900", fontSize: 17 }}>Search</Text>
+            <Stack gap="xs">
+              <Text variant="headingMedium">Admin conversion search</Text>
+              <Text color="secondary">
+                Search and filter conversions by status, provider event, outcome, and recency.
+              </Text>
+            </Stack>
 
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder="conv_, user_, email, phone..."
-            style={{
-              marginTop: 10,
-              borderWidth: 1,
-              borderColor: "#333",
-              borderRadius: 12,
-              padding: 12,
-            }}
-            onSubmitEditing={onSearch}
-          />
-
-          <FilterChips
-            title="Status"
-            items={ADMIN_CONVERSION_STATUS_FILTERS}
-            value={status}
-            labelFor={adminSearchStatusLabel}
-            onChange={setStatus}
-          />
-
-          <FilterChips
-            title="Provider event"
-            items={ADMIN_CONVERSION_PROVIDER_FILTERS}
-            value={provider}
-            labelFor={adminProviderFilterLabel}
-            onChange={setProvider}
-          />
-
-          <FilterChips
-            title="Outcome"
-            items={ADMIN_CONVERSION_FAILURE_FILTERS}
-            value={failure}
-            labelFor={adminFailureFilterLabel}
-            onChange={setFailure}
-          />
-
-          <FilterChips
-            title="Updated"
-            items={ADMIN_CONVERSION_DATE_RANGE_FILTERS}
-            value={dateRange}
-            labelFor={adminDateRangeFilterLabel}
-            onChange={setDateRange}
-          />
-
-          <PrimaryButton
-            label={loading ? "Searching..." : "Search conversions"}
-            onPress={onSearch}
-            disabled={loading}
-            style={{ marginTop: 14 }}
-          />
-        </SectionCard>
-
-        {loading ? (
-          <SectionCard style={{ marginTop: 16 }}>
-            <View style={{ alignItems: "center", paddingVertical: 12 }}>
-              <ActivityIndicator />
-              <Text style={{ marginTop: 8, opacity: 0.75 }}>Searching conversions…</Text>
-            </View>
-          </SectionCard>
-        ) : null}
-
-        {!!error ? (
-          <SectionCard style={{ marginTop: 16 }}>
-            <Text style={{ fontWeight: "900", fontSize: 17 }}>Search failed</Text>
-            <Text style={{ marginTop: 6, opacity: 0.75 }}>{error}</Text>
-          </SectionCard>
-        ) : null}
-
-        {searched && !loading && !error ? (
-          <SectionCard style={{ marginTop: 16 }}>
-            <Text style={{ fontWeight: "900", fontSize: 17 }}>Results</Text>
-            <Text style={{ marginTop: 6, opacity: 0.72 }}>
-              {count} conversion{count === 1 ? "" : "s"} found
+            <Text variant="bodySmall" color="secondary">
+              This route stays hidden from primary navigation and is reachable from Profile
+              developer tools.
             </Text>
+          </Surface>
 
-            {items.length ? (
-              <View style={{ marginTop: 10 }}>
-                {items.map((item) => (
-                  <SearchResultCard key={item.id} item={item} />
-                ))}
-              </View>
-            ) : (
-              <AdminEmptyState
-                title={emptyStateCopy.search.noResultsTitle}
-                description={emptyStateCopy.search.noResultsDescription}
-              />
-            )}
-          </SectionCard>
-        ) : null}
-      </ScrollView>
-    </SafeAreaView>
+          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+            <Stack gap="xs">
+              <Text variant="title">Lookup</Text>
+              <Text color="secondary">
+                Search by conversion, user, email, phone, or card reference.
+              </Text>
+            </Stack>
+
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              autoCapitalize="none"
+              autoCorrect={false}
+              placeholder="conv_, user_, email, phone..."
+              placeholderTextColor={theme.colors.text.tertiary}
+              style={{
+                minHeight: 52,
+                borderWidth: 1,
+                borderColor: theme.colors.border.default,
+                borderRadius: theme.radius.lg,
+                paddingHorizontal: theme.spacing.md,
+                paddingVertical: theme.spacing.sm,
+                color: theme.colors.text.primary,
+                backgroundColor: theme.colors.surface.primary,
+              }}
+              onSubmitEditing={onSearch}
+            />
+
+            <FilterChips
+              title="Status"
+              items={ADMIN_CONVERSION_STATUS_FILTERS}
+              value={status}
+              labelFor={adminSearchStatusLabel}
+              onChange={setStatus}
+            />
+
+            <FilterChips
+              title="Provider event"
+              items={ADMIN_CONVERSION_PROVIDER_FILTERS}
+              value={provider}
+              labelFor={adminProviderFilterLabel}
+              onChange={setProvider}
+            />
+
+            <FilterChips
+              title="Outcome"
+              items={ADMIN_CONVERSION_FAILURE_FILTERS}
+              value={failure}
+              labelFor={adminFailureFilterLabel}
+              onChange={setFailure}
+            />
+
+            <FilterChips
+              title="Updated"
+              items={ADMIN_CONVERSION_DATE_RANGE_FILTERS}
+              value={dateRange}
+              labelFor={adminDateRangeFilterLabel}
+              onChange={setDateRange}
+            />
+
+            <Button onPress={onSearch} disabled={loading}>
+              {loading ? "Searching…" : "Search conversions"}
+            </Button>
+          </Surface>
+
+          {loading ? (
+            <Surface variant="secondary" padding="lg" radius="xl" border="default">
+              <Inline align="center" justify="center" gap="sm">
+                <ActivityIndicator />
+                <Text variant="label">Searching conversions…</Text>
+              </Inline>
+            </Surface>
+          ) : null}
+
+          {!!error ? (
+            <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
+              <Badge tone="error">Error</Badge>
+              <Text variant="title">Search failed</Text>
+              <Text color="secondary">{error}</Text>
+            </Surface>
+          ) : null}
+
+          {searched && !loading && !error ? (
+            <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+              <Inline align="center" justify="space-between" gap="md">
+                <Stack gap="xs" style={{ flex: 1 }}>
+                  <Text variant="title">Results</Text>
+                  <Text color="secondary">
+                    {count} conversion{count === 1 ? "" : "s"} found
+                  </Text>
+                </Stack>
+
+                <Badge tone={count ? "info" : "warning"}>{count ? "Found" : "Empty"}</Badge>
+              </Inline>
+
+              {items.length ? (
+                <Stack gap="md">
+                  {items.map((item) => (
+                    <SearchResultCard key={item.id} item={item} />
+                  ))}
+                </Stack>
+              ) : (
+                <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="sm">
+                  <Text variant="title">{emptyStateCopy.search.noResultsTitle}</Text>
+                  <Text color="secondary">{emptyStateCopy.search.noResultsDescription}</Text>
+                </Surface>
+              )}
+            </Surface>
+          ) : null}
+        </Stack>
+      </ScrollableScreen>
+    </View>
   );
 }
