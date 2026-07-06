@@ -17,7 +17,7 @@ Check all that apply:
 
 For mobile changes, confirm:
 
-- [ ] I ran `npm run ssot:qa -w mobile`
+- [ ] I ran `npm run ssot:qa`
 - [ ] Bottom nav remains `Home · Cards · Wallet · Activity · Profile`
 - [ ] Add Card is still a stack/CTA flow, not a bottom tab
 - [ ] Withdraw is still a Wallet stack flow, not a bottom tab
@@ -33,7 +33,7 @@ For mobile changes, confirm:
 Paste the relevant output or write `CI will run`.
 
 ```bash
-npm run ssot:qa -w mobile
+npm run ssot:qa
 ```
 
 ## Screenshots / notes

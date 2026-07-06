@@ -7,10 +7,10 @@ The mobile app is locked to the approved SSOT mock board. The purpose of the SSO
 Run this from the repo root:
 
 ```bash
-npm run ssot:qa -w mobile
+npm run ssot:qa
 ```
 
-The command runs, in order:
+The command delegates to the mobile workspace SSOT gate and runs, in order:
 
 1. `npm run test`
 2. `npm run lint`
@@ -304,7 +304,7 @@ This prevents Vitest/Rolldown from trying to parse React Native Flow source duri
 Run:
 
 ```bash
-npm run ssot:qa -w mobile
+npm run ssot:qa
 ```
 
 Then commit only the files relevant to the patch.
