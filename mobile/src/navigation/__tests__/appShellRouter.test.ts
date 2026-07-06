@@ -32,9 +32,9 @@ describe("app shell router helpers", () => {
       PRIMARY_APP_DESTINATIONS,
     );
 
-    expect(state.activeKey).toBe("admin");
-    expect(state.activeDestination.key).toBe("admin");
-    expect(state.title).toBe("Admin tools");
+    expect(state.activeKey).toBe("home");
+    expect(state.activeDestination.key).toBe("home");
+    expect(state.title).toBe("Home");
   });
 
   it("normalizes empty pathnames to home", () => {

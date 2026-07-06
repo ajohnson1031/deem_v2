@@ -2,20 +2,22 @@ import { describe, expect, it } from "vitest";
 
 import { PRIMARY_APP_DESTINATIONS } from "../appDestinations";
 import {
-  bottomNavIconFor,
   BOTTOM_NAV_DESTINATION_KEYS,
+  bottomNavIconFor,
   getBottomNavDestinations,
   isBottomNavDestinationKey,
 } from "../bottomNav";
 
 describe("bottom nav", () => {
   it("defines the first shell destination keys", () => {
-    expect(BOTTOM_NAV_DESTINATION_KEYS).toEqual(["home", "activity", "addCard", "admin"]);
+    expect(BOTTOM_NAV_DESTINATION_KEYS).toEqual(["home", "activity", "addCard", "wallet"]);
   });
 
   it("guards bottom nav destination keys", () => {
     expect(isBottomNavDestinationKey("home")).toBe(true);
     expect(isBottomNavDestinationKey("activity")).toBe(true);
+    expect(isBottomNavDestinationKey("wallet")).toBe(true);
+    expect(isBottomNavDestinationKey("admin")).toBe(false);
     expect(isBottomNavDestinationKey("missing")).toBe(false);
   });
 
@@ -24,7 +26,7 @@ describe("bottom nav", () => {
       "home",
       "activity",
       "addCard",
-      "admin",
+      "wallet",
     ]);
   });
 
@@ -34,5 +36,6 @@ describe("bottom nav", () => {
     expect(bottomNavIconFor("card")).toBe("▣");
     expect(bottomNavIconFor("shield")).toBe("◇");
     expect(bottomNavIconFor("unknown")).toBe("•");
+    expect(bottomNavIconFor("wallet")).toBe("◎");
   });
 });

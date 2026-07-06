@@ -13,7 +13,7 @@ const BOTTOM_NAV_PATH_PATTERNS: Record<BottomNavDestinationKey, readonly string[
   home: ["/", "/(app)"],
   activity: ["/activity", "/(app)/activity"],
   addCard: ["/add-card", "/(app)/add-card"],
-  admin: ["/admin", "/admin/conversions", "/(app)/admin", "/(app)/admin/conversions"],
+  wallet: ["/wallet", "/(app)/wallet"],
 };
 
 export function resolveActiveBottomNavKey(pathname: string): BottomNavDestinationKey {
@@ -27,8 +27,8 @@ export function resolveActiveBottomNavKey(pathname: string): BottomNavDestinatio
     return "addCard";
   }
 
-  if (BOTTOM_NAV_PATH_PATTERNS.admin.some((pattern) => normalizedPathname.startsWith(pattern))) {
-    return "admin";
+  if (BOTTOM_NAV_PATH_PATTERNS.wallet.some((pattern) => normalizedPathname.startsWith(pattern))) {
+    return "wallet";
   }
 
   return "home";
@@ -38,13 +38,17 @@ export function getAppShellTabs(
   destinations: readonly AppDestination[],
   activeKey: BottomNavDestinationKey,
 ): AppShellTab[] {
-  return getBottomNavDestinations(destinations).map((destination) => ({
-    key: destination.key,
-    destination,
-    selected: destination.key === activeKey,
-    accessibilityLabel: getBottomNavAccessibilityLabel(destination),
-    testID: `app-tab-${destination.key}`,
-  }));
+  return getBottomNavDestinations(destinations).map((destination) => {
+    const key = destination.key as BottomNavDestinationKey;
+
+    return {
+      key,
+      destination,
+      selected: key === activeKey,
+      accessibilityLabel: getBottomNavAccessibilityLabel(destination),
+      testID: `app-tab-${key}`,
+    };
+  });
 }
 
 export function getAppShellTitle(
