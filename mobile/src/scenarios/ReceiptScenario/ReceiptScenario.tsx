@@ -1,7 +1,9 @@
-import { ConversionStateCard, ReceiptSummaryCard } from "@/src/features/conversions";
+import { ActivityIndicator } from "react-native";
 
-import { Badge, Inline, Stack, Surface, Text } from "@/src/design";
-import type { ReceiptBanner } from "@/src/screens/receipt";
+import { ConversionStateCard } from "@/src/features/conversions";
+
+import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
+import type { ReceiptBanner, ReceiptRow } from "@/src/screens/receipt";
 
 import type { ReceiptScenarioProps } from "./ReceiptScenario.types";
 
@@ -26,6 +28,25 @@ function Banner({ banner }: { banner: ReceiptBanner }) {
 
       <Text color="secondary">{banner.message}</Text>
     </Surface>
+  );
+}
+
+function ReceiptRowItem({ row }: { row: ReceiptRow }) {
+  return (
+    <Inline align="flex-start" justify="space-between" gap="md">
+      <Stack gap="xs" style={{ flex: 1 }}>
+        <Text variant="label">{row.label}</Text>
+        {row.helper ? (
+          <Text variant="bodySmall" color="secondary">
+            {row.helper}
+          </Text>
+        ) : null}
+      </Stack>
+
+      <Text variant="label" align="right" style={{ flex: 1 }}>
+        {row.value}
+      </Text>
+    </Inline>
   );
 }
 
@@ -58,18 +79,80 @@ export function ReceiptScenario({
           secondaryLabel={model.stateCard.secondaryLabel}
           onSecondary={model.stateCard.secondaryLabel ? onHome : undefined}
         />
-      ) : model.summary ? (
-        <ReceiptSummaryCard
-          loading={model.summary.loading}
-          conversion={model.summary.conversion}
-          bankLabel={model.summary.bankLabel}
-          error={model.summary.error}
-          receiptCopied={model.summary.receiptCopied}
-          onHome={onHome}
-          onBackToStatus={onBackToStatus}
-          onStartAnother={onStartAnother}
-          onShareReceipt={onShareReceipt}
-        />
+      ) : model.hero ? (
+        <>
+          <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="md">
+            {model.hero.loading ? <ActivityIndicator /> : null}
+
+            <Text color="secondary" align="center">
+              {model.hero.title}
+            </Text>
+
+            <Text variant="headingMedium" align="center">
+              {model.hero.value}
+            </Text>
+
+            <Text variant="bodySmall" color="secondary" align="center">
+              {model.hero.subtitle}
+            </Text>
+          </Surface>
+
+          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+            <Text variant="title">Conversion details</Text>
+
+            <Stack gap="md">
+              {model.rows.map((row) => (
+                <ReceiptRowItem key={row.label} row={row} />
+              ))}
+            </Stack>
+          </Surface>
+
+          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+            <Text variant="title">Receipt</Text>
+
+            <Stack gap="md">
+              {model.metadataRows.map((row) => (
+                <ReceiptRowItem key={row.label} row={row} />
+              ))}
+            </Stack>
+          </Surface>
+
+          {model.timelineRows.length ? (
+            <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+              <Text variant="title">Timeline summary</Text>
+
+              <Stack gap="md">
+                {model.timelineRows.map((row) => (
+                  <ReceiptRowItem key={`${row.label}-${row.value}`} row={row} />
+                ))}
+              </Stack>
+            </Surface>
+          ) : null}
+
+          <Inline gap="md" wrap>
+            <Button onPress={onShareReceipt} style={{ flexGrow: 1 }}>
+              {model.actions.shareLabel}
+            </Button>
+
+            <Button variant="secondary" onPress={onRefresh} style={{ flexGrow: 1 }}>
+              {model.actions.downloadLabel}
+            </Button>
+          </Inline>
+
+          <Inline gap="md" wrap>
+            <Button variant="secondary" onPress={onBackToStatus} style={{ flexGrow: 1 }}>
+              {model.actions.statusLabel}
+            </Button>
+
+            <Button variant="secondary" onPress={onStartAnother} style={{ flexGrow: 1 }}>
+              {model.actions.startAnotherLabel}
+            </Button>
+          </Inline>
+
+          <Button variant="secondary" onPress={onHome}>
+            {model.actions.homeLabel}
+          </Button>
+        </>
       ) : null}
     </Stack>
   );

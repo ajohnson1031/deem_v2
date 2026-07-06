@@ -1,9 +1,10 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert, ScrollView, View } from "react-native";
+import { Alert, View } from "react-native";
 
 import { shareReceiptText } from "@/src/features/conversions";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
+import { ScrollableScreen } from "@/src/layout";
 import { ReceiptScenario } from "@/src/scenarios";
 import { createReceiptModel } from "@/src/screens/receipt";
 import { useAuth } from "@/src/state/auth";
@@ -58,13 +59,7 @@ export default function ReceiptScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          paddingBottom: 24,
-          flexGrow: 1,
-        }}
-      >
+      <ScrollableScreen>
         <ReceiptScenario
           model={model}
           onRefresh={refresh}
@@ -78,7 +73,7 @@ export default function ReceiptScreen() {
           onStartAnother={() => router.replace("/(app)/add-card")}
           onShareReceipt={onShareReceipt}
         />
-      </ScrollView>
+      </ScrollableScreen>
     </View>
   );
 }
