@@ -1,6 +1,6 @@
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, Pressable } from "react-native";
 
-import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
+import { Badge, Button, EmptyState, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 
 import type { CardInventoryItem } from "@/src/screens/cards";
 import type { CardsScenarioProps } from "./CardsScenario.types";
@@ -11,16 +11,43 @@ function typeLabel(card: CardInventoryItem) {
   return "Store card";
 }
 
+function AddIconButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const theme = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: theme.colors.surface.secondary,
+        borderWidth: 1,
+        borderColor: theme.colors.border.default,
+        opacity: pressed ? theme.opacity.pressed : 1,
+      })}
+    >
+      <Text variant="title" align="center">
+        +
+      </Text>
+    </Pressable>
+  );
+}
+
 function SavedCard({ card }: { card: CardInventoryItem }) {
   return (
-    <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="md">
+    <Surface variant="elevated" padding="md" radius="xl" border="default" gap="sm">
       <Inline align="center" justify="space-between" gap="md">
-        <Inline align="center" gap="md" style={{ flex: 1 }}>
+        <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
           <Surface variant="secondary" padding="md" radius="lg" border="default">
             <Text variant="label">▣</Text>
           </Surface>
 
-          <Stack gap="xs" style={{ flex: 1 }}>
+          <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
             <Text variant="label">{card.brand}</Text>
             <Text variant="bodySmall" color="secondary">
               {typeLabel(card)} • •••• {card.last4}
@@ -45,10 +72,14 @@ function SavedCard({ card }: { card: CardInventoryItem }) {
 export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps) {
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
-      <Stack gap="xs">
-        <Text variant="headingMedium">{model.title}</Text>
-        <Text color="secondary">{model.subtitle}</Text>
-      </Stack>
+      <Inline align="center" justify="space-between" gap="md">
+        <Stack gap="xs" style={{ flex: 1 }}>
+          <Text variant="headingMedium">{model.title}</Text>
+          <Text color="secondary">{model.subtitle}</Text>
+        </Stack>
+
+        <AddIconButton label={model.headerActionLabel} onPress={() => onAction("addCard")} />
+      </Inline>
 
       {model.state.error ? (
         <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
@@ -66,40 +97,26 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
           </Text>
         </Surface>
       ) : model.state.hasCards ? (
-        <>
-          <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="md">
-            <Stack gap="xs">
-              <Text color="secondary">{model.hero.label}</Text>
-              <Text variant="headingMedium">{model.hero.value}</Text>
+        <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+          <Inline align="center" justify="space-between" gap="md">
+            <Stack gap="xs" style={{ flex: 1 }}>
+              <Text variant="title">{model.inventoryTitle}</Text>
               <Text variant="bodySmall" color="secondary">
-                {model.hero.description}
+                {model.inventorySubtitle}
               </Text>
             </Stack>
 
-            <Button onPress={() => onAction("addCard")}>{model.hero.ctaLabel}</Button>
-          </Surface>
+            <Button variant="secondary" onPress={onRefresh}>
+              {model.refreshLabel}
+            </Button>
+          </Inline>
 
-          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-            <Inline align="center" justify="space-between" gap="md">
-              <Stack gap="xs" style={{ flex: 1 }}>
-                <Text variant="title">Saved Cards</Text>
-                <Text variant="bodySmall" color="secondary">
-                  Review saved cards and eligible balances.
-                </Text>
-              </Stack>
-
-              <Button variant="secondary" onPress={onRefresh}>
-                Refresh
-              </Button>
-            </Inline>
-
-            <Stack gap="md">
-              {model.inventory.map((card) => (
-                <SavedCard key={card.id} card={card} />
-              ))}
-            </Stack>
-          </Surface>
-        </>
+          <Stack gap="md">
+            {model.inventory.map((card) => (
+              <SavedCard key={card.id} card={card} />
+            ))}
+          </Stack>
+        </Surface>
       ) : (
         <EmptyState
           title={model.empty.title}

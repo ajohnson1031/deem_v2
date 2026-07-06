@@ -14,7 +14,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const iconNames = Object.keys(ICON_REGISTRY) as Array<keyof typeof ICON_REGISTRY>;
+const iconNames = Object.keys(ICON_REGISTRY) as (keyof typeof ICON_REGISTRY)[];
 
 export const Variants: Story = {
   args: {

@@ -20,12 +20,10 @@ export type CardsModelInput = {
 export type CardsModel = {
   title: string;
   subtitle: string;
-  hero: {
-    label: string;
-    value: string;
-    description: string;
-    ctaLabel: string;
-  };
+  headerActionLabel: string;
+  inventoryTitle: string;
+  inventorySubtitle: string;
+  refreshLabel: string;
   inventory: CardInventoryItem[];
   empty: {
     title: string;
@@ -54,7 +52,7 @@ export function createCardsModel({
       balanceLabel: "$100.00",
       statusLabel: "Ready",
       tone: "good",
-      helper: "Open-loop card ready for conversion.",
+      helper: "Eligible for conversion.",
     },
     {
       id: "amazon-7788",
@@ -64,23 +62,21 @@ export function createCardsModel({
       balanceLabel: "$42.16",
       statusLabel: "Store card",
       tone: "neutral",
-      helper: "Store-card support depends on provider availability.",
+      helper: "Provider support pending.",
     },
   ];
 
   return {
     title: "Cards",
-    subtitle: "Review saved gift cards and add a new card when you are ready to convert.",
-    hero: {
-      label: "Saved card value",
-      value: "$142.16",
-      description: refreshing ? "Refreshing card inventory…" : "Across 2 saved cards",
-      ctaLabel: "Add Card",
-    },
+    subtitle: "Review saved gift cards and eligible balances.",
+    headerActionLabel: "Add card",
+    inventoryTitle: "Saved Cards",
+    inventorySubtitle: refreshing ? "Refreshing saved cards…" : "2 saved cards",
+    refreshLabel: "Refresh",
     inventory,
     empty: {
       title: "No cards yet",
-      description: "Add a gift card to start your first XRP conversion.",
+      description: "Tap the add icon to register your first gift card.",
       actionLabel: "Add Card",
     },
     state: {
