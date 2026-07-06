@@ -25,6 +25,7 @@ const requiredFiles = [
   "src/navigation/appDestinations.ts",
   "src/navigation/appShell.ts",
   "src/navigation/appShellRouter.ts",
+  "src/scenarios/AdminToolsScenario/AdminToolsScenario.tsx",
 ];
 
 const requiredRouteConstants = [
@@ -55,6 +56,10 @@ function read(relPath) {
 
 function exists(relPath) {
   return fs.existsSync(path.join(root, relPath));
+}
+
+function combinedSource(relPaths) {
+  return relPaths.filter(exists).map(read).join("\n\n");
 }
 
 const failures = [];
@@ -145,10 +150,7 @@ if (exists("src/navigation/appDestinations.ts")) {
     failures.push("Add Card appears to be registered as a primary/bottom nav destination.");
   }
 
-  if (
-    destinations.includes('key: "withdraw"') ||
-    destinations.includes('key: "confirmConversion"')
-  ) {
+  if (destinations.includes('key: "withdraw"') || destinations.includes('key: "confirmConversion"')) {
     failures.push("Stack-flow routes should not be registered as bottom nav destinations.");
   }
 }
@@ -249,12 +251,7 @@ const flowChecks = [
   {
     file: "app/(app)/profile.tsx",
     contains: ["adminConversions"],
-    label: "Profile can reach hidden Admin Tools entry",
-  },
-  {
-    file: "app/(app)/admin/conversions/index.tsx",
-    contains: ["/(app)/admin/conversions/search", "Admin Tools", "System Health"],
-    label: "Admin Tools entry can route to Admin Search and show SSOT tools",
+    label: "Profile can reach Admin Tools entry",
   },
   {
     file: "app/(app)/admin/conversions/search.tsx",
@@ -278,10 +275,32 @@ for (const check of flowChecks) {
   }
 }
 
+const adminEntrySource = combinedSource([
+  "app/(app)/admin/conversions/index.tsx",
+  "src/scenarios/AdminToolsScenario/AdminToolsScenario.tsx",
+  "src/scenarios/AdminToolsScenario/AdminToolsScenario.stories.tsx",
+]);
+
+const adminEntryTokens = [
+  "/(app)/admin/conversions/search",
+  "AdminToolsScenario",
+  "Admin Tools",
+  "Search Conversions",
+  "Event Log",
+  "Reconciliation",
+  "System Health",
+];
+
+for (const token of adminEntryTokens) {
+  if (!adminEntrySource.includes(token)) {
+    failures.push(`Admin Tools entry route/scenario contract is missing "${token}".`);
+  }
+}
+
 console.log("Deem flow QA");
 console.log("============");
 console.log(
-  `Checked ${requiredFiles.length} required files and ${flowChecks.length} route contracts.`,
+  `Checked ${requiredFiles.length} required files and ${flowChecks.length + 1} route contracts.`,
 );
 
 if (warnings.length) {
