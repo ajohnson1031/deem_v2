@@ -1,9 +1,12 @@
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, Pressable } from "react-native";
 
-import { Button, EmptyState, Inline, Stack, Surface, Text, WalletCard } from "@/src/design";
+import { Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 
 import type { WalletAction } from "@/src/screens/wallet";
 import type { WalletScenarioProps } from "./WalletScenario.types";
+
+const heroBackground = "#0B1331";
+const heroBorder = "rgba(224, 242, 254, 0.16)";
 
 function actionGlyph(action: WalletAction) {
   if (action.key === "deposit") return "□";
@@ -13,13 +16,33 @@ function actionGlyph(action: WalletAction) {
   return "•";
 }
 
+function VisibilityButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: pressed ? 0.72 : 1,
+      })}
+    >
+      <Text variant="label">◎</Text>
+    </Pressable>
+  );
+}
+
 export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioProps) {
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
-      <Stack gap="xs">
+      <Inline align="center" justify="space-between" gap="md">
         <Text variant="headingMedium">{model.title}</Text>
-        <Text color="secondary">{model.subtitle}</Text>
-      </Stack>
+        <VisibilityButton label={model.visibilityLabel} onPress={() => onAction("refresh")} />
+      </Inline>
 
       {model.state.error ? (
         <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
@@ -38,13 +61,36 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
         </Surface>
       ) : model.state.hasWallet ? (
         <>
-          <WalletCard
-            title={model.hero.label}
-            fiatValue={model.hero.fiatValue}
-            cryptoValue={model.hero.cryptoValue}
-            subtitle={model.hero.trendLabel}
-            trendLabel="Live balance"
-          />
+          <Surface
+            variant="elevated"
+            padding="lg"
+            radius="xl"
+            border="default"
+            gap="md"
+            style={{
+              backgroundColor: heroBackground,
+              borderColor: heroBorder,
+            }}
+          >
+            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+              {model.hero.label}
+            </Text>
+
+            <Inline align="flex-end" justify="space-between" gap="md">
+              <Stack gap="xs" style={{ flex: 1 }}>
+                <Text variant="headingMedium" style={{ color: "#FFFFFF" }}>
+                  {model.hero.cryptoValue}
+                </Text>
+                <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+                  {model.hero.fiatValue}
+                </Text>
+              </Stack>
+
+              <Text variant="bodySmall" align="right" style={{ color: "#14B8A6" }}>
+                ⌁⌁⌁
+              </Text>
+            </Inline>
+          </Surface>
 
           <Inline gap="md" wrap>
             {model.actions.map((action) => (
@@ -64,14 +110,14 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
           </Inline>
 
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-            <Text variant="title">Linked Accounts</Text>
+            <Text variant="title">{model.linkedAccountsTitle}</Text>
 
             <Stack gap="md">
               {model.linkedAccounts.map((account) => (
                 <Inline key={account.id} align="center" justify="space-between" gap="md">
                   <Inline align="center" gap="md" style={{ flex: 1 }}>
                     <Surface variant="elevated" padding="sm" radius="lg" border="default">
-                      <Text variant="label">C</Text>
+                      <Text variant="label">{account.name.slice(0, 1)}</Text>
                     </Surface>
 
                     <Stack gap="xs" style={{ flex: 1 }}>
@@ -95,7 +141,7 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
           </Surface>
 
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-            <Text variant="title">XRP</Text>
+            <Text variant="title">{model.xrpTitle}</Text>
 
             <Stack gap="md">
               {model.xrpRows.map((row) => (
@@ -111,20 +157,6 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
               ))}
             </Stack>
           </Surface>
-
-          <Inline gap="md" wrap>
-            <Button variant="secondary" onPress={() => onAction("refresh")} style={{ flexGrow: 1 }}>
-              Refresh
-            </Button>
-
-            <Button
-              variant="secondary"
-              onPress={() => onAction("activity")}
-              style={{ flexGrow: 1 }}
-            >
-              View Activity
-            </Button>
-          </Inline>
         </>
       ) : (
         <EmptyState
