@@ -37,6 +37,13 @@ export type ConversionDetailHero = {
   error?: string | null;
 };
 
+export type ConversionDetailComplete = {
+  title: string;
+  subtitle: string;
+  xrpValue: string;
+  amountLabel: string;
+};
+
 export type ConversionDetailSummaryRow = {
   label: string;
   value: string;
@@ -59,6 +66,7 @@ export type ConversionDetailModel = {
   banners: ConversionDetailBanner[];
   stateCard: ConversionDetailStateCard | null;
   hero: ConversionDetailHero | null;
+  complete: ConversionDetailComplete | null;
   steps: ProgressStep[];
   summaryRows: ConversionDetailSummaryRow[];
   payoutRows: ConversionDetailSummaryRow[];
@@ -130,11 +138,12 @@ export function createConversionDetailModel({
 
   const isFailed = Boolean(conversion?.failureReason) || conversion?.status === "FAILED";
   const isTerminal = Boolean(conversion?.isTerminal);
+  const isComplete = isTerminal && !isFailed;
   const hasRenderableConversion = Boolean(conversionId && conversion);
 
   const banners: ConversionDetailBanner[] = [];
 
-  if (showStartedBanner) {
+  if (showStartedBanner && !isComplete) {
     banners.push({
       title: "Conversion started",
       message: "Your quote was accepted and processing has begun.",
@@ -142,7 +151,7 @@ export function createConversionDetailModel({
     });
   }
 
-  if (showBankLinkedBanner) {
+  if (showBankLinkedBanner && !isComplete) {
     banners.push({
       title: "Bank linked",
       message: "Your bank account is attached and payout can continue.",
@@ -189,25 +198,34 @@ export function createConversionDetailModel({
   const eta = getProgressEta(conversion, timeline);
 
   return {
-    title: isTerminal && !isFailed ? "Conversion Complete" : "Processing",
-    subtitle:
-      isTerminal && !isFailed
-        ? "Your conversion finished successfully."
-        : "Your conversion is underway.",
+    title: isComplete ? "Conversion Complete" : "Processing",
+    subtitle: isComplete
+      ? "Your conversion finished successfully."
+      : "Your conversion is underway.",
     banners,
     stateCard,
-    hero: stateCard
-      ? null
-      : {
-          loading,
-          conversion,
-          headline,
-          percent,
-          tone: getProgressTone(conversion, timeline),
-          eta,
-          requiresAction,
-          error,
-        },
+    hero:
+      stateCard || isComplete
+        ? null
+        : {
+            loading,
+            conversion,
+            headline,
+            percent,
+            tone: getProgressTone(conversion, timeline),
+            eta,
+            requiresAction,
+            error,
+          },
+    complete:
+      !stateCard && isComplete
+        ? {
+            title: "Completed",
+            subtitle: "XRP received",
+            xrpValue: formatXrp(conversion?.xrpAmount),
+            amountLabel: formatMoney(conversion?.netAmount?.cents, conversion?.netAmount?.currency),
+          }
+        : null,
     steps,
     summaryRows: [
       {
@@ -253,7 +271,7 @@ export function createConversionDetailModel({
       },
       {
         label: "Receipt",
-        value: isTerminal && !isFailed ? "Available" : "Pending",
+        value: isComplete ? "Available" : "Pending",
       },
     ],
     mostRecentEvent,
@@ -266,11 +284,10 @@ export function createConversionDetailModel({
       updatesTitle: "Timeline",
     },
     actions: {
-      primaryLabel:
-        isTerminal && !isFailed ? "View Receipt" : requiresAction ? "Link Bank" : "Refresh",
+      primaryLabel: isComplete ? "View Receipt" : requiresAction ? "Link Bank" : "Refresh",
       secondaryLabel: "Back to Home",
       tertiaryLabel: "Start Another",
-      canShowReceipt: !loading && isTerminal && !isFailed,
+      canShowReceipt: !loading && isComplete,
       canLinkBank: requiresAction,
     },
     flags: {
