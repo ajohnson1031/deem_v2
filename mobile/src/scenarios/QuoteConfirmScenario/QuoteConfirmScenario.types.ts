@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
+
 import type { QuoteConfirmModel } from "@/src/screens/quoteConfirm";
 
 export type QuoteConfirmScenarioProps = {
   model: QuoteConfirmModel;
 
-  quoteSummary?: React.ReactNode;
+  quoteSummary?: ReactNode;
 
   onChangeAmount: (value: string) => void;
   onGetQuote: () => void;
