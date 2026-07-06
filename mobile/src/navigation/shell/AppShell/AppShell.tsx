@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 
@@ -22,7 +23,8 @@ export function AppShell({
   const shouldRenderHeader = showHeader || Boolean(headerAccessory);
 
   return (
-    <View
+    <SafeAreaView
+      edges={["top"]}
       style={[
         {
           flex: 1,
@@ -100,6 +102,6 @@ export function AppShell({
           onSelect={onSelectDestination}
         />
       </Surface>
-    </View>
+    </SafeAreaView>
   );
 }
