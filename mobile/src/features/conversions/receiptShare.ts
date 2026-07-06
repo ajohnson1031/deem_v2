@@ -1,4 +1,5 @@
 import * as Clipboard from "expo-clipboard";
+import { Share } from "react-native";
 
 import type { ConversionDto } from "@/src/lib/contracts";
 
@@ -13,7 +14,16 @@ export async function shareReceiptText({
 }) {
   const text = buildReceiptText({ conversion, bankLabel });
 
-  await Clipboard.setStringAsync(text);
+  try {
+    await Share.share({
+      title: "Deem Receipt",
+      message: text,
+    });
 
-  return true;
+    return true;
+  } catch {
+    await Clipboard.setStringAsync(text);
+
+    return true;
+  }
 }
