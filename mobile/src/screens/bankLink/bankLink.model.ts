@@ -34,13 +34,11 @@ export type BankLinkModel = {
   provider: {
     title: string;
     description: string;
-    linkTokenLabel: string;
-    linkTokenValue: string;
     loadingLabel: string;
     buttonLabel: string;
     cancelLabel: string;
   };
-  security: {
+  assurances: {
     title: string;
     rows: BankLinkStep[];
   };
@@ -57,6 +55,7 @@ export type BankLinkModel = {
     loadingStart: boolean;
     loadingComplete: boolean;
     completed: boolean;
+    hasLinkToken: boolean;
   };
 };
 
@@ -65,22 +64,22 @@ function createHeroCopy(context: BankLinkModel["context"]) {
     return {
       title: "Payout destination",
       value: "Bank required",
-      helper: "Your conversion is ready, but payout needs a linked bank account.",
+      helper: "Link a bank to continue this payout.",
     };
   }
 
   if (context === "quote") {
     return {
-      title: "Add payout destination",
-      value: "Link before quote",
+      title: "Ready for payout",
+      value: "Link before converting",
       helper: "Add a bank now so payout is ready after conversion.",
     };
   }
 
   return {
-    title: "Bank account",
-    value: "Secure link",
-    helper: "Connect a payout destination for future conversions.",
+    title: "Secure payout setup",
+    value: "Link Bank",
+    helper: "Connect an account for future cashouts.",
   };
 }
 
@@ -115,43 +114,40 @@ export function createBankLinkModel({
   if (conversionId) {
     banners.push({
       title: "Payout paused",
-      message:
-        "Your conversion is ready to continue, but it needs a bank destination before we can send the payout.",
+      message: "Link a bank account to resume the payout flow.",
       tone: "warning",
     });
   }
 
   return {
-    title: copy.title,
+    title: "Link Bank",
     subtitle: copy.subtitle,
     context,
     hero: createHeroCopy(context),
     provider: {
-      title: "Secure bank provider",
+      title: "Connect securely",
       description:
-        "This mock provider represents the hosted bank-link experience. In production, this will hand off to the selected bank-link partner.",
-      linkTokenLabel: "Link token",
-      linkTokenValue: linkToken ?? "(requesting token)",
-      loadingLabel: "Requesting link token…",
+        "Deem uses a secure bank-link partner to connect payout accounts without storing your banking password.",
+      loadingLabel: "Preparing secure link…",
       buttonLabel: loadingComplete ? "Linking bank…" : copy.buttonLabel,
       cancelLabel: "Cancel",
     },
-    security: {
-      title: "Security",
+    assurances: {
+      title: "Why it’s safe",
       rows: [
         {
-          title: "Bank credentials stay with the provider",
+          title: "Read-only connection",
           description:
-            "Deem receives account metadata needed for payout, not online banking passwords.",
+            "Used to verify payout account details, not to move money without your action.",
         },
         {
-          title: "Used only for payout",
-          description:
-            "The linked account is used to resume or prepare the payout path for conversions.",
+          title: "Credentials stay private",
+          description: "Bank login credentials stay with the secure provider.",
         },
         {
-          title: "You stay in control",
-          description: "You can cancel now and return to the previous step.",
+          title: "Fast payout setup",
+          description:
+            "Once linked, eligible conversions can continue without pausing for bank details.",
         },
       ],
     },
@@ -168,6 +164,7 @@ export function createBankLinkModel({
       loadingStart,
       loadingComplete,
       completed,
+      hasLinkToken: Boolean(linkToken),
     },
   };
 }
