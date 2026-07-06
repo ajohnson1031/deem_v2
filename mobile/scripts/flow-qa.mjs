@@ -111,7 +111,10 @@ if (exists("src/navigation/appDestinations.ts")) {
     failures.push("Add Card appears to be registered as a primary/bottom nav destination.");
   }
 
-  if (destinations.includes('key: "withdraw"') || destinations.includes('key: "confirmConversion"')) {
+  if (
+    destinations.includes('key: "withdraw"') ||
+    destinations.includes('key: "confirmConversion"')
+  ) {
     failures.push("Stack-flow routes should not be registered as bottom nav destinations.");
   }
 }
