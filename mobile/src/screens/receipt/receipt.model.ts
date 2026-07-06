@@ -1,4 +1,5 @@
 import type { ConversionDto, ConversionTimelineItem } from "@/src/lib/contracts";
+import { formatDateTime } from "@/src/lib/format";
 
 export type ReceiptBannerTone = "success" | "warning" | "error" | "info";
 export type ReceiptShareStatus = "idle" | "sharing" | "shared" | "copied";
@@ -99,8 +100,8 @@ function formatXrp(value?: number | null) {
   })} XRP`;
 }
 
-function formatReceiptDate(conversion: ConversionDto | null | undefined) {
-  return conversion?.completedAt ?? conversion?.updatedAt ?? conversion?.createdAt ?? "—";
+function getReceiptDate(conversion: ConversionDto | null | undefined) {
+  return conversion?.completedAt ?? conversion?.updatedAt ?? conversion?.createdAt ?? null;
 }
 
 function normalizeShareStatus({
@@ -183,6 +184,7 @@ export function createReceiptModel({
   );
   const netAmount = formatMoney(conversion?.netAmount?.cents, conversion?.netAmount?.currency);
   const xrpAmount = formatXrp(conversion?.xrpAmount);
+  const receiptDate = formatDateTime(getReceiptDate(conversion));
 
   return {
     title: "Receipt",
@@ -212,7 +214,7 @@ export function createReceiptModel({
       },
       {
         label: "Date",
-        value: formatReceiptDate(conversion),
+        value: receiptDate,
       },
       {
         label: "Transaction ID",
