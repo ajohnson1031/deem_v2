@@ -1,4 +1,5 @@
 import type { ActivityItem, BankAccountDto, WalletDto } from "@/src/lib/contracts";
+import { formatDateTime } from "@/src/lib/format";
 
 export type HomeQuickActionKey = "addCard" | "convert" | "withdraw" | "scan";
 
@@ -95,12 +96,12 @@ function formatUsdFromXrp(wallet: WalletDto | null) {
   return `$${(rawXrp * 2.63).toFixed(2)}`;
 }
 
-function getAvatarLabel(userId?: string | null) {
-  if (!userId) return "A";
+function getAvatarLabel(displayName?: string | null) {
+  if (!displayName) return "A";
 
-  const cleaned = userId.replace(/[^a-zA-Z0-9]/g, " ").trim();
+  const cleaned = displayName.replace(/[^a-zA-Z]/g, "").trim();
 
-  if (!cleaned) return "A";
+  if (cleaned.length < 3) return "A";
 
   return cleaned.slice(0, 2).toUpperCase();
 }
@@ -115,7 +116,9 @@ export function getDisplayName(userId?: string | null) {
 
   const first = cleaned.split(/\s+/)[0];
 
-  return first ? first[0].toUpperCase() + first.slice(1).toLowerCase() : "Aaron";
+  if (first.length < 3) return "Aaron";
+
+  return first[0].toUpperCase() + first.slice(1).toLowerCase();
 }
 
 export function getHomeGreetingEyebrow(now = new Date()) {
@@ -150,6 +153,12 @@ function formatActivityAmount(item: ActivityItem) {
   return undefined;
 }
 
+function formatActivityTime(item: ActivityItem) {
+  const value = item.updatedAt ?? item.createdAt;
+
+  return value ? formatDateTime(value) : undefined;
+}
+
 function getActivityTone(item: ActivityItem): HomeConversionPreview["tone"] {
   const status = `${item.displayStatus ?? item.status ?? ""}`.toLowerCase();
 
@@ -173,7 +182,7 @@ function mapActivityPreview(item: ActivityItem): HomeConversionPreview {
     amountLabel: formatActivityAmount(item),
     statusLabel,
     tone,
-    timestampLabel: item.updatedAt ?? item.createdAt,
+    timestampLabel: formatActivityTime(item),
   };
 }
 
@@ -198,11 +207,13 @@ export function createHomeModel({
   const recentConversion =
     previews.find((preview) => preview.tone === "success") ?? previews[0] ?? null;
 
+  const displayName = getDisplayName(userId);
+
   return {
     greeting: {
       eyebrow: getHomeGreetingEyebrow(now),
-      title: getDisplayName(userId),
-      avatarLabel: getAvatarLabel(userId),
+      title: displayName,
+      avatarLabel: getAvatarLabel(displayName),
     },
     balance: {
       label: "Total Balance",
