@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, TextInput } from "react-native";
+import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
 
 import { Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 
@@ -132,6 +132,114 @@ function FormInput({
   );
 }
 
+function ReticleCorner({
+  horizontal,
+  vertical,
+}: {
+  horizontal: "left" | "right";
+  vertical: "top" | "bottom";
+}) {
+  return (
+    <View
+      style={{
+        position: "absolute",
+        [horizontal]: 0,
+        [vertical]: 0,
+        width: 34,
+        height: 34,
+        borderColor: "#FFFFFF",
+        borderTopWidth: vertical === "top" ? 3 : 0,
+        borderBottomWidth: vertical === "bottom" ? 3 : 0,
+        borderLeftWidth: horizontal === "left" ? 3 : 0,
+        borderRightWidth: horizontal === "right" ? 3 : 0,
+      }}
+    />
+  );
+}
+
+function ScanReticle({
+  title,
+  description,
+  helperText,
+}: {
+  title: string;
+  description: string;
+  helperText: string;
+}) {
+  return (
+    <Surface
+      variant="elevated"
+      padding="lg"
+      radius="xl"
+      border="default"
+      gap="lg"
+      style={{
+        backgroundColor: "#0B1331",
+        borderColor: "rgba(224, 242, 254, 0.16)",
+      }}
+    >
+      <Stack gap="xs">
+        <Text variant="title" style={{ color: "#FFFFFF" }}>
+          {title}
+        </Text>
+        <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+          {description}
+        </Text>
+      </Stack>
+
+      <View
+        style={{
+          height: 236,
+          borderRadius: 24,
+          borderWidth: 1,
+          borderColor: "rgba(224, 242, 254, 0.18)",
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+        }}
+      >
+        <View
+          style={{
+            width: "82%",
+            height: 132,
+            borderRadius: 18,
+            position: "relative",
+          }}
+        >
+          <ReticleCorner horizontal="left" vertical="top" />
+          <ReticleCorner horizontal="right" vertical="top" />
+          <ReticleCorner horizontal="left" vertical="bottom" />
+          <ReticleCorner horizontal="right" vertical="bottom" />
+
+          <View
+            style={{
+              position: "absolute",
+              left: 24,
+              right: 24,
+              top: "50%",
+              height: 2,
+              backgroundColor: "rgba(20, 184, 166, 0.72)",
+            }}
+          />
+        </View>
+
+        <View
+          style={{
+            position: "absolute",
+            bottom: 18,
+            left: 18,
+            right: 18,
+          }}
+        >
+          <Text variant="bodySmall" align="center" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+            {helperText}
+          </Text>
+        </View>
+      </View>
+    </Surface>
+  );
+}
+
 export function AddCardScenario({
   model,
   onSelectEntryMode,
@@ -159,76 +267,90 @@ export function AddCardScenario({
         </Text>
       </Inline>
 
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="lg">
-        <Stack gap="xs">
-          <Text variant="title">{model.detailsTitle}</Text>
-          <Text variant="bodySmall" color="secondary">
-            {model.subtitle}
-          </Text>
-        </Stack>
-
-        <Inline gap="sm" align="stretch">
-          {(["scan", "manual"] as AddCardEntryMode[]).map((mode) => (
-            <SegmentedOption
-              key={mode}
-              label={mode === "scan" ? model.scanLabel : model.manualLabel}
-              selected={model.entryMode === mode}
-              disabled={model.loading}
-              onPress={() => onSelectEntryMode(mode)}
-            />
-          ))}
-        </Inline>
-
-        <Stack gap="md">
-          <Text variant="label">{model.typeTitle}</Text>
-
-          <Inline gap="md" align="stretch">
-            {model.typeOptions.map((option) => (
-              <TypeOption
-                key={option.value}
-                label={option.label}
-                description={option.description}
-                selected={model.type === option.value}
-                disabled={model.loading}
-                onPress={() => onSelectType(option.value as AddCardType)}
-              />
-            ))}
-          </Inline>
-        </Stack>
-
-        {brandField ? (
-          <FormInput field={brandField} editable={!model.loading} onChangeText={onChangeBrand} />
-        ) : null}
-
-        {last4Field ? (
-          <FormInput
-            field={last4Field}
-            editable={!model.loading}
-            keyboardType="number-pad"
-            maxLength={4}
-            onChangeText={onChangeLast4}
+      <Inline gap="sm" align="stretch">
+        {(["scan", "manual"] as AddCardEntryMode[]).map((mode) => (
+          <SegmentedOption
+            key={mode}
+            label={mode === "scan" ? model.scanLabel : model.manualLabel}
+            selected={model.entryMode === mode}
+            disabled={model.loading}
+            onPress={() => onSelectEntryMode(mode)}
           />
-        ) : null}
+        ))}
+      </Inline>
 
-        {balanceField ? (
-          <FormInput field={balanceField} editable={false} keyboardType="decimal-pad" />
-        ) : null}
+      {model.entryMode === "scan" ? (
+        <Stack gap="lg">
+          <ScanReticle
+            title={model.scanTitle}
+            description={model.scanDescription}
+            helperText={model.helperText}
+          />
 
-        <Text variant="bodySmall" color="secondary">
-          {model.helperText}
-        </Text>
+          <Button onPress={onSubmit} disabled={!model.validation.canSubmit}>
+            {model.submitLabel}
+          </Button>
+        </Stack>
+      ) : (
+        <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="lg">
+          <Stack gap="xs">
+            <Text variant="title">{model.detailsTitle}</Text>
+            <Text variant="bodySmall" color="secondary">
+              {model.subtitle}
+            </Text>
+          </Stack>
 
-        <Button onPress={onSubmit} disabled={!model.validation.canSubmit}>
-          {model.submitLabel}
-        </Button>
+          <Stack gap="md">
+            <Text variant="label">{model.typeTitle}</Text>
 
-        {model.loading ? (
-          <Inline align="center" justify="center" gap="sm">
-            <ActivityIndicator />
-            <Text variant="label">{model.loadingLabel}</Text>
-          </Inline>
-        ) : null}
-      </Surface>
+            <Inline gap="md" align="stretch">
+              {model.typeOptions.map((option) => (
+                <TypeOption
+                  key={option.value}
+                  label={option.label}
+                  description={option.description}
+                  selected={model.type === option.value}
+                  disabled={model.loading}
+                  onPress={() => onSelectType(option.value as AddCardType)}
+                />
+              ))}
+            </Inline>
+          </Stack>
+
+          {brandField ? (
+            <FormInput field={brandField} editable={!model.loading} onChangeText={onChangeBrand} />
+          ) : null}
+
+          {last4Field ? (
+            <FormInput
+              field={last4Field}
+              editable={!model.loading}
+              keyboardType="number-pad"
+              maxLength={4}
+              onChangeText={onChangeLast4}
+            />
+          ) : null}
+
+          {balanceField ? (
+            <FormInput field={balanceField} editable={false} keyboardType="decimal-pad" />
+          ) : null}
+
+          <Text variant="bodySmall" color="secondary">
+            {model.helperText}
+          </Text>
+
+          <Button onPress={onSubmit} disabled={!model.validation.canSubmit}>
+            {model.submitLabel}
+          </Button>
+        </Surface>
+      )}
+
+      {model.loading ? (
+        <Inline align="center" justify="center" gap="sm">
+          <ActivityIndicator />
+          <Text variant="label">{model.loadingLabel}</Text>
+        </Inline>
+      ) : null}
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
         <Text variant="title">{model.balanceTitle}</Text>
