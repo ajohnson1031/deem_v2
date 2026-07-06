@@ -18,7 +18,7 @@ const activity = [
     displaySubtitle: "Today, 9:41 AM",
     isTerminal: true,
     xrpAmount: 102.4,
-    updatedAt: "Today, 9:41 AM",
+    updatedAt: "2026-07-06T11:16:57.189Z",
   },
   {
     id: "activity-amazon",
@@ -50,9 +50,10 @@ describe("getDisplayName", () => {
     expect(getDisplayName("AARON.JOHNSON")).toBe("Aaron");
   });
 
-  it("falls back safely for missing or unusable user ids", () => {
+  it("falls back safely for missing, unusable, or too-short ids", () => {
     expect(getDisplayName(null)).toBe("Aaron");
     expect(getDisplayName("1031")).toBe("Aaron");
+    expect(getDisplayName("kk01")).toBe("Aaron");
   });
 });
 
@@ -73,6 +74,7 @@ describe("createHomeModel", () => {
 
     expect(model.greeting.eyebrow).toBe("Good morning,");
     expect(model.greeting.title).toBe("Aaron");
+    expect(model.greeting.avatarLabel).toBe("AA");
     expect(model.balance.label).toBe("Total Balance");
     expect(model.balance.cryptoValue).toBe("145.28 XRP");
     expect(model.quickActions.map((action) => action.label)).toEqual([
@@ -83,8 +85,29 @@ describe("createHomeModel", () => {
     ]);
     expect(model.recentConversion?.title).toBe("Visa Gift Card");
     expect(model.recentConversion?.statusLabel).toBe("Completed");
+    expect(model.recentConversion?.timestampLabel).not.toBe("2026-07-06T11:16:57.189Z");
     expect(model.inProgressConversion?.title).toBe("Amazon eGift Card");
     expect(model.inProgressConversion?.statusLabel).toBe("Processing");
+    expect(model.inProgressConversion?.timestampLabel).toBe("ETA 12m");
+  });
+
+  it("uses polished fallback when user id is too short to be a useful display name", () => {
+    const model = createHomeModel({
+      wallet,
+      activity: [],
+      banks: [],
+      token: "token",
+      userId: "kk01",
+      kycStatus: "VERIFIED",
+      apiBaseUrl: "http://localhost:3000",
+      loading: false,
+      signingOut: false,
+      now: new Date("2026-06-19T18:00:00"),
+    });
+
+    expect(model.greeting.eyebrow).toBe("Good evening,");
+    expect(model.greeting.title).toBe("Aaron");
+    expect(model.greeting.avatarLabel).toBe("AA");
   });
 
   it("uses polished first name when user id is an email", () => {
@@ -102,23 +125,6 @@ describe("createHomeModel", () => {
     });
 
     expect(model.greeting.title).toBe("Aaron");
-  });
-
-  it("uses afternoon greeting when local time is after noon", () => {
-    const model = createHomeModel({
-      wallet,
-      activity: [],
-      banks: [],
-      token: "token",
-      userId: "aaron",
-      kycStatus: "VERIFIED",
-      apiBaseUrl: "http://localhost:3000",
-      loading: false,
-      signingOut: false,
-      now: new Date("2026-06-19T14:00:00"),
-    });
-
-    expect(model.greeting.eyebrow).toBe("Good afternoon,");
   });
 
   it("falls back to mock display values when wallet is unavailable", () => {

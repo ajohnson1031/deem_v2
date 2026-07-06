@@ -1,4 +1,4 @@
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, Pressable } from "react-native";
 
 import { Button, ConversionCard, Inline, Stack, Surface, Text, WalletCard } from "@/src/design";
 
@@ -43,19 +43,34 @@ export function HomeScenario({ model, onQuickAction, onRefresh }: HomeScenarioPr
       <Stack gap="sm">
         <Text variant="label">Quick Actions</Text>
 
-        <Inline gap="sm" wrap>
+        <Inline gap="sm" wrap={false}>
           {model.quickActions.map((action) => (
             <Surface
               key={action.key}
               variant="secondary"
-              padding="md"
+              padding="sm"
               radius="lg"
               border="default"
-              style={{ flexGrow: 1, flexBasis: "22%" }}
+              style={{ flex: 1, minWidth: 0 }}
             >
-              <Button variant="secondary" onPress={() => onQuickAction(action.key)}>
-                {quickActionIcon(action)} {action.label}
-              </Button>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+                onPress={() => onQuickAction(action.key)}
+                style={{
+                  minHeight: 76,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                }}
+              >
+                <Text variant="title" align="center">
+                  {quickActionIcon(action)}
+                </Text>
+                <Text variant="label" align="center" style={{ fontSize: 13 }}>
+                  {action.label}
+                </Text>
+              </Pressable>
             </Surface>
           ))}
         </Inline>
