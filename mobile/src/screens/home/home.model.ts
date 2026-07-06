@@ -177,14 +177,68 @@ function getActivityTone(item: ActivityItem): HomeConversionPreview["tone"] {
   return "neutral";
 }
 
+function titleCaseWords(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function isGenericConversionTitle(title?: string | null) {
+  if (!title) return true;
+
+  return ["conversion", "cashout", "cash out", "cash-out"].includes(title.trim().toLowerCase());
+}
+
+function formatActivityTitle(item: ActivityItem, tone: HomeConversionPreview["tone"]) {
+  const rawTitle = item.title ?? item.type;
+
+  if (!isGenericConversionTitle(rawTitle)) {
+    return titleCaseWords(String(rawTitle));
+  }
+
+  if (tone === "processing" || tone === "pending") return "Gift Card Processing";
+  if (tone === "success") return "Gift Card Conversion";
+  if (tone === "error") return "Conversion Needs Attention";
+
+  return "Gift Card Conversion";
+}
+
+function formatActivitySubtitle(item: ActivityItem, tone: HomeConversionPreview["tone"]) {
+  const rawSubtitle = item.displaySubtitle ?? item.subtitle;
+
+  if (!rawSubtitle) {
+    if (tone === "processing" || tone === "pending") return "Conversion in progress";
+    if (tone === "success") return "Conversion complete";
+    if (tone === "error") return "Review this conversion";
+
+    return undefined;
+  }
+
+  const normalized = String(rawSubtitle).trim();
+
+  if (normalized.toLowerCase() === "cashout complete") {
+    return "Cash-out complete";
+  }
+
+  if (normalized.toLowerCase() === "cashout pending") {
+    return "Cash-out pending";
+  }
+
+  return normalized;
+}
+
 function mapActivityPreview(item: ActivityItem): HomeConversionPreview {
   const tone = getActivityTone(item);
   const statusLabel = item.displayStatus ?? item.status ?? "Updated";
 
   return {
     id: getActivityId(item),
-    title: item.title ?? item.type ?? "Conversion",
-    subtitle: item.displaySubtitle ?? item.subtitle,
+    title: formatActivityTitle(item, tone),
+    subtitle: formatActivitySubtitle(item, tone),
     amountLabel: formatActivityAmount(item),
     statusLabel,
     tone,
