@@ -1,12 +1,13 @@
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
-import { ConversionStateCard, GroupedTimelineList, StepRow } from "@/src/features/conversions";
+import { ConversionStateCard, GroupedTimelineList } from "@/src/features/conversions";
 
 import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
 import type {
   ConversionDetailBanner,
   ConversionDetailSummaryRow,
 } from "@/src/screens/conversionDetail";
+import type { ProgressStep } from "@/src/features/conversions";
 
 import type { ConversionDetailScenarioProps } from "./ConversionDetailScenario.types";
 
@@ -69,6 +70,81 @@ function DetailSection({ title, rows }: { title: string; rows: ConversionDetailS
   );
 }
 
+function ProgressRing({ percent }: { percent: number }) {
+  const clamped = Math.max(0, Math.min(percent, 100));
+
+  return (
+    <View
+      style={{
+        width: 148,
+        height: 148,
+        borderRadius: 74,
+        borderWidth: 12,
+        borderColor: "rgba(224, 242, 254, 0.16)",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <View
+        style={{
+          position: "absolute",
+          width: 148,
+          height: 148,
+          borderRadius: 74,
+          borderWidth: 12,
+          borderTopColor: "#14B8A6",
+          borderRightColor: clamped >= 25 ? "#14B8A6" : "transparent",
+          borderBottomColor: clamped >= 50 ? "#14B8A6" : "transparent",
+          borderLeftColor: clamped >= 75 ? "#14B8A6" : "transparent",
+          transform: [{ rotate: "45deg" }],
+        }}
+      />
+
+      <Text variant="headingMedium" align="center" style={{ color: "#FFFFFF" }}>
+        {clamped}%
+      </Text>
+      <Text variant="bodySmall" align="center" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+        complete
+      </Text>
+    </View>
+  );
+}
+
+function ChecklistStep({ step }: { step: ProgressStep }) {
+  const marker = step.state === "done" ? "✓" : step.state === "current" ? "•" : "○";
+
+  return (
+    <Inline align="flex-start" gap="md">
+      <Surface
+        variant="elevated"
+        padding="sm"
+        radius="xl"
+        border="default"
+        style={{
+          minWidth: 36,
+          alignItems: "center",
+          backgroundColor: step.state === "done" ? "#14B8A6" : undefined,
+        }}
+      >
+        <Text
+          variant="label"
+          align="center"
+          style={step.state === "done" ? { color: "#FFFFFF" } : null}
+        >
+          {marker}
+        </Text>
+      </Surface>
+
+      <Stack gap="xs" style={{ flex: 1 }}>
+        <Text variant="label">{step.title}</Text>
+        <Text variant="bodySmall" color="secondary">
+          {step.subtitle}
+        </Text>
+      </Stack>
+    </Inline>
+  );
+}
+
 export function ConversionDetailScenario({
   model,
   onRefresh,
@@ -115,13 +191,14 @@ export function ConversionDetailScenario({
       ) : model.hero ? (
         <Surface
           variant="elevated"
-          padding="lg"
+          padding="xl"
           radius="xl"
           border="default"
           gap="lg"
           style={{
             backgroundColor: "#0B1331",
             borderColor: "rgba(224, 242, 254, 0.16)",
+            alignItems: "center",
           }}
         >
           {model.hero.loading ? (
@@ -133,47 +210,22 @@ export function ConversionDetailScenario({
             </Inline>
           ) : (
             <>
-              <Inline align="flex-start" justify="space-between" gap="md">
-                <Stack gap="xs" style={{ flex: 1 }}>
-                  <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
-                    Status
-                  </Text>
-                  <Text variant="headingMedium" style={{ color: "#FFFFFF" }}>
-                    {model.hero.headline}
-                  </Text>
-                </Stack>
+              <ProgressRing percent={model.hero.percent} />
 
-                <Badge tone={model.hero.requiresAction ? "warning" : "success"}>
-                  {model.hero.percent}%
-                </Badge>
-              </Inline>
-
-              <Surface
-                variant="secondary"
-                padding="sm"
-                radius="xl"
-                border="default"
-                style={{
-                  backgroundColor: "rgba(224, 242, 254, 0.12)",
-                  borderColor: "rgba(224, 242, 254, 0.14)",
-                }}
-              >
-                <Surface
-                  variant="elevated"
-                  padding="xs"
-                  radius="xl"
-                  style={{
-                    width: `${Math.max(8, Math.min(model.hero.percent, 100))}%`,
-                    backgroundColor: "#14B8A6",
-                  }}
-                />
-              </Surface>
-
-              <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
-                {model.hero.eta
-                  ? `ETA ${model.hero.eta}`
-                  : "Updates appear as the conversion progresses."}
-              </Text>
+              <Stack gap="xs" style={{ alignItems: "center" }}>
+                <Text variant="title" align="center" style={{ color: "#FFFFFF" }}>
+                  {model.hero.headline}
+                </Text>
+                <Text
+                  variant="bodySmall"
+                  align="center"
+                  style={{ color: "rgba(224, 242, 254, 0.72)" }}
+                >
+                  {model.hero.eta
+                    ? `ETA ${model.hero.eta}`
+                    : "ETA 3–5 minutes. You can leave this screen and return anytime."}
+                </Text>
+              </Stack>
             </>
           )}
         </Surface>
@@ -181,17 +233,17 @@ export function ConversionDetailScenario({
 
       {model.flags.hasRenderableConversion ? (
         <>
-          <DetailSection title={model.sections.summaryTitle} rows={model.summaryRows} />
-
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
             <Text variant="title">{model.sections.stepsTitle}</Text>
 
-            <Stack gap="sm">
+            <Stack gap="md">
               {model.steps.map((step) => (
-                <StepRow key={step.key} step={step} />
+                <ChecklistStep key={step.key} step={step} />
               ))}
             </Stack>
           </Surface>
+
+          <DetailSection title={model.sections.summaryTitle} rows={model.summaryRows} />
 
           <DetailSection title={model.sections.payoutTitle} rows={model.payoutRows} />
 
@@ -202,13 +254,15 @@ export function ConversionDetailScenario({
             <GroupedTimelineList timeline={model.timeline} />
           </Surface>
 
+          <Button onPress={onPrimaryAction}>{model.actions.primaryLabel}</Button>
+
           <Inline gap="md" wrap>
-            <Button onPress={onPrimaryAction} style={{ flexGrow: 1 }}>
-              {model.actions.primaryLabel}
+            <Button variant="secondary" onPress={onGoHome} style={{ flexGrow: 1 }}>
+              {model.actions.secondaryLabel}
             </Button>
 
             <Button variant="secondary" onPress={onStartAnother} style={{ flexGrow: 1 }}>
-              {model.actions.secondaryLabel}
+              {model.actions.tertiaryLabel}
             </Button>
           </Inline>
         </>

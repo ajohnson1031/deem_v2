@@ -75,6 +75,7 @@ export type ConversionDetailModel = {
   actions: {
     primaryLabel: string;
     secondaryLabel: string;
+    tertiaryLabel: string;
     canShowReceipt: boolean;
     canLinkBank: boolean;
   };
@@ -188,8 +189,11 @@ export function createConversionDetailModel({
   const eta = getProgressEta(conversion, timeline);
 
   return {
-    title: isTerminal && !isFailed ? "Conversion Complete" : "Conversion Detail",
-    subtitle: conversion?.displayStatus ?? headline,
+    title: isTerminal && !isFailed ? "Conversion Complete" : "Processing",
+    subtitle:
+      isTerminal && !isFailed
+        ? "Your conversion finished successfully."
+        : "Your conversion is underway.",
     banners,
     stateCard,
     hero: stateCard
@@ -230,7 +234,7 @@ export function createConversionDetailModel({
       },
       {
         label: "ETA",
-        value: eta ?? "—",
+        value: eta ?? "3–5 minutes",
       },
       {
         label: "Latest Update",
@@ -255,16 +259,17 @@ export function createConversionDetailModel({
     mostRecentEvent,
     timeline,
     sections: {
-      stepsTitle: "Progress",
+      stepsTitle: "Checklist",
       summaryTitle: "Conversion Summary",
-      payoutTitle: "Payout Details",
+      payoutTitle: "Status Details",
       receiptTitle: "Receipt Details",
       updatesTitle: "Timeline",
     },
     actions: {
       primaryLabel:
         isTerminal && !isFailed ? "View Receipt" : requiresAction ? "Link Bank" : "Refresh",
-      secondaryLabel: "Start Another",
+      secondaryLabel: "Back to Home",
+      tertiaryLabel: "Start Another",
       canShowReceipt: !loading && isTerminal && !isFailed,
       canLinkBank: requiresAction,
     },
