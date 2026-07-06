@@ -1,12 +1,11 @@
-import type { ReactNode } from "react";
-
+import type { ActivityItem } from "@/src/lib/contracts";
 import type { ActivityFilterKey, ActivityModel } from "@/src/screens/activity";
 
 export type ActivityScenarioProps = {
   model: ActivityModel;
-  activityList: ReactNode;
 
   onRefresh: () => void;
   onAddCard: () => void;
   onSelectFilter: (filter: ActivityFilterKey) => void;
+  onOpenActivity: (item: ActivityItem) => void;
 };

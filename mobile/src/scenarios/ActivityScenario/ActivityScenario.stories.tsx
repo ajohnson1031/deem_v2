@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { Stack, Surface, Text } from "@/src/design";
 import type { ActivityItem } from "@/src/lib/contracts";
 import { createActivityModel } from "@/src/screens/activity";
 
@@ -12,54 +11,49 @@ const activity: ActivityItem[] = [
   {
     id: "activity-1",
     conversionId: "conversion-1",
+    title: "Visa Gift Card",
     status: "COMPLETED",
     displayStatus: "Completed",
-    displaySubtitle: "Visa gift card converted successfully.",
+    displaySubtitle: "Completed",
     isTerminal: true,
     xrpAmount: 102.4,
-    updatedAt: "Today, 9:41 AM",
+    updatedAt: "9:41 AM",
   },
   {
     id: "activity-2",
     conversionId: "conversion-2",
+    title: "Amazon eGift",
     status: "XRP_PURCHASE_PENDING",
-    displayStatus: "Purchasing XRP",
-    displaySubtitle: "Your conversion is still processing.",
+    displayStatus: "Processing",
+    displaySubtitle: "Processing",
     isTerminal: false,
     xrpAmount: 41.2,
-    updatedAt: "Today, 9:45 AM",
+    updatedAt: "9:45 AM",
   },
   {
     id: "activity-3",
     conversionId: "conversion-3",
-    status: "PAYOUT_PENDING",
-    displayStatus: "Bank needed",
-    displaySubtitle: "Link a bank account to continue payout.",
-    requiresBank: true,
-    isTerminal: false,
-    updatedAt: "Today, 9:50 AM",
+    title: "Target Gift Card",
+    status: "COMPLETED",
+    displayStatus: "Completed",
+    displaySubtitle: "Completed",
+    isTerminal: true,
+    xrpAmount: 31.6,
+    updatedAt: "Yesterday 4:41 PM",
+  },
+  {
+    id: "activity-4",
+    conversionId: "conversion-4",
+    title: "Best Buy Gift Card",
+    status: "FAILED",
+    displayStatus: "Failed",
+    displaySubtitle: "Failed",
+    failureReason: "Provider declined the request.",
+    isTerminal: true,
+    xrpAmount: 0,
+    updatedAt: "Yesterday 10:06 AM",
   },
 ];
-
-function ActivityListFixture() {
-  return (
-    <Stack gap="md">
-      {activity.map((item) => (
-        <Surface
-          key={item.id}
-          variant="secondary"
-          padding="lg"
-          radius="xl"
-          border="default"
-          gap="xs"
-        >
-          <Text variant="label">{item.displayStatus}</Text>
-          <Text color="secondary">{item.displaySubtitle}</Text>
-        </Surface>
-      ))}
-    </Stack>
-  );
-}
 
 const meta = {
   title: "Scenarios/Activity",
@@ -79,26 +73,26 @@ export const Ready: Story = {
       refreshing: false,
       error: null,
     }),
-    activityList: <ActivityListFixture />,
     onRefresh: noop,
     onAddCard: noop,
     onSelectFilter: noop,
+    onOpenActivity: noop,
   },
 };
 
-export const Processing: Story = {
+export const Pending: Story = {
   args: {
     model: createActivityModel({
       activity,
-      selectedFilter: "processing",
+      selectedFilter: "pending",
       loading: false,
       refreshing: false,
       error: null,
     }),
-    activityList: <ActivityListFixture />,
     onRefresh: noop,
     onAddCard: noop,
     onSelectFilter: noop,
+    onOpenActivity: noop,
   },
 };
 
@@ -111,10 +105,10 @@ export const Empty: Story = {
       refreshing: false,
       error: null,
     }),
-    activityList: null,
     onRefresh: noop,
     onAddCard: noop,
     onSelectFilter: noop,
+    onOpenActivity: noop,
   },
 };
 
@@ -127,10 +121,10 @@ export const Loading: Story = {
       refreshing: false,
       error: null,
     }),
-    activityList: null,
     onRefresh: noop,
     onAddCard: noop,
     onSelectFilter: noop,
+    onOpenActivity: noop,
   },
 };
 
@@ -143,10 +137,10 @@ export const Error: Story = {
       refreshing: false,
       error: "Unable to load activity.",
     }),
-    activityList: <ActivityListFixture />,
     onRefresh: noop,
     onAddCard: noop,
     onSelectFilter: noop,
+    onOpenActivity: noop,
   },
 };
 
@@ -158,6 +152,7 @@ export const VisualQA: Story = {
         {
           id: "activity-long",
           conversionId: "conversion-long",
+          title: "Long Provider Gift Card Name",
           status: "FAILED",
           displayStatus: "Failed after provider reconciliation",
           displaySubtitle:
@@ -165,7 +160,7 @@ export const VisualQA: Story = {
           failureReason: "Provider declined the request.",
           isTerminal: true,
           xrpAmount: 8.44,
-          updatedAt: "Today, 10:14 AM",
+          updatedAt: "Yesterday 10:14 AM",
         },
       ],
       selectedFilter: "all",
@@ -173,9 +168,9 @@ export const VisualQA: Story = {
       refreshing: true,
       error: "Background refresh had a transient issue, but cached activity is still visible.",
     }),
-    activityList: <ActivityListFixture />,
     onRefresh: noop,
     onAddCard: noop,
     onSelectFilter: noop,
+    onOpenActivity: noop,
   },
 };

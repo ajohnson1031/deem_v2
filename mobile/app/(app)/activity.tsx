@@ -2,12 +2,10 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { getActivity } from "@/src/api";
-import { ActivityCard } from "@/src/features/activity";
 import { ScrollableScreen } from "@/src/layout";
 import type { ActivityItem } from "@/src/lib/contracts";
 import { APP_ROUTES, getConversionRoute } from "@/src/navigation";
 import { ActivityScenario } from "@/src/scenarios";
-import { Stack } from "@/src/design";
 import { createActivityModel, type ActivityFilterKey } from "@/src/screens/activity";
 import { useAuth } from "@/src/state/auth";
 
@@ -80,6 +78,17 @@ export default function ActivityScreen() {
     [activity, loadError, loading, refreshing, selectedFilter],
   );
 
+  function onOpenActivity(item: ActivityItem) {
+    const targetId = item.conversionId ?? item.id;
+
+    if (targetId) {
+      router.push(getConversionRoute(String(targetId)));
+      return;
+    }
+
+    onRefresh();
+  }
+
   return (
     <ScrollableScreen>
       <ActivityScenario
@@ -87,30 +96,7 @@ export default function ActivityScreen() {
         onRefresh={onRefresh}
         onAddCard={() => router.push(APP_ROUTES.addCard)}
         onSelectFilter={setSelectedFilter}
-        activityList={
-          <Stack gap="md">
-            {model.visibleActivity.map((item, index) => {
-              const targetId = item.conversionId ?? item.id;
-
-              return (
-                <ActivityCard
-                  key={String(
-                    item.conversionId ?? item.id ?? `${item.status ?? "activity"}-${index}`,
-                  )}
-                  item={item}
-                  onPress={() => {
-                    if (targetId) {
-                      router.push(getConversionRoute(String(targetId)));
-                      return;
-                    }
-
-                    onRefresh();
-                  }}
-                />
-              );
-            })}
-          </Stack>
-        }
+        onOpenActivity={onOpenActivity}
       />
     </ScrollableScreen>
   );
