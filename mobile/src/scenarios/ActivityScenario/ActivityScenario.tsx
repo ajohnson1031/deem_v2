@@ -1,6 +1,6 @@
 import { ActivityIndicator } from "react-native";
 
-import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
+import { Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 import type { ActivityFilter } from "@/src/screens/activity";
 
 import type { ActivityScenarioProps } from "./ActivityScenario.types";
@@ -32,16 +32,38 @@ export function ActivityScenario({
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
       <Stack gap="xs">
-        <Inline align="center" justify="space-between" gap="md">
-          <Text variant="headingMedium" style={{ flex: 1 }}>
-            {model.title}
-          </Text>
-
-          <Badge tone="info">{model.state.totalCount}</Badge>
-        </Inline>
-
+        <Text variant="headingMedium">{model.title}</Text>
         <Text color="secondary">{model.subtitle}</Text>
       </Stack>
+
+      <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="md">
+        <Text color="secondary">{model.hero.title}</Text>
+        <Text variant="headingMedium">{model.hero.value}</Text>
+        <Text variant="bodySmall" color="secondary">
+          {model.hero.subtitle}
+        </Text>
+      </Surface>
+
+      <Inline gap="sm" wrap>
+        {model.summaries.map((summary) => (
+          <Surface
+            key={summary.label}
+            variant="secondary"
+            padding="md"
+            radius="lg"
+            border="default"
+            style={{ flexGrow: 1, flexBasis: "44%" }}
+          >
+            <Stack gap="xs">
+              <Text variant="label">{summary.label}</Text>
+              <Text variant="title">{summary.value}</Text>
+              <Text variant="bodySmall" color="secondary">
+                {summary.description}
+              </Text>
+            </Stack>
+          </Surface>
+        ))}
+      </Inline>
 
       {model.state.error ? (
         <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
@@ -52,6 +74,19 @@ export function ActivityScenario({
       ) : null}
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+        <Inline align="center" justify="space-between" gap="md">
+          <Stack gap="xs" style={{ flex: 1 }}>
+            <Text variant="title">History</Text>
+            <Text variant="bodySmall" color="secondary">
+              {model.state.visibleCount} visible of {model.state.totalCount}
+            </Text>
+          </Stack>
+
+          <Button variant="secondary" onPress={onRefresh}>
+            Refresh
+          </Button>
+        </Inline>
+
         <Inline gap="sm" wrap>
           {model.filters.map((filter) => (
             <FilterChip key={filter.key} filter={filter} onSelectFilter={onSelectFilter} />

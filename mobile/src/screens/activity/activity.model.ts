@@ -9,6 +9,12 @@ export type ActivityFilter = {
   selected: boolean;
 };
 
+export type ActivitySummary = {
+  label: string;
+  value: string;
+  description: string;
+};
+
 export type ActivityModelInput = {
   activity: ActivityItem[];
   selectedFilter: ActivityFilterKey;
@@ -20,6 +26,12 @@ export type ActivityModelInput = {
 export type ActivityModel = {
   title: string;
   subtitle: string;
+  hero: {
+    title: string;
+    value: string;
+    subtitle: string;
+  };
+  summaries: ActivitySummary[];
   filters: ActivityFilter[];
   visibleActivity: ActivityItem[];
   empty: {
@@ -65,6 +77,20 @@ function countForFilter(activity: ActivityItem[], filter: ActivityFilterKey) {
   return activity.filter((item) => matchesFilter(item, filter)).length;
 }
 
+function countXrp(activity: ActivityItem[]) {
+  return activity.reduce((total, item) => {
+    if (typeof item.xrpAmount !== "number") return total;
+
+    return total + item.xrpAmount;
+  }, 0);
+}
+
+function formatXrp(value: number) {
+  return `${value.toLocaleString(undefined, {
+    maximumFractionDigits: 6,
+  })} XRP`;
+}
+
 export function createActivityModel({
   activity,
   selectedFilter,
@@ -73,8 +99,12 @@ export function createActivityModel({
   error,
 }: ActivityModelInput): ActivityModel {
   const visibleActivity = activity.filter((item) => matchesFilter(item, selectedFilter));
+  const completedCount = countForFilter(activity, "completed");
+  const processingCount = countForFilter(activity, "processing");
+  const needsActionCount = countForFilter(activity, "needsAction");
+  const failedCount = countForFilter(activity, "failed");
 
-  const filters: Array<{ key: ActivityFilterKey; label: string }> = [
+  const filters: { key: ActivityFilterKey; label: string }[] = [
     {
       key: "all",
       label: "All",
@@ -99,7 +129,34 @@ export function createActivityModel({
 
   return {
     title: "Activity",
-    subtitle: "Track every conversion, payout, and required action in one place.",
+    subtitle: "Track conversions, payout movement, and actions that need attention.",
+    hero: {
+      title: "Total Conversions",
+      value: String(activity.length),
+      subtitle: refreshing ? "Refreshing activity…" : `${completedCount} completed`,
+    },
+    summaries: [
+      {
+        label: "Processing",
+        value: String(processingCount),
+        description: "Conversions still moving through the flow.",
+      },
+      {
+        label: "Needs Action",
+        value: String(needsActionCount),
+        description: "Items waiting for bank or verification steps.",
+      },
+      {
+        label: "Converted",
+        value: formatXrp(countXrp(activity)),
+        description: "XRP represented by loaded activity rows.",
+      },
+      {
+        label: "Failed",
+        value: String(failedCount),
+        description: "Items requiring review or retry.",
+      },
+    ],
     filters: filters.map((filter) => ({
       ...filter,
       count: countForFilter(activity, filter.key),

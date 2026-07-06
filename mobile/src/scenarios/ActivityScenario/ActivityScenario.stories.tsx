@@ -17,7 +17,7 @@ const activity: ActivityItem[] = [
     displaySubtitle: "Visa gift card converted successfully.",
     isTerminal: true,
     xrpAmount: 102.4,
-    updatedAt: "2026-07-03T18:04:00.000Z",
+    updatedAt: "Today, 9:41 AM",
   },
   {
     id: "activity-2",
@@ -27,7 +27,7 @@ const activity: ActivityItem[] = [
     displaySubtitle: "Your conversion is still processing.",
     isTerminal: false,
     xrpAmount: 41.2,
-    updatedAt: "2026-07-03T18:08:00.000Z",
+    updatedAt: "Today, 9:45 AM",
   },
   {
     id: "activity-3",
@@ -37,7 +37,7 @@ const activity: ActivityItem[] = [
     displaySubtitle: "Link a bank account to continue payout.",
     requiresBank: true,
     isTerminal: false,
-    updatedAt: "2026-07-03T18:10:00.000Z",
+    updatedAt: "Today, 9:50 AM",
   },
 ];
 
@@ -47,13 +47,13 @@ function ActivityListFixture() {
       {activity.map((item) => (
         <Surface
           key={item.id}
-          variant="elevated"
+          variant="secondary"
           padding="lg"
           radius="xl"
           border="default"
           gap="xs"
         >
-          <Text variant="title">{item.displayStatus}</Text>
+          <Text variant="label">{item.displayStatus}</Text>
           <Text color="secondary">{item.displaySubtitle}</Text>
         </Surface>
       ))}
@@ -164,7 +164,8 @@ export const VisualQA: Story = {
             "This intentionally long subtitle validates wrapping behavior for dense conversion activity rows and recovery states.",
           failureReason: "Provider declined the request.",
           isTerminal: true,
-          updatedAt: "2026-07-03T18:14:00.000Z",
+          xrpAmount: 8.44,
+          updatedAt: "Today, 10:14 AM",
         },
       ],
       selectedFilter: "all",
