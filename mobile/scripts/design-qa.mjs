@@ -179,7 +179,11 @@ const ssotContracts = [
   },
   {
     label: "Admin Tools SSOT",
-    files: ["app/(app)/admin/conversions/index.tsx", "src/screens/profile/profile.model.ts"],
+    files: [
+      "app/(app)/admin/conversions/index.tsx",
+      "src/screens/profile/profile.model.ts",
+      "src/scenarios/AdminToolsScenario/AdminToolsScenario.tsx",
+    ],
     required: [
       "Admin Tools",
       "Search Conversions",
@@ -187,8 +191,9 @@ const ssotContracts = [
       "Reconciliation",
       "System Health",
       "Developer",
+      "Profile → Developer",
     ],
-    forbidden: [],
+    forbidden: ["Hidden operational tools", "Long press version", "long press version"],
   },
 ];
 
