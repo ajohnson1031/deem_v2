@@ -14,7 +14,7 @@ const activity: ActivityItem[] = [
     conversionId: "conversion-1",
     status: "COMPLETED",
     displayStatus: "Completed",
-    displaySubtitle: "Visa gift card converted successfully.",
+    displaySubtitle: "Recent Visa conversion completed successfully.",
     isTerminal: true,
     xrpAmount: 102.4,
     updatedAt: "Today, 9:41 AM",
