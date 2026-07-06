@@ -23,6 +23,21 @@ export const Ready: Story = {
   },
 };
 
+export const Empty: Story = {
+  args: {
+    model: {
+      ...createCardsModel(),
+      inventory: [],
+      state: {
+        ...createCardsModel().state,
+        hasCards: false,
+      },
+    },
+    onAction: noop,
+    onRefresh: noop,
+  },
+};
+
 export const Loading: Story = {
   args: {
     model: createCardsModel({ loading: true }),
@@ -39,17 +54,9 @@ export const Error: Story = {
   },
 };
 
-export const Empty: Story = {
+export const Refreshing: Story = {
   args: {
-    model: {
-      ...createCardsModel(),
-      inventory: [],
-      inventorySubtitle: "No saved cards",
-      state: {
-        ...createCardsModel().state,
-        hasCards: false,
-      },
-    },
+    model: createCardsModel({ refreshing: true }),
     onAction: noop,
     onRefresh: noop,
   },
@@ -57,26 +64,7 @@ export const Empty: Story = {
 
 export const VisualQA: Story = {
   args: {
-    model: {
-      ...createCardsModel(),
-      subtitle:
-        "This intentionally long subtitle validates wrapping behavior across the saved gift-card inventory screen.",
-      inventorySubtitle: "3 saved cards with long metadata",
-      inventory: [
-        ...createCardsModel().inventory,
-        {
-          id: "long-store-card",
-          brand: "Very Long Store Gift Card Brand Name",
-          last4: "9999",
-          type: "STORE",
-          balanceLabel: "$999.99",
-          statusLabel: "Provider pending",
-          tone: "warn",
-          helper:
-            "This intentionally long helper validates wrapping behavior for card metadata and provider status copy.",
-        },
-      ],
-    },
+    model: createCardsModel(),
     onAction: noop,
     onRefresh: noop,
   },

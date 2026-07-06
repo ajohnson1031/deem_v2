@@ -1,19 +1,14 @@
-import { ActivityIndicator, Pressable } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 
-import { Badge, Button, EmptyState, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
+import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 
 import type { CardInventoryItem } from "@/src/screens/cards";
 import type { CardsScenarioProps } from "./CardsScenario.types";
 
-function typeLabel(card: CardInventoryItem) {
-  if (card.type === "OPEN_LOOP") return "Open loop";
-
-  return "Store card";
-}
+const cardBackground = "#0B1331";
+const cardBorder = "rgba(224, 242, 254, 0.16)";
 
 function AddIconButton({ label, onPress }: { label: string; onPress: () => void }) {
-  const theme = useTheme();
-
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,10 +20,10 @@ function AddIconButton({ label, onPress }: { label: string; onPress: () => void 
         borderRadius: 22,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: theme.colors.surface.secondary,
+        backgroundColor: "#FFFFFF",
         borderWidth: 1,
-        borderColor: theme.colors.border.default,
-        opacity: pressed ? theme.opacity.pressed : 1,
+        borderColor: "rgba(203, 213, 225, 0.72)",
+        opacity: pressed ? 0.72 : 1,
       })}
     >
       <Text variant="title" align="center">
@@ -38,31 +33,119 @@ function AddIconButton({ label, onPress }: { label: string; onPress: () => void 
   );
 }
 
-function SavedCard({ card }: { card: CardInventoryItem }) {
+function CardArtwork({ card }: { card: CardInventoryItem }) {
   return (
-    <Surface variant="elevated" padding="md" radius="xl" border="default" gap="sm">
-      <Inline align="center" justify="space-between" gap="md">
-        <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
-          <Surface variant="secondary" padding="md" radius="lg" border="default">
-            <Text variant="label">▣</Text>
-          </Surface>
-
-          <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-            <Text variant="label">{card.brand}</Text>
-            <Text variant="bodySmall" color="secondary">
-              {typeLabel(card)} • •••• {card.last4}
+    <Surface
+      variant="elevated"
+      padding="lg"
+      radius="xl"
+      border="default"
+      gap="lg"
+      style={{
+        backgroundColor: cardBackground,
+        borderColor: cardBorder,
+        minHeight: 96,
+      }}
+    >
+      <Inline align="flex-start" justify="space-between" gap="md">
+        <Stack gap="lg" style={{ flex: 1, minWidth: 0 }}>
+          <Stack gap="xs">
+            <Text variant="title" style={{ color: "#FFFFFF" }}>
+              {card.brand}
             </Text>
-            <Text variant="bodySmall" color="secondary">
-              {card.helper}
+            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.78)" }}>
+              •••• {card.last4}
             </Text>
           </Stack>
-        </Inline>
 
-        <Stack gap="xs" style={{ alignItems: "flex-end" }}>
-          <Text variant="label" align="right">
-            {card.balanceLabel}
+          <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.64)" }}>
+            {card.networkLabel}
           </Text>
-          <Badge tone={card.tone}>{card.statusLabel}</Badge>
+        </Stack>
+
+        <Stack gap="sm" style={{ alignItems: "flex-end" }}>
+          <Stack gap="xs" style={{ alignItems: "flex-end" }}>
+            <Text variant="title" align="right" style={{ color: "#FFFFFF" }}>
+              {card.balanceLabel}
+            </Text>
+            <Text variant="bodySmall" align="right" style={{ color: "rgba(224, 242, 254, 0.64)" }}>
+              {card.balanceCaption}
+            </Text>
+          </Stack>
+
+          {card.canConvert ? (
+            <Button variant="secondary" onPress={undefined}>
+              Convert
+            </Button>
+          ) : (
+            <Badge tone={card.tone}>{card.statusLabel}</Badge>
+          )}
+        </Stack>
+      </Inline>
+
+      <View
+        style={{
+          height: 1,
+          backgroundColor: "rgba(224, 242, 254, 0.08)",
+        }}
+      />
+    </Surface>
+  );
+}
+
+function SavedCard({
+  card,
+  convertLabel,
+  onConvert,
+}: {
+  card: CardInventoryItem;
+  convertLabel: string;
+  onConvert: () => void;
+}) {
+  return (
+    <Surface
+      variant="elevated"
+      padding="lg"
+      radius="xl"
+      border="default"
+      gap="lg"
+      style={{
+        backgroundColor: cardBackground,
+        borderColor: cardBorder,
+        minHeight: 108,
+      }}
+    >
+      <Inline align="flex-start" justify="space-between" gap="md">
+        <Stack gap="lg" style={{ flex: 1, minWidth: 0 }}>
+          <Stack gap="xs">
+            <Text variant="title" style={{ color: "#FFFFFF" }}>
+              {card.brand}
+            </Text>
+            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.78)" }}>
+              •••• {card.last4}
+            </Text>
+          </Stack>
+        </Stack>
+
+        <Stack gap="sm" style={{ alignItems: "flex-end" }}>
+          <Stack gap="xs" style={{ alignItems: "flex-end" }}>
+            <Text variant="title" align="right" style={{ color: "#FFFFFF" }}>
+              {card.balanceLabel}
+            </Text>
+            <Text variant="bodySmall" align="right" style={{ color: "rgba(224, 242, 254, 0.64)" }}>
+              {card.balanceCaption}
+            </Text>
+          </Stack>
+
+          {card.canConvert ? (
+            <Button variant="secondary" onPress={onConvert}>
+              {convertLabel}
+            </Button>
+          ) : (
+            <Text variant="label" color="error">
+              {card.statusLabel}
+            </Text>
+          )}
         </Stack>
       </Inline>
     </Surface>
@@ -73,10 +156,7 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
       <Inline align="center" justify="space-between" gap="md">
-        <Stack gap="xs" style={{ flex: 1 }}>
-          <Text variant="headingMedium">{model.title}</Text>
-          <Text color="secondary">{model.subtitle}</Text>
-        </Stack>
+        <Text variant="headingMedium">{model.title}</Text>
 
         <AddIconButton label={model.headerActionLabel} onPress={() => onAction("addCard")} />
       </Inline>
@@ -97,26 +177,16 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
           </Text>
         </Surface>
       ) : model.state.hasCards ? (
-        <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-          <Inline align="center" justify="space-between" gap="md">
-            <Stack gap="xs" style={{ flex: 1 }}>
-              <Text variant="title">{model.inventoryTitle}</Text>
-              <Text variant="bodySmall" color="secondary">
-                {model.inventorySubtitle}
-              </Text>
-            </Stack>
-
-            <Button variant="secondary" onPress={onRefresh}>
-              {model.refreshLabel}
-            </Button>
-          </Inline>
-
-          <Stack gap="md">
-            {model.inventory.map((card) => (
-              <SavedCard key={card.id} card={card} />
-            ))}
-          </Stack>
-        </Surface>
+        <Stack gap="md">
+          {model.inventory.map((card) => (
+            <SavedCard
+              key={card.id}
+              card={card}
+              convertLabel={model.convertLabel}
+              onConvert={() => onAction("convertCard", card)}
+            />
+          ))}
+        </Stack>
       ) : (
         <EmptyState
           title={model.empty.title}

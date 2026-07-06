@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ScrollableScreen } from "@/src/layout";
 import { APP_ROUTES } from "@/src/navigation";
 import { CardsScenario } from "@/src/scenarios";
-import { createCardsModel, type CardsActionKey } from "@/src/screens/cards";
+import { createCardsModel, type CardInventoryItem, type CardsActionKey } from "@/src/screens/cards";
 
 export default function CardsScreen() {
   const router = useRouter();
@@ -29,8 +29,13 @@ export default function CardsScreen() {
     }
   }
 
-  function onAction(action: CardsActionKey) {
+  function onAction(action: CardsActionKey, card?: CardInventoryItem) {
     if (action === "addCard") {
+      router.push(APP_ROUTES.addCard);
+      return;
+    }
+
+    if (action === "convertCard" && card?.canConvert) {
       router.push(APP_ROUTES.addCard);
     }
   }
