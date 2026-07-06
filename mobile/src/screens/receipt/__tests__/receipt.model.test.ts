@@ -46,6 +46,8 @@ describe("createReceiptModel", () => {
     expect(model.hero?.value).toBe("117.83 XRP");
     expect(model.hero?.subtitle).toBe("XRP received");
     expect(model.actions.shareLabel).toBe("Share Receipt");
+    expect(model.actions.shareHint).toBe("Copy a receipt summary you can save or send.");
+    expect(model.flags.receiptCopied).toBe(false);
 
     expect(model.detailsRows.map((row) => row.label)).toEqual([
       "From",
@@ -76,6 +78,11 @@ describe("createReceiptModel", () => {
 
     expect(model.detailsRows.find((row) => row.label === "To")?.value).toBe("XRP Wallet");
     expect(model.actions.shareLabel).toBe("Receipt Shared");
+    expect(model.actions.shareHint).toBe(
+      "A polished receipt summary was copied to your clipboard.",
+    );
+    expect(model.flags.receiptCopied).toBe(true);
+    expect(model.summary?.receiptCopied).toBe(true);
   });
 
   it("creates recovery state when receipt is unavailable", () => {

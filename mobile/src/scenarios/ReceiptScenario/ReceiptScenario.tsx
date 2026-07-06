@@ -96,7 +96,12 @@ export function ReceiptScenario({
 
           <ReceiptSection title={model.sections.detailsTitle} rows={model.detailsRows} />
 
-          <Button onPress={onShareReceipt}>{model.actions.shareLabel}</Button>
+          <Stack gap="xs">
+            <Button onPress={onShareReceipt}>{model.actions.shareLabel}</Button>
+            <Text variant="bodySmall" color="secondary" align="center">
+              {model.actions.shareHint}
+            </Text>
+          </Stack>
 
           <Inline gap="md" wrap>
             <Button variant="secondary" onPress={onHome} style={{ flexGrow: 1 }}>
