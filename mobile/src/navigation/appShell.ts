@@ -11,10 +11,10 @@ export type AppShellTab = {
 
 const BOTTOM_NAV_PATH_PATTERNS: Record<BottomNavDestinationKey, readonly string[]> = {
   home: ["/", "/(app)"],
-  cards: ["/cards", "/(app)/cards"],
-  addCard: ["/add-card", "/(app)/add-card"],
-  activity: ["/activity", "/(app)/activity"],
+  cards: ["/cards", "/(app)/cards", "/add-card", "/(app)/add-card"],
   wallet: ["/wallet", "/(app)/wallet"],
+  activity: ["/activity", "/(app)/activity"],
+  profile: ["/profile", "/(app)/profile"],
 };
 
 export function resolveActiveBottomNavKey(pathname: string): BottomNavDestinationKey {
@@ -24,16 +24,16 @@ export function resolveActiveBottomNavKey(pathname: string): BottomNavDestinatio
     return "cards";
   }
 
-  if (BOTTOM_NAV_PATH_PATTERNS.addCard.some((pattern) => normalizedPathname.startsWith(pattern))) {
-    return "addCard";
+  if (BOTTOM_NAV_PATH_PATTERNS.wallet.some((pattern) => normalizedPathname.startsWith(pattern))) {
+    return "wallet";
   }
 
   if (BOTTOM_NAV_PATH_PATTERNS.activity.some((pattern) => normalizedPathname.startsWith(pattern))) {
     return "activity";
   }
 
-  if (BOTTOM_NAV_PATH_PATTERNS.wallet.some((pattern) => normalizedPathname.startsWith(pattern))) {
-    return "wallet";
+  if (BOTTOM_NAV_PATH_PATTERNS.profile.some((pattern) => normalizedPathname.startsWith(pattern))) {
+    return "profile";
   }
 
   return "home";

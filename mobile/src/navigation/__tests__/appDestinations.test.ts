@@ -4,13 +4,13 @@ import { getDestinationByKey, PRIMARY_APP_DESTINATIONS } from "../appDestination
 import { APP_ROUTES } from "../routes";
 
 describe("app destinations", () => {
-  it("defines primary destinations for the future navigation shell", () => {
+  it("defines primary destinations for the approved navigation shell", () => {
     expect(PRIMARY_APP_DESTINATIONS.map((destination) => destination.key)).toEqual([
       "home",
       "cards",
-      "addCard",
-      "activity",
       "wallet",
+      "activity",
+      "profile",
       "admin",
     ]);
   });
@@ -23,6 +23,20 @@ describe("app destinations", () => {
         shortLabel: "Cards",
         route: APP_ROUTES.cards,
         iconName: "card",
+        section: "primary",
+        visibility: "authenticated",
+      }),
+    );
+  });
+
+  it("defines wallet as a primary authenticated destination", () => {
+    expect(getDestinationByKey("wallet")).toEqual(
+      expect.objectContaining({
+        key: "wallet",
+        label: "Wallet",
+        shortLabel: "Wallet",
+        route: APP_ROUTES.wallet,
+        iconName: "wallet",
         section: "primary",
         visibility: "authenticated",
       }),
@@ -43,18 +57,22 @@ describe("app destinations", () => {
     );
   });
 
-  it("defines wallet as a primary authenticated destination", () => {
-    expect(getDestinationByKey("wallet")).toEqual(
+  it("defines profile as a primary authenticated destination", () => {
+    expect(getDestinationByKey("profile")).toEqual(
       expect.objectContaining({
-        key: "wallet",
-        label: "Wallet",
-        shortLabel: "Wallet",
-        route: APP_ROUTES.wallet,
-        iconName: "wallet",
+        key: "profile",
+        label: "Profile",
+        shortLabel: "Profile",
+        route: APP_ROUTES.profile,
+        iconName: "profile",
         section: "primary",
         visibility: "authenticated",
       }),
     );
+  });
+
+  it("does not expose add card as a primary destination", () => {
+    expect(getDestinationByKey("addCard")).toBeNull();
   });
 
   it("marks admin destination as admin-only", () => {

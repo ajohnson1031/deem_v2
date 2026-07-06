@@ -3,9 +3,9 @@ import type { AppDestination, BottomNavDestinationKey } from "./navigation.types
 export const BOTTOM_NAV_DESTINATION_KEYS = [
   "home",
   "cards",
-  "addCard",
-  "activity",
   "wallet",
+  "activity",
+  "profile",
 ] as const satisfies readonly BottomNavDestinationKey[];
 
 export function isBottomNavDestinationKey(key: string): key is BottomNavDestinationKey {
@@ -26,6 +26,7 @@ export function bottomNavIconFor(iconName: string) {
   if (iconName === "shield" || iconName === "security") return "◇";
   if (iconName === "activity") return "↻";
   if (iconName === "wallet") return "◎";
+  if (iconName === "profile") return "○";
 
   return "•";
 }
