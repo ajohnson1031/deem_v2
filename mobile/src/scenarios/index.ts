@@ -4,6 +4,7 @@ export * from "./BankLinkScenario";
 export * from "./CardsScenario";
 export * from "./ConversionDetailScenario";
 export * from "./HomeScenario";
+export * from "./ProfileScenario";
 export * from "./QuoteConfirmScenario";
 export * from "./QuoteScenario";
 export * from "./ReceiptScenario";
