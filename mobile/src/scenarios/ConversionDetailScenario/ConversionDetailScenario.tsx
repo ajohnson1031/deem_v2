@@ -2,12 +2,14 @@ import {
   ConversionHeroCard,
   ConversionStateCard,
   GroupedTimelineList,
-  MostRecentUpdateCard,
   StepRow,
 } from "@/src/features/conversions";
 
 import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
-import type { ConversionDetailBanner } from "@/src/screens/conversionDetail";
+import type {
+  ConversionDetailBanner,
+  ConversionDetailSummaryRow,
+} from "@/src/screens/conversionDetail";
 
 import type { ConversionDetailScenarioProps } from "./ConversionDetailScenario.types";
 
@@ -35,6 +37,25 @@ function Banner({ banner }: { banner: ConversionDetailBanner }) {
   );
 }
 
+function DetailRow({ row }: { row: ConversionDetailSummaryRow }) {
+  return (
+    <Inline align="flex-start" justify="space-between" gap="md">
+      <Stack gap="xs" style={{ flex: 1 }}>
+        <Text variant="label">{row.label}</Text>
+        {row.helper ? (
+          <Text variant="bodySmall" color="secondary">
+            {row.helper}
+          </Text>
+        ) : null}
+      </Stack>
+
+      <Text variant="label" align="right" style={{ flex: 1 }}>
+        {row.value}
+      </Text>
+    </Inline>
+  );
+}
+
 export function ConversionDetailScenario({
   model,
   onRefresh,
@@ -43,9 +64,26 @@ export function ConversionDetailScenario({
   onLinkBank,
   onViewReceipt,
 }: ConversionDetailScenarioProps) {
+  function onPrimaryAction() {
+    if (model.actions.canShowReceipt) {
+      onViewReceipt();
+      return;
+    }
+
+    if (model.actions.canLinkBank) {
+      onLinkBank();
+      return;
+    }
+
+    onRefresh();
+  }
+
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
-      <Text variant="headingMedium">{model.title}</Text>
+      <Stack gap="xs">
+        <Text variant="headingMedium">{model.title}</Text>
+        <Text color="secondary">{model.subtitle}</Text>
+      </Stack>
 
       {model.banners.map((banner) => (
         <Banner key={`${banner.title}-${banner.message}`} banner={banner} />
@@ -82,6 +120,26 @@ export function ConversionDetailScenario({
       {model.flags.hasRenderableConversion ? (
         <>
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+            <Text variant="title">{model.sections.summaryTitle}</Text>
+
+            <Stack gap="md">
+              {model.summaryRows.map((row) => (
+                <DetailRow key={row.label} row={row} />
+              ))}
+            </Stack>
+          </Surface>
+
+          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+            <Text variant="title">{model.sections.payoutTitle}</Text>
+
+            <Stack gap="md">
+              {model.payoutRows.map((row) => (
+                <DetailRow key={row.label} row={row} />
+              ))}
+            </Stack>
+          </Surface>
+
+          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
             <Stack gap="xs">
               <Text variant="title">{model.sections.stepsTitle}</Text>
               <Text color="secondary">{model.sections.stepsDescription}</Text>
@@ -94,8 +152,6 @@ export function ConversionDetailScenario({
             </Stack>
           </Surface>
 
-          {model.mostRecentEvent ? <MostRecentUpdateCard event={model.mostRecentEvent} /> : null}
-
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
             <Stack gap="xs">
               <Text variant="title">{model.sections.updatesTitle}</Text>
@@ -105,7 +161,15 @@ export function ConversionDetailScenario({
             <GroupedTimelineList timeline={model.timeline} />
           </Surface>
 
-          {model.actions.canShowDone ? <Button onPress={onViewReceipt}>Done</Button> : null}
+          <Inline gap="md" wrap>
+            <Button onPress={onPrimaryAction} style={{ flexGrow: 1 }}>
+              {model.actions.primaryLabel}
+            </Button>
+
+            <Button variant="secondary" onPress={onStartAnother} style={{ flexGrow: 1 }}>
+              {model.actions.secondaryLabel}
+            </Button>
+          </Inline>
         </>
       ) : null}
     </Stack>
