@@ -89,9 +89,45 @@ describe("createHomeModel", () => {
     expect(model.recentConversion?.title).toBe("Visa Gift Card");
     expect(model.recentConversion?.statusLabel).toBe("Completed");
     expect(model.recentConversion?.timestampLabel).not.toBe("2026-07-06T11:16:57.189Z");
-    expect(model.inProgressConversion?.title).toBe("Amazon eGift Card");
+    expect(model.inProgressConversion?.title).toBe("Amazon Egift Card");
     expect(model.inProgressConversion?.statusLabel).toBe("Processing");
     expect(model.inProgressConversion?.timestampLabel).toBe("ETA 12m");
+  });
+
+  it("polishes generic backend-shaped recent conversion copy", () => {
+    const model = createHomeModel({
+      wallet: {
+        id: "empty-wallet",
+        xrp: 0,
+        xrpDrops: 0,
+      },
+      activity: [
+        {
+          id: "activity-cashout",
+          conversionId: "conversion-cashout",
+          title: "Conversion",
+          status: "COMPLETED",
+          displayStatus: "Completed",
+          displaySubtitle: "Cashout complete",
+          isTerminal: true,
+          netAmount: { cents: 2301, currency: "USD" },
+          updatedAt: "2026-07-06T11:16:57.189Z",
+        },
+      ],
+      banks: [],
+      token: "token",
+      userId: "kk01",
+      kycStatus: "VERIFIED",
+      apiBaseUrl: "http://localhost:3000",
+      loading: false,
+      signingOut: false,
+      now: new Date("2026-06-19T18:00:00"),
+    });
+
+    expect(model.recentConversion?.title).toBe("Gift Card Conversion");
+    expect(model.recentConversion?.subtitle).toBe("Cash-out complete");
+    expect(model.recentConversion?.amountLabel).toBe("$23.01");
+    expect(model.recentConversion?.timestampLabel).not.toBe("2026-07-06T11:16:57.189Z");
   });
 
   it("uses mock-safe display values when wallet is unavailable", () => {
