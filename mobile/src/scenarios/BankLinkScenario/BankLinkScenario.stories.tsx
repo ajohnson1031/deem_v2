@@ -7,7 +7,7 @@ import { BankLinkScenario } from "./BankLinkScenario";
 const noop = () => undefined;
 
 const meta = {
-  title: "Scenarios/BankLink",
+  title: "Scenarios/Bank Link",
   component: BankLinkScenario,
 } satisfies Meta<typeof BankLinkScenario>;
 
@@ -20,7 +20,7 @@ export const Ready: Story = {
     model: createBankLinkModel({
       conversionId: null,
       returnToQuote: null,
-      linkToken: "link_mock_123456789",
+      linkToken: "mock-link-token-123",
       loadingStart: false,
       loadingComplete: false,
       completed: false,
@@ -30,12 +30,12 @@ export const Ready: Story = {
   },
 };
 
-export const ReturningToQuote: Story = {
+export const ReturnToQuote: Story = {
   args: {
     model: createBankLinkModel({
       conversionId: null,
       returnToQuote: "1",
-      linkToken: "link_quote_return_123456789",
+      linkToken: "quote-link-token-123",
       loadingStart: false,
       loadingComplete: false,
       completed: false,
@@ -45,12 +45,12 @@ export const ReturningToQuote: Story = {
   },
 };
 
-export const ResumePayout: Story = {
+export const ConversionPaused: Story = {
   args: {
     model: createBankLinkModel({
       conversionId: "conversion-123",
       returnToQuote: null,
-      linkToken: "link_resume_payout_123456789",
+      linkToken: "conversion-link-token-123",
       loadingStart: false,
       loadingComplete: false,
       completed: false,
@@ -75,12 +75,12 @@ export const Loading: Story = {
   },
 };
 
-export const Completing: Story = {
+export const Linking: Story = {
   args: {
     model: createBankLinkModel({
       conversionId: "conversion-123",
       returnToQuote: null,
-      linkToken: "link_resume_payout_123456789",
+      linkToken: "conversion-link-token-123",
       loadingStart: false,
       loadingComplete: true,
       completed: false,
@@ -93,9 +93,9 @@ export const Completing: Story = {
 export const Completed: Story = {
   args: {
     model: createBankLinkModel({
-      conversionId: "conversion-123",
-      returnToQuote: null,
-      linkToken: "link_resume_payout_123456789",
+      conversionId: null,
+      returnToQuote: "1",
+      linkToken: "quote-link-token-123",
       loadingStart: false,
       loadingComplete: false,
       completed: true,
@@ -107,14 +107,24 @@ export const Completed: Story = {
 
 export const Error: Story = {
   args: {
-    model: createBankLinkModel({
-      conversionId: null,
-      returnToQuote: null,
-      linkToken: null,
-      loadingStart: false,
-      loadingComplete: false,
-      completed: false,
-    }),
+    model: {
+      ...createBankLinkModel({
+        conversionId: null,
+        returnToQuote: null,
+        linkToken: null,
+        loadingStart: false,
+        loadingComplete: false,
+        completed: false,
+      }),
+      subtitle: "Unable to request a bank-link token. Please try again.",
+      banners: [
+        {
+          title: "Link start failed",
+          message: "The bank-link provider did not return a token.",
+          tone: "error",
+        },
+      ],
+    },
     onComplete: noop,
     onCancel: noop,
   },
@@ -123,13 +133,12 @@ export const Error: Story = {
 export const VisualQA: Story = {
   args: {
     model: createBankLinkModel({
-      conversionId: "conversion-with-a-very-long-id-for-layout-validation",
+      conversionId: "conversion-with-a-very-long-identifier-for-layout-validation-1234567890",
       returnToQuote: null,
-      linkToken:
-        "link_token_with_a_very_long_value_for_wrapping_and_mobile_layout_validation_1234567890",
+      linkToken: "mock-provider-link-token-with-a-long-value-for-wrapping-validation-1234567890",
       loadingStart: false,
       loadingComplete: false,
-      completed: true,
+      completed: false,
     }),
     onComplete: noop,
     onCancel: noop,

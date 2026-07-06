@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Alert, View } from "react-native";
 
 import { completeBankLink, createPayout, startBankLink } from "@/src/api";
+import { ScrollableScreen } from "@/src/layout";
 import { getAppErrorCopy } from "@/src/lib/errors";
 import { BankLinkScenario } from "@/src/scenarios";
 import { createBankLinkModel } from "@/src/screens/bankLink";
@@ -134,7 +135,9 @@ export default function LinkBankScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <BankLinkScenario model={model} onComplete={onComplete} onCancel={() => router.back()} />
+      <ScrollableScreen>
+        <BankLinkScenario model={model} onComplete={onComplete} onCancel={() => router.back()} />
+      </ScrollableScreen>
     </View>
   );
 }
