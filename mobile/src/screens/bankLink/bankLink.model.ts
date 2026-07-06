@@ -1,4 +1,4 @@
-import { getBankResumeContext, getBankResumeCopy } from "@/src/features/conversions";
+import { getBankResumeContext, getBankResumeCopy } from "@/src/features/conversions/bankResume";
 
 export type BankLinkBannerTone = "success" | "warning" | "error" | "info";
 
