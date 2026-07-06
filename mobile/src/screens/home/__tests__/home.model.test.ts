@@ -58,7 +58,7 @@ describe("getDisplayName", () => {
 });
 
 describe("createHomeModel", () => {
-  it("creates the SSOT home contract", () => {
+  it("creates the SSOT home contract with a funded wallet", () => {
     const model = createHomeModel({
       wallet,
       activity,
@@ -76,7 +76,10 @@ describe("createHomeModel", () => {
     expect(model.greeting.title).toBe("Aaron");
     expect(model.greeting.avatarLabel).toBe("AA");
     expect(model.balance.label).toBe("Total Balance");
+    expect(model.balance.fiatValue).toBe("$382.09");
     expect(model.balance.cryptoValue).toBe("145.28 XRP");
+    expect(model.balance.subtitle).toBe("145,280,000 drops");
+    expect(model.balance.trendLabel).toBe("XRP balance");
     expect(model.quickActions.map((action) => action.label)).toEqual([
       "Add Card",
       "Convert",
@@ -91,9 +94,36 @@ describe("createHomeModel", () => {
     expect(model.inProgressConversion?.timestampLabel).toBe("ETA 12m");
   });
 
-  it("uses polished fallback when user id is too short to be a useful display name", () => {
+  it("uses mock-safe display values when wallet is unavailable", () => {
     const model = createHomeModel({
-      wallet,
+      wallet: null,
+      activity: [],
+      banks: [],
+      token: null,
+      userId: null,
+      kycStatus: null,
+      apiBaseUrl: "http://localhost:3000",
+      loading: false,
+      signingOut: false,
+      now: new Date("2026-06-19T09:00:00"),
+    });
+
+    expect(model.greeting.title).toBe("Aaron");
+    expect(model.balance.fiatValue).toBe("$382.44");
+    expect(model.balance.cryptoValue).toBe("14.28 XRP");
+    expect(model.balance.subtitle).toBe("Ready for your first conversion");
+    expect(model.balance.trendLabel).toBe("Estimated starting balance");
+    expect(model.recentConversion).toBeNull();
+    expect(model.inProgressConversion).toBeNull();
+  });
+
+  it("uses mock-safe display values when wallet exists but is empty", () => {
+    const model = createHomeModel({
+      wallet: {
+        id: "empty-wallet",
+        xrp: 0,
+        xrpDrops: 0,
+      },
       activity: [],
       banks: [],
       token: "token",
@@ -108,6 +138,10 @@ describe("createHomeModel", () => {
     expect(model.greeting.eyebrow).toBe("Good evening,");
     expect(model.greeting.title).toBe("Aaron");
     expect(model.greeting.avatarLabel).toBe("AA");
+    expect(model.balance.fiatValue).toBe("$382.44");
+    expect(model.balance.cryptoValue).toBe("14.28 XRP");
+    expect(model.balance.subtitle).toBe("Ready for your first conversion");
+    expect(model.balance.trendLabel).toBe("Estimated starting balance");
   });
 
   it("uses polished first name when user id is an email", () => {
@@ -125,25 +159,5 @@ describe("createHomeModel", () => {
     });
 
     expect(model.greeting.title).toBe("Aaron");
-  });
-
-  it("falls back to mock display values when wallet is unavailable", () => {
-    const model = createHomeModel({
-      wallet: null,
-      activity: [],
-      banks: [],
-      token: null,
-      userId: null,
-      kycStatus: null,
-      apiBaseUrl: "http://localhost:3000",
-      loading: false,
-      signingOut: false,
-      now: new Date("2026-06-19T09:00:00"),
-    });
-
-    expect(model.greeting.title).toBe("Aaron");
-    expect(model.balance.fiatValue).toBe("$382.44");
-    expect(model.recentConversion).toBeNull();
-    expect(model.inProgressConversion).toBeNull();
   });
 });

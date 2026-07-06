@@ -61,26 +61,32 @@ export type HomeModel = {
   signingOut: boolean;
 };
 
-function formatDrops(drops?: number) {
-  if (typeof drops !== "number") return "Drops unavailable";
-
-  return `${drops.toLocaleString()} drops`;
-}
-
 function normalizeXrp(wallet: WalletDto | null) {
   const rawXrp = typeof wallet?.xrp === "string" ? Number(wallet.xrp) : wallet?.xrp;
 
   return typeof rawXrp === "number" && Number.isFinite(rawXrp) ? rawXrp : null;
 }
 
-function formatXrpAmount(value?: number | string | null) {
-  const rawValue = typeof value === "string" ? Number(value) : value;
+function hasFundedWallet(wallet: WalletDto | null) {
+  const xrp = normalizeXrp(wallet);
 
-  if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) {
-    return "0.00 XRP";
+  return typeof xrp === "number" && xrp > 0;
+}
+
+function formatDrops(wallet: WalletDto | null) {
+  if (!hasFundedWallet(wallet)) return "Ready for your first conversion";
+
+  return `${wallet?.xrpDrops?.toLocaleString() ?? "0"} drops`;
+}
+
+function formatXrpAmount(wallet: WalletDto | null) {
+  const rawXrp = normalizeXrp(wallet);
+
+  if (typeof rawXrp !== "number" || rawXrp <= 0) {
+    return "14.28 XRP";
   }
 
-  return `${rawValue.toLocaleString(undefined, {
+  return `${rawXrp.toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 6,
   })} XRP`;
@@ -89,7 +95,7 @@ function formatXrpAmount(value?: number | string | null) {
 function formatUsdFromXrp(wallet: WalletDto | null) {
   const rawXrp = normalizeXrp(wallet);
 
-  if (typeof rawXrp !== "number") {
+  if (typeof rawXrp !== "number" || rawXrp <= 0) {
     return "$382.44";
   }
 
@@ -218,9 +224,9 @@ export function createHomeModel({
     balance: {
       label: "Total Balance",
       fiatValue: formatUsdFromXrp(wallet),
-      cryptoValue: formatXrpAmount(wallet?.xrp ?? null),
-      subtitle: formatDrops(wallet?.xrpDrops),
-      trendLabel: "XRP balance",
+      cryptoValue: formatXrpAmount(wallet),
+      subtitle: formatDrops(wallet),
+      trendLabel: hasFundedWallet(wallet) ? "XRP balance" : "Estimated starting balance",
     },
     quickActions: [
       {
