@@ -58,7 +58,7 @@ export const EnabledTools: Story = {
     tools: tools.map((tool) => ({
       ...tool,
       disabled: false,
-      value: tool.key === "search" ? "Open" : "Open",
+      value: "Open",
     })),
     onBack: noop,
     onDone: noop,

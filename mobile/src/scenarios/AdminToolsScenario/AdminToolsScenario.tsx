@@ -78,7 +78,7 @@ export function AdminToolsScenario({ tools, onBack, onDone, onOpenTool }: AdminT
           </Text>
 
           <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
-            Hidden operational tools for conversion search, event diagnostics, reconciliation, and
+            Secondary developer tools for conversion search, event diagnostics, reconciliation, and
             system health.
           </Text>
         </Stack>
@@ -91,9 +91,9 @@ export function AdminToolsScenario({ tools, onBack, onDone, onOpenTool }: AdminT
       </Surface>
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
-        <Text variant="title">Access hint</Text>
+        <Text variant="title">Access path</Text>
         <Text variant="bodySmall" color="secondary">
-          Long press version 5 times to access.
+          Available from Profile → Developer.
         </Text>
       </Surface>
 
