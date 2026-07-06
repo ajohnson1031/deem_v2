@@ -4,7 +4,6 @@ import { Alert, ScrollView, View } from "react-native";
 
 import { createConversion, createQuote, getBankAccounts } from "@/src/api";
 import {
-  QuoteSummaryCard,
   centsFromUsdString,
   usdStringFromCents,
   validateQuoteRequest,
@@ -204,16 +203,6 @@ export default function QuoteConfirmScreen() {
       >
         <QuoteConfirmScenario
           model={model}
-          quoteSummary={
-            quote ? (
-              <QuoteSummaryCard
-                quote={quote}
-                fallbackInputCents={amountCents}
-                loading={loadingConvert}
-                onConfirm={onConfirm}
-              />
-            ) : null
-          }
           onChangeAmount={(text) => {
             setAmountUsd(text);
             setQuote(null);
