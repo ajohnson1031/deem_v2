@@ -11,10 +11,30 @@ export type AppShellTab = {
 
 const BOTTOM_NAV_PATH_PATTERNS: Record<BottomNavDestinationKey, readonly string[]> = {
   home: ["/", "/(app)"],
-  cards: ["/cards", "/(app)/cards", "/add-card", "/(app)/add-card"],
-  wallet: ["/wallet", "/(app)/wallet"],
+  cards: [
+    "/cards",
+    "/(app)/cards",
+    "/add-card",
+    "/(app)/add-card",
+    "/quote-confirm",
+    "/(app)/quote-confirm",
+    "/confirm-conversion",
+    "/(app)/confirm-conversion",
+    "/conversions",
+    "/(app)/conversions",
+    "/receipt",
+    "/(app)/receipt",
+  ],
+  wallet: ["/wallet", "/(app)/wallet", "/withdraw", "/(app)/withdraw"],
   activity: ["/activity", "/(app)/activity"],
-  profile: ["/profile", "/(app)/profile"],
+  profile: [
+    "/profile",
+    "/(app)/profile",
+    "/admin",
+    "/(app)/admin",
+    "/developer",
+    "/(app)/developer",
+  ],
 };
 
 export function resolveActiveBottomNavKey(pathname: string): BottomNavDestinationKey {
