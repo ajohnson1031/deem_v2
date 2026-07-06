@@ -1,93 +1,52 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { Button, EmptyState, Stack, Surface, Text } from "@/src/design";
+import { Stack, Surface, Text } from "@/src/design";
+import type { ActivityItem } from "@/src/lib/contracts";
+import { createHomeModel } from "@/src/screens/home";
 
-import type { HomeModel } from "@/src/screens/home";
 import { HomeScenario } from "./HomeScenario";
 
 const noop = () => undefined;
 
-const baseModel: HomeModel = {
-  wallet: {
-    title: "Wallet balance",
-    fiatValue: "$382.44",
-    cryptoValue: "145.28 XRP",
-    subtitle: "145,280,000 drops",
-    trendLabel: "XRP balance",
+const activity: ActivityItem[] = [
+  {
+    id: "activity-1",
+    conversionId: "conversion-1",
+    status: "COMPLETED",
+    displayStatus: "Completed",
+    displaySubtitle: "Visa gift card converted successfully.",
+    isTerminal: true,
+    xrpAmount: 102.4,
+    updatedAt: "Today, 9:41 AM",
   },
-  quickActions: [
-    {
-      key: "addCard",
-      label: "Add Card",
-      description: "Register a new gift card.",
-    },
-    {
-      key: "refresh",
-      label: "Refresh",
-      description: "Sync wallet and activity.",
-    },
-  ],
-  recentConversion: {
-    id: "conversion-1",
-    title: "Visa Gift Card",
-    subtitle: "•••• 1234",
-    amountLabel: "102.4 XRP",
-    statusLabel: "Completed",
-    tone: "success",
-    timestampLabel: "Today, 9:41 AM",
+  {
+    id: "activity-2",
+    conversionId: "conversion-2",
+    status: "PROCESSING",
+    displayStatus: "Processing",
+    displaySubtitle: "Amazon card conversion in progress.",
+    isTerminal: false,
+    xrpAmount: 41.2,
+    updatedAt: "ETA 12m",
   },
-  inProgressConversion: {
-    id: "conversion-2",
-    title: "Amazon eGift Card",
-    subtitle: "•••• 5678",
-    amountLabel: "41.2 XRP",
-    statusLabel: "Processing",
-    tone: "processing",
-    timestampLabel: "ETA 2m",
-  },
-  activityCount: 2,
-  devStatus: [
-    {
-      label: "API",
-      value: "http://localhost:3000",
-    },
-    {
-      label: "Authenticated",
-      value: "Yes",
-    },
-    {
-      label: "User ID",
-      value: "demo-user",
-    },
-    {
-      label: "KYC Status",
-      value: "VERIFIED",
-    },
-    {
-      label: "Linked Banks",
-      value: "1",
-    },
-    {
-      label: "Activity Items",
-      value: "2",
-    },
-  ],
-  loading: false,
-  signingOut: false,
-};
+];
 
-function ActivityList() {
+function ActivityListFixture() {
   return (
     <Stack gap="md">
-      <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="xs">
-        <Text variant="title">Visa Gift Card</Text>
-        <Text color="secondary">Completed • +102.4 XRP</Text>
-      </Surface>
-
-      <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="xs">
-        <Text variant="title">Amazon eGift Card</Text>
-        <Text color="secondary">Processing • +41.2 XRP</Text>
-      </Surface>
+      {activity.map((item) => (
+        <Surface
+          key={item.id}
+          variant="secondary"
+          padding="lg"
+          radius="xl"
+          border="default"
+          gap="xs"
+        >
+          <Text variant="label">{item.displayStatus}</Text>
+          <Text color="secondary">{item.displaySubtitle}</Text>
+        </Surface>
+      ))}
     </Stack>
   );
 }
@@ -103,24 +62,23 @@ type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {
   args: {
-    model: baseModel,
-    activityList: <ActivityList />,
-    onAddCard: noop,
-    onRefresh: noop,
-    onOpenAdmin: noop,
-    onSignOut: noop,
-  },
-};
-
-export const Loading: Story = {
-  args: {
-    model: {
-      ...baseModel,
-      loading: true,
-      activityCount: 0,
-    },
-    activityList: null,
-    onAddCard: noop,
+    model: createHomeModel({
+      wallet: {
+        id: "wallet-1",
+        xrp: 145.28,
+        xrpDrops: 145280000,
+      },
+      activity,
+      banks: [{ id: "bank-1", displayLabel: "Chase Checking" }],
+      token: "token",
+      userId: "aaron",
+      kycStatus: "VERIFIED",
+      apiBaseUrl: "http://localhost:3000",
+      loading: false,
+      signingOut: false,
+    }),
+    activityList: <ActivityListFixture />,
+    onQuickAction: noop,
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,
@@ -129,21 +87,40 @@ export const Loading: Story = {
 
 export const Empty: Story = {
   args: {
-    model: {
-      ...baseModel,
-      recentConversion: null,
-      inProgressConversion: null,
-      activityCount: 0,
+    model: createHomeModel({
+      wallet: null,
+      activity: [],
+      banks: [],
+      token: "token",
+      userId: "aaron",
+      kycStatus: null,
+      apiBaseUrl: "http://localhost:3000",
       loading: false,
-    },
-    activityList: (
-      <EmptyState
-        title="No activity yet"
-        description="Add a gift card to start your first conversion."
-        action={<Button>Add Card</Button>}
-      />
-    ),
-    onAddCard: noop,
+      signingOut: false,
+    }),
+    activityList: null,
+    onQuickAction: noop,
+    onRefresh: noop,
+    onOpenAdmin: noop,
+    onSignOut: noop,
+  },
+};
+
+export const Loading: Story = {
+  args: {
+    model: createHomeModel({
+      wallet: null,
+      activity: [],
+      banks: [],
+      token: "token",
+      userId: "aaron",
+      kycStatus: null,
+      apiBaseUrl: "http://localhost:3000",
+      loading: true,
+      signingOut: false,
+    }),
+    activityList: null,
+    onQuickAction: noop,
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,
@@ -152,12 +129,20 @@ export const Empty: Story = {
 
 export const Error: Story = {
   args: {
-    model: {
-      ...baseModel,
+    model: createHomeModel({
+      wallet: null,
+      activity,
+      banks: [],
+      token: "token",
+      userId: "aaron",
+      kycStatus: null,
+      apiBaseUrl: "http://localhost:3000",
       loadError: "Unable to load account data.",
-    },
-    activityList: <ActivityList />,
-    onAddCard: noop,
+      loading: false,
+      signingOut: false,
+    }),
+    activityList: <ActivityListFixture />,
+    onQuickAction: noop,
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,
@@ -166,36 +151,23 @@ export const Error: Story = {
 
 export const VisualQA: Story = {
   args: {
-    model: {
-      ...baseModel,
+    model: createHomeModel({
       wallet: {
-        title: "Wallet balance",
-        fiatValue: "$999,999.99",
-        cryptoValue: "17,941.56996 XRP",
-        subtitle: "17,941,569,960 drops",
-        trendLabel: "Large XRP balance validation",
+        id: "wallet-long",
+        xrp: 17941.569969,
+        xrpDrops: 17941569969,
       },
-      recentConversion: {
-        id: "long-conversion-1",
-        title: "Extremely Long Visa Gift Card Conversion Title",
-        subtitle: "Card ending in •••• 1234 with a long provider subtitle",
-        amountLabel: "17,941.56996 XRP",
-        statusLabel: "Completed",
-        tone: "success",
-        timestampLabel: "Today, 9:41 AM",
-      },
-      inProgressConversion: {
-        id: "long-conversion-2",
-        title: "Amazon eGift Card Conversion Waiting For Provider Acknowledgement",
-        subtitle: "Provider reconciliation, value exchange, and payout finalization in progress",
-        amountLabel: "41.234567 XRP",
-        statusLabel: "Processing",
-        tone: "processing",
-        timestampLabel: "ETA 12m",
-      },
-    },
-    activityList: <ActivityList />,
-    onAddCard: noop,
+      activity,
+      banks: [{ id: "bank-1", displayLabel: "Chase Checking" }],
+      token: "token",
+      userId: "aaron.with.a.very.long.identifier",
+      kycStatus: "VERIFIED",
+      apiBaseUrl: "http://localhost:3000/with/a/very/long/path",
+      loading: false,
+      signingOut: true,
+    }),
+    activityList: <ActivityListFixture />,
+    onQuickAction: noop,
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,

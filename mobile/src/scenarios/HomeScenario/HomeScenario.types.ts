@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 
-import type { HomeModel } from "@/src/screens/home";
+import type { HomeModel, HomeQuickActionKey } from "@/src/screens/home";
 
 export type HomeScenarioProps = {
   model: HomeModel;
 
   activityList: ReactNode;
 
-  onAddCard: () => void;
+  onQuickAction: (action: HomeQuickActionKey) => void;
   onRefresh: () => void;
   onOpenAdmin: () => void;
   onSignOut: () => void;

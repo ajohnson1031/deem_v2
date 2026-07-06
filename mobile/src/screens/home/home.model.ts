@@ -1,7 +1,7 @@
 import { formatXrp } from "@/src/features/activity";
 import type { ActivityItem, BankAccountDto, WalletDto } from "@/src/lib/contracts";
 
-export type HomeQuickActionKey = "addCard" | "refresh" | "admin" | "signOut";
+export type HomeQuickActionKey = "addCard" | "cards" | "wallet" | "scan";
 
 export type HomeQuickAction = {
   key: HomeQuickActionKey;
@@ -38,8 +38,13 @@ export type HomeModelInput = {
 };
 
 export type HomeModel = {
-  wallet: {
+  greeting: {
+    eyebrow: string;
     title: string;
+    avatarLabel: string;
+  };
+  balance: {
+    label: string;
     fiatValue: string;
     cryptoValue: string;
     subtitle: string;
@@ -61,13 +66,47 @@ function formatDrops(drops?: number) {
   return `${drops.toLocaleString()} drops`;
 }
 
+function formatUsdFromXrp(wallet: WalletDto | null) {
+  const rawXrp = typeof wallet?.xrp === "string" ? Number(wallet.xrp) : wallet?.xrp;
+
+  if (typeof rawXrp !== "number" || !Number.isFinite(rawXrp)) {
+    return "$382.44";
+  }
+
+  return `$${(rawXrp * 2.63).toFixed(2)}`;
+}
+
+function getAvatarLabel(userId?: string | null) {
+  if (!userId) return "A";
+
+  const cleaned = userId.replace(/[^a-zA-Z0-9]/g, " ").trim();
+
+  if (!cleaned) return "A";
+
+  return cleaned.slice(0, 2).toUpperCase();
+}
+
+function getDisplayName(userId?: string | null) {
+  if (!userId) return "Aaron";
+
+  if (userId.includes("@")) return userId.split("@")[0];
+
+  const cleaned = userId.replace(/[._-]/g, " ").trim();
+
+  if (!cleaned) return "Aaron";
+
+  const first = cleaned.split(/\s+/)[0];
+
+  return first ? first[0].toUpperCase() + first.slice(1) : "Aaron";
+}
+
 function getActivityId(item: ActivityItem) {
   return item.conversionId ?? item.id;
 }
 
 function formatActivityAmount(item: ActivityItem) {
   if (typeof item.xrpAmount === "number") {
-    return `${item.xrpAmount.toLocaleString(undefined, {
+    return `+${item.xrpAmount.toLocaleString(undefined, {
       maximumFractionDigits: 6,
     })} XRP`;
   }
@@ -97,12 +136,11 @@ function getActivityTone(item: ActivityItem): HomeConversionPreview["tone"] {
 
 function mapActivityPreview(item: ActivityItem): HomeConversionPreview {
   const tone = getActivityTone(item);
-  const title = item.title ?? item.type ?? "Conversion";
   const statusLabel = item.displayStatus ?? item.status ?? "Updated";
 
   return {
     id: getActivityId(item),
-    title,
+    title: item.title ?? item.type ?? "Conversion",
     subtitle: item.displaySubtitle ?? item.subtitle,
     amountLabel: formatActivityAmount(item),
     statusLabel,
@@ -132,9 +170,14 @@ export function createHomeModel({
     previews.find((preview) => preview.tone === "success") ?? previews[0] ?? null;
 
   return {
-    wallet: {
-      title: "Wallet balance",
-      fiatValue: "$382.44",
+    greeting: {
+      eyebrow: "Good morning,",
+      title: getDisplayName(userId),
+      avatarLabel: getAvatarLabel(userId),
+    },
+    balance: {
+      label: "Total Balance",
+      fiatValue: formatUsdFromXrp(wallet),
       cryptoValue: formatXrp(wallet?.xrp ?? null),
       subtitle: formatDrops(wallet?.xrpDrops),
       trendLabel: "XRP balance",
@@ -146,9 +189,19 @@ export function createHomeModel({
         description: "Register a new gift card.",
       },
       {
-        key: "refresh",
-        label: "Refresh",
-        description: "Sync wallet and activity.",
+        key: "cards",
+        label: "Cards",
+        description: "Review card flow.",
+      },
+      {
+        key: "wallet",
+        label: "Wallet",
+        description: "Open XRP wallet.",
+      },
+      {
+        key: "scan",
+        label: "Scan",
+        description: "Start with card scan.",
       },
     ],
     recentConversion,

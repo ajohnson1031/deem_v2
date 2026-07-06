@@ -5,81 +5,95 @@ import { Button, ConversionCard, Inline, Stack, Surface, Text, WalletCard } from
 import type { HomeQuickAction } from "@/src/screens/home";
 import type { HomeScenarioProps } from "./HomeScenario.types";
 
-function actionForKey(
-  action: HomeQuickAction,
-  handlers: Pick<HomeScenarioProps, "onAddCard" | "onRefresh" | "onOpenAdmin" | "onSignOut">,
-) {
-  if (action.key === "addCard") return handlers.onAddCard;
-  if (action.key === "refresh") return handlers.onRefresh;
-  if (action.key === "admin") return handlers.onOpenAdmin;
-  if (action.key === "signOut") return handlers.onSignOut;
+function quickActionIcon(action: HomeQuickAction) {
+  if (action.key === "addCard") return "+";
+  if (action.key === "cards") return "▣";
+  if (action.key === "wallet") return "◎";
+  if (action.key === "scan") return "⌁";
 
-  return handlers.onRefresh;
+  return "•";
 }
 
 export function HomeScenario({
   model,
   activityList,
-  onAddCard,
+  onQuickAction,
   onRefresh,
   onOpenAdmin,
   onSignOut,
 }: HomeScenarioProps) {
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
+      <Inline align="center" justify="space-between" gap="md">
+        <Stack gap="xs" style={{ flex: 1 }}>
+          <Text variant="bodySmall" color="secondary">
+            {model.greeting.eyebrow}
+          </Text>
+          <Text variant="headingMedium">{model.greeting.title}</Text>
+        </Stack>
+
+        <Surface variant="elevated" padding="md" radius="xl" border="default">
+          <Text variant="label" align="center">
+            {model.greeting.avatarLabel}
+          </Text>
+        </Surface>
+      </Inline>
+
       <WalletCard
-        title={model.wallet.title}
-        fiatValue={model.wallet.fiatValue}
-        cryptoValue={model.wallet.cryptoValue}
-        subtitle={model.wallet.subtitle}
-        trendLabel={model.wallet.trendLabel}
+        title={model.balance.label}
+        fiatValue={model.balance.fiatValue}
+        cryptoValue={model.balance.cryptoValue}
+        subtitle={model.balance.subtitle}
+        trendLabel={model.balance.trendLabel}
       />
 
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Text variant="title">Quick actions</Text>
+      <Stack gap="sm">
+        <Text variant="label">Quick Actions</Text>
 
-        <Inline gap="md" wrap>
+        <Inline gap="sm" wrap>
           {model.quickActions.map((action) => (
-            <Button
+            <Surface
               key={action.key}
-              variant={action.key === "addCard" ? "primary" : "secondary"}
-              onPress={actionForKey(action, {
-                onAddCard,
-                onRefresh,
-                onOpenAdmin,
-                onSignOut,
-              })}
-              style={{
-                flexGrow: 1,
-                flexBasis: "44%",
-              }}
+              variant="secondary"
+              padding="md"
+              radius="lg"
+              border="default"
+              style={{ flexGrow: 1, flexBasis: "44%" }}
             >
-              {action.label}
-            </Button>
+              <Button variant="secondary" onPress={() => onQuickAction(action.key)}>
+                {quickActionIcon(action)} {action.label}
+              </Button>
+            </Surface>
           ))}
         </Inline>
-      </Surface>
+      </Stack>
 
       {model.recentConversion ? (
-        <ConversionCard
-          title={model.recentConversion.title}
-          subtitle={model.recentConversion.subtitle}
-          amountLabel={model.recentConversion.amountLabel}
-          statusLabel={model.recentConversion.statusLabel}
-          tone={model.recentConversion.tone}
-          timestampLabel={model.recentConversion.timestampLabel}
-        />
+        <Stack gap="sm">
+          <Text variant="label">Recent Conversion</Text>
+          <ConversionCard
+            title={model.recentConversion.title}
+            subtitle={model.recentConversion.subtitle}
+            amountLabel={model.recentConversion.amountLabel}
+            statusLabel={model.recentConversion.statusLabel}
+            tone={model.recentConversion.tone}
+            timestampLabel={model.recentConversion.timestampLabel}
+          />
+        </Stack>
       ) : null}
 
       {model.inProgressConversion ? (
-        <ConversionCard
-          title={model.inProgressConversion.title}
-          subtitle={model.inProgressConversion.subtitle}
-          amountLabel={model.inProgressConversion.amountLabel}
-          statusLabel={model.inProgressConversion.statusLabel}
-          tone={model.inProgressConversion.tone}
-          timestampLabel={model.inProgressConversion.timestampLabel}
-        />
+        <Stack gap="sm">
+          <Text variant="label">Conversion in Progress</Text>
+          <ConversionCard
+            title={model.inProgressConversion.title}
+            subtitle={model.inProgressConversion.subtitle}
+            amountLabel={model.inProgressConversion.amountLabel}
+            statusLabel={model.inProgressConversion.statusLabel}
+            tone={model.inProgressConversion.tone}
+            timestampLabel={model.inProgressConversion.timestampLabel}
+          />
+        </Stack>
       ) : null}
 
       {model.loadError ? (
@@ -105,16 +119,27 @@ export function HomeScenario({
                 {item.label}
               </Text>
 
-              <Text align="right" weight="700" style={{ flex: 1 }}>
+              <Text variant="label" align="right" style={{ flex: 1 }}>
                 {item.value}
               </Text>
             </Inline>
           ))}
         </Stack>
 
-        <Button variant="secondary" onPress={onSignOut} disabled={model.signingOut}>
-          {model.signingOut ? "Signing Out..." : "Sign Out"}
-        </Button>
+        <Inline gap="md" wrap>
+          <Button variant="secondary" onPress={onOpenAdmin} style={{ flexGrow: 1 }}>
+            Admin Tools
+          </Button>
+
+          <Button
+            variant="secondary"
+            onPress={onSignOut}
+            disabled={model.signingOut}
+            style={{ flexGrow: 1 }}
+          >
+            {model.signingOut ? "Signing Out..." : "Sign Out"}
+          </Button>
+        </Inline>
       </Surface>
 
       <Inline align="center" justify="space-between">
