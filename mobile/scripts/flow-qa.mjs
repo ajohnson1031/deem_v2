@@ -8,13 +8,16 @@ const requiredFiles = [
   "app/(app)/index.tsx",
   "app/(app)/cards.tsx",
   "app/(app)/wallet.tsx",
+  "app/(app)/withdraw.tsx",
   "app/(app)/activity.tsx",
   "app/(app)/profile.tsx",
   "app/(app)/add-card.tsx",
   "app/(app)/quote-confirm.tsx",
+  "app/(app)/confirm-conversion.tsx",
   "app/(app)/conversions/[id].tsx",
   "app/(app)/receipt/[id].tsx",
   "app/(app)/bank/link.tsx",
+  "app/(app)/admin/conversions/index.tsx",
   "app/(app)/admin/conversions/search.tsx",
   "app/(app)/admin/conversions/[id].tsx",
   "app/(app)/admin/conversions/[id]/events.tsx",
@@ -29,7 +32,9 @@ const requiredRouteConstants = [
   "cards",
   "profile",
   "wallet",
+  "withdraw",
   "addCard",
+  "confirmConversion",
   "adminConversions",
   "adminConversionSearch",
   "developerComponentGallery",
@@ -75,6 +80,18 @@ if (exists("src/navigation/routes.ts")) {
     }
   }
 
+  if (!routes.includes('withdraw: "/(app)/withdraw"')) {
+    failures.push("Withdraw route path changed unexpectedly.");
+  }
+
+  if (!routes.includes('confirmConversion: "/(app)/confirm-conversion"')) {
+    failures.push("Confirm Conversion route path changed unexpectedly.");
+  }
+
+  if (!routes.includes('adminConversions: "/(app)/admin/conversions"')) {
+    failures.push("Admin Tools entry route path changed unexpectedly.");
+  }
+
   if (!routes.includes('adminConversionSearch: "/(app)/admin/conversions/search"')) {
     failures.push("Admin search route path changed unexpectedly.");
   }
@@ -92,6 +109,10 @@ if (exists("src/navigation/appDestinations.ts")) {
   const addCardDestinationPattern = /key:\s*"addCard"|key:\s*"add-card"/;
   if (addCardDestinationPattern.test(destinations)) {
     failures.push("Add Card appears to be registered as a primary/bottom nav destination.");
+  }
+
+  if (destinations.includes('key: "withdraw"') || destinations.includes('key: "confirmConversion"')) {
+    failures.push("Stack-flow routes should not be registered as bottom nav destinations.");
   }
 }
 
@@ -116,6 +137,10 @@ if (exists("src/navigation/bottomNav.ts")) {
     failures.push("Add Card appears in bottomNav.ts.");
   }
 
+  if (bottomNav.includes('"withdraw"') || bottomNav.includes('"confirmConversion"')) {
+    failures.push("Withdraw/Confirm Conversion stack-flow routes appear in bottomNav.ts.");
+  }
+
   if (bottomNav.includes('"admin"') || bottomNav.includes("adminConversion")) {
     failures.push("Admin appears in bottomNav.ts.");
   }
@@ -125,13 +150,16 @@ const scrollableRoutes = [
   "app/(app)/index.tsx",
   "app/(app)/cards.tsx",
   "app/(app)/wallet.tsx",
+  "app/(app)/withdraw.tsx",
   "app/(app)/activity.tsx",
   "app/(app)/profile.tsx",
   "app/(app)/add-card.tsx",
   "app/(app)/quote-confirm.tsx",
+  "app/(app)/confirm-conversion.tsx",
   "app/(app)/conversions/[id].tsx",
   "app/(app)/receipt/[id].tsx",
   "app/(app)/bank/link.tsx",
+  "app/(app)/admin/conversions/index.tsx",
   "app/(app)/admin/conversions/search.tsx",
   "app/(app)/admin/conversions/[id].tsx",
   "app/(app)/admin/conversions/[id]/events.tsx",
@@ -147,14 +175,29 @@ for (const relPath of scrollableRoutes) {
 
 const flowChecks = [
   {
+    file: "app/(app)/index.tsx",
+    contains: ["APP_ROUTES.withdraw", "APP_ROUTES.addCard"],
+    label: "Home quick actions route to Withdraw and Add Card stack flows",
+  },
+  {
+    file: "app/(app)/wallet.tsx",
+    contains: ["APP_ROUTES.withdraw", "APP_ROUTES.addCard"],
+    label: "Wallet actions route to Withdraw and Add Card stack flows",
+  },
+  {
     file: "app/(app)/add-card.tsx",
     contains: ["/(app)/quote-confirm", "giftCardId", "prefillCents"],
     label: "Add Card routes to Quote Confirm with giftCardId and prefillCents",
   },
   {
     file: "app/(app)/quote-confirm.tsx",
-    contains: ["/(app)/conversions/[id]", "quote", "bank"],
-    label: "Quote Confirm can create conversion and reference bank state",
+    contains: ["APP_ROUTES.confirmConversion", "quoteId", "bankAccountId"],
+    label: "Quote Confirm routes to Confirm Conversion with quote and bank context",
+  },
+  {
+    file: "app/(app)/confirm-conversion.tsx",
+    contains: ["createConversion", "/(app)/conversions/[id]", "ConfirmConversionScenario"],
+    label: "Confirm Conversion creates conversion and routes to Processing",
   },
   {
     file: "app/(app)/conversions/[id].tsx",
@@ -168,8 +211,13 @@ const flowChecks = [
   },
   {
     file: "app/(app)/profile.tsx",
-    contains: ["adminConversionSearch"],
-    label: "Profile can reach hidden Admin Search",
+    contains: ["adminConversions"],
+    label: "Profile can reach hidden Admin Tools entry",
+  },
+  {
+    file: "app/(app)/admin/conversions/index.tsx",
+    contains: ["/(app)/admin/conversions/search", "Admin Tools", "System Health"],
+    label: "Admin Tools entry can route to Admin Search and show SSOT tools",
   },
   {
     file: "app/(app)/admin/conversions/search.tsx",
