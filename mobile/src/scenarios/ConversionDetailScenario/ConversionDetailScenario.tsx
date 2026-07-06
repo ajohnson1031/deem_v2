@@ -188,6 +188,75 @@ export function ConversionDetailScenario({
           secondaryLabel={model.stateCard.secondaryLabel}
           onSecondary={model.stateCard.secondaryLabel ? onGoHome : undefined}
         />
+      ) : model.complete ? (
+        <>
+          <Surface
+            variant="elevated"
+            padding="xl"
+            radius="xl"
+            border="default"
+            gap="lg"
+            style={{
+              backgroundColor: "#0B1331",
+              borderColor: "rgba(224, 242, 254, 0.16)",
+              alignItems: "center",
+            }}
+          >
+            <View
+              style={{
+                width: 112,
+                height: 112,
+                borderRadius: 56,
+                backgroundColor: "#14B8A6",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text variant="headingLarge" align="center" style={{ color: "#FFFFFF" }}>
+                ✓
+              </Text>
+            </View>
+
+            <Stack gap="xs" style={{ alignItems: "center" }}>
+              <Text variant="title" align="center" style={{ color: "#FFFFFF" }}>
+                {model.complete.title}
+              </Text>
+              <Text variant="headingMedium" align="center" style={{ color: "#FFFFFF" }}>
+                {model.complete.xrpValue}
+              </Text>
+              <Text
+                variant="bodySmall"
+                align="center"
+                style={{ color: "rgba(224, 242, 254, 0.72)" }}
+              >
+                {model.complete.subtitle}
+              </Text>
+            </Stack>
+
+            <Surface
+              variant="secondary"
+              padding="md"
+              radius="xl"
+              border="default"
+              style={{
+                backgroundColor: "rgba(224, 242, 254, 0.10)",
+                borderColor: "rgba(224, 242, 254, 0.12)",
+              }}
+            >
+              <Text variant="label" align="center" style={{ color: "#FFFFFF" }}>
+                Net receive {model.complete.amountLabel}
+              </Text>
+            </Surface>
+          </Surface>
+
+          <DetailSection title={model.sections.receiptTitle} rows={model.receiptRows} />
+
+          <Button onPress={onViewReceipt}>{model.actions.primaryLabel}</Button>
+
+          <Button variant="secondary" onPress={onGoHome}>
+            {model.actions.secondaryLabel}
+          </Button>
+        </>
       ) : model.hero ? (
         <Surface
           variant="elevated"
@@ -231,7 +300,7 @@ export function ConversionDetailScenario({
         </Surface>
       ) : null}
 
-      {model.flags.hasRenderableConversion ? (
+      {model.flags.hasRenderableConversion && !model.complete ? (
         <>
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
             <Text variant="title">{model.sections.stepsTitle}</Text>
