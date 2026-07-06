@@ -33,15 +33,9 @@ function AddIconButton({ label, onPress }: { label: string; onPress: () => void 
   );
 }
 
-function SavedCard({
-  card,
-  convertLabel,
-  onConvert,
-}: {
-  card: CardInventoryItem;
-  convertLabel: string;
-  onConvert: () => void;
-}) {
+function SavedCard({ card, onConvert }: { card: CardInventoryItem; onConvert: () => void }) {
+  const showConvertAction = card.canConvert && card.convertActionLabel;
+
   return (
     <Surface
       variant="elevated"
@@ -94,9 +88,12 @@ function SavedCard({
             </Text>
           </Stack>
 
-          {card.canConvert ? (
-            <Button variant="secondary" onPress={onConvert}>
-              {convertLabel}
+          {showConvertAction ? (
+            <Button
+              variant="secondary"
+              onPress={card.convertActionDisabled ? undefined : onConvert}
+            >
+              {card.convertActionLabel}
             </Button>
           ) : null}
         </Stack>
@@ -132,12 +129,7 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
       ) : model.state.hasCards ? (
         <Stack gap="md">
           {model.inventory.map((card) => (
-            <SavedCard
-              key={card.id}
-              card={card}
-              convertLabel={model.convertLabel}
-              onConvert={() => onAction("convertCard", card)}
-            />
+            <SavedCard key={card.id} card={card} onConvert={() => onAction("convertCard", card)} />
           ))}
         </Stack>
       ) : (

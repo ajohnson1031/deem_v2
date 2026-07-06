@@ -9,6 +9,8 @@ export type CardInventoryItem = {
   balanceCaption: string;
   statusLabel: string;
   statusHelper?: string;
+  convertActionLabel?: string;
+  convertActionDisabled: boolean;
   tone: "neutral" | "good" | "warn" | "bad";
   canConvert: boolean;
 };
@@ -50,7 +52,9 @@ function normalizeBrandLabel(brand: string) {
     .join(" ");
 }
 
-function createInventory(): CardInventoryItem[] {
+function createInventory(refreshing: boolean): CardInventoryItem[] {
+  const convertActionLabel = refreshing ? "Updating..." : "Convert";
+
   return [
     {
       id: "visa-1234",
@@ -59,9 +63,11 @@ function createInventory(): CardInventoryItem[] {
       networkLabel: "Visa Gift Card",
       balanceLabel: "$82.50",
       balanceCaption: "Available balance",
-      statusLabel: "Ready to convert",
-      tone: "good",
+      statusLabel: refreshing ? "Checking balance" : "Ready to convert",
+      tone: refreshing ? "neutral" : "good",
       canConvert: true,
+      convertActionLabel,
+      convertActionDisabled: refreshing,
     },
     {
       id: "amazon-5678",
@@ -70,9 +76,11 @@ function createInventory(): CardInventoryItem[] {
       networkLabel: "Amazon Gift Card",
       balanceLabel: "$41.00",
       balanceCaption: "Available balance",
-      statusLabel: "Ready to convert",
-      tone: "good",
+      statusLabel: refreshing ? "Checking balance" : "Ready to convert",
+      tone: refreshing ? "neutral" : "good",
       canConvert: true,
+      convertActionLabel,
+      convertActionDisabled: refreshing,
     },
     {
       id: "target-9012",
@@ -81,9 +89,11 @@ function createInventory(): CardInventoryItem[] {
       networkLabel: "Target Gift Card",
       balanceLabel: "$25.00",
       balanceCaption: "Available balance",
-      statusLabel: "Ready to convert",
-      tone: "good",
+      statusLabel: refreshing ? "Checking balance" : "Ready to convert",
+      tone: refreshing ? "neutral" : "good",
       canConvert: true,
+      convertActionLabel,
+      convertActionDisabled: refreshing,
     },
     {
       id: "best-buy-3456",
@@ -96,6 +106,7 @@ function createInventory(): CardInventoryItem[] {
       statusHelper: "This card can’t be converted.",
       tone: "bad",
       canConvert: false,
+      convertActionDisabled: true,
     },
   ].map((card) => ({
     ...card,
@@ -109,12 +120,12 @@ export function createCardsModel({
   error = null,
   showEmpty = false,
 }: CardsModelInput = {}): CardsModel {
-  const inventory = showEmpty ? [] : createInventory();
+  const inventory = showEmpty ? [] : createInventory(refreshing);
 
   return {
     title: "My Cards",
     headerActionLabel: "Add card",
-    convertLabel: refreshing ? "Refreshing..." : "Convert",
+    convertLabel: refreshing ? "Updating..." : "Convert",
     inventory,
     empty: {
       title: "No gift cards yet",
