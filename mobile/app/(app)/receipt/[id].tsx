@@ -6,11 +6,11 @@ import { shareReceiptText } from "@/src/features/conversions";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import { ScrollableScreen } from "@/src/layout";
 import { ReceiptScenario } from "@/src/scenarios";
-import { createReceiptModel } from "@/src/screens/receipt";
+import { createReceiptModel, type ReceiptShareStatus } from "@/src/screens/receipt";
 import { useAuth } from "@/src/state/auth";
 
 export default function ReceiptScreen() {
-  const [receiptCopied, setReceiptCopied] = useState(false);
+  const [receiptShareStatus, setReceiptShareStatus] = useState<ReceiptShareStatus>("idle");
   const router = useRouter();
 
   const params = useLocalSearchParams<{ id?: string }>();
@@ -35,22 +35,26 @@ export default function ReceiptScreen() {
         timeline,
         loading,
         error,
-        receiptCopied,
+        receiptShareStatus,
       }),
-    [conversion, conversionId, error, loading, receiptCopied, timeline],
+    [conversion, conversionId, error, loading, receiptShareStatus, timeline],
   );
 
   async function onShareReceipt() {
     try {
-      await shareReceiptText({
+      const result = await shareReceiptText({
         conversion,
         bankLabel: model.summary?.bankLabel ?? null,
       });
 
-      setReceiptCopied(true);
+      if (result.status === "dismissed") {
+        return;
+      }
+
+      setReceiptShareStatus(result.status);
 
       setTimeout(() => {
-        setReceiptCopied(false);
+        setReceiptShareStatus("idle");
       }, 2500);
     } catch (e: any) {
       Alert.alert("Share failed", e?.message ?? "Unable to share receipt.");

@@ -1,6 +1,7 @@
 import type { ConversionDto, ConversionTimelineItem } from "@/src/lib/contracts";
 
 export type ReceiptBannerTone = "success" | "warning" | "error" | "info";
+export type ReceiptShareStatus = "idle" | "shared" | "copied";
 
 export type ReceiptBanner = {
   title: string;
@@ -28,7 +29,8 @@ export type ReceiptModelInput = {
   timeline: ConversionTimelineItem[];
   loading: boolean;
   error?: string | null;
-  receiptCopied: boolean;
+  receiptCopied?: boolean;
+  receiptShareStatus?: ReceiptShareStatus;
 };
 
 export type ReceiptModel = {
@@ -60,10 +62,12 @@ export type ReceiptModel = {
     bankLabel: string | null;
     error?: string | null;
     receiptCopied: boolean;
+    receiptShareStatus: ReceiptShareStatus;
   } | null;
   flags: {
     isSuccessfulTerminal: boolean;
     receiptCopied: boolean;
+    receiptShareStatus: ReceiptShareStatus;
   };
 };
 
@@ -98,14 +102,32 @@ function formatReceiptDate(conversion: ConversionDto | null | undefined) {
   return conversion?.completedAt ?? conversion?.updatedAt ?? conversion?.createdAt ?? "—";
 }
 
-function getShareLabel(receiptCopied: boolean) {
-  return receiptCopied ? "Receipt Shared" : "Share Receipt";
+function normalizeShareStatus({
+  receiptCopied,
+  receiptShareStatus,
+}: {
+  receiptCopied?: boolean;
+  receiptShareStatus?: ReceiptShareStatus;
+}): ReceiptShareStatus {
+  if (receiptShareStatus) return receiptShareStatus;
+
+  return receiptCopied ? "copied" : "idle";
 }
 
-function getShareHint(receiptCopied: boolean) {
-  return receiptCopied
-    ? "A polished receipt summary was copied to your clipboard."
-    : "Copy a receipt summary you can save or send.";
+function getShareLabel(receiptShareStatus: ReceiptShareStatus) {
+  if (receiptShareStatus === "shared") return "Receipt Shared";
+  if (receiptShareStatus === "copied") return "Receipt Copied";
+
+  return "Share Receipt";
+}
+
+function getShareHint(receiptShareStatus: ReceiptShareStatus) {
+  if (receiptShareStatus === "shared") return "Your receipt is ready to send or save.";
+  if (receiptShareStatus === "copied") {
+    return "A polished receipt summary was copied to your clipboard.";
+  }
+
+  return "Open the share sheet or copy a receipt summary you can save or send.";
 }
 
 export function createReceiptModel({
@@ -115,8 +137,11 @@ export function createReceiptModel({
   loading,
   error,
   receiptCopied,
+  receiptShareStatus,
 }: ReceiptModelInput): ReceiptModel {
   const bankLabel = findBankLabelFromTimeline(timeline);
+  const normalizedShareStatus = normalizeShareStatus({ receiptCopied, receiptShareStatus });
+  const hasSharedReceipt = normalizedShareStatus !== "idle";
 
   const isSuccessfulTerminal =
     Boolean(conversion?.isTerminal) &&
@@ -192,8 +217,8 @@ export function createReceiptModel({
       },
     ],
     actions: {
-      shareLabel: getShareLabel(receiptCopied),
-      shareHint: getShareHint(receiptCopied),
+      shareLabel: getShareLabel(normalizedShareStatus),
+      shareHint: getShareHint(normalizedShareStatus),
       doneLabel: "Back to Home",
       statusLabel: "View Status",
       startAnotherLabel: "Start Another",
@@ -205,11 +230,13 @@ export function createReceiptModel({
           conversion,
           bankLabel,
           error,
-          receiptCopied,
+          receiptCopied: hasSharedReceipt,
+          receiptShareStatus: normalizedShareStatus,
         },
     flags: {
       isSuccessfulTerminal,
-      receiptCopied,
+      receiptCopied: hasSharedReceipt,
+      receiptShareStatus: normalizedShareStatus,
     },
   };
 }
