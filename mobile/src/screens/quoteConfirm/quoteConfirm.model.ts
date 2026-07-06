@@ -1,4 +1,3 @@
-import { formatUsdFromCents, QUOTE_MAX_CENTS, QUOTE_MIN_CENTS } from "@/src/features/quotes";
 import type { BankAccountDto, QuoteResponse } from "@/src/lib/contracts";
 
 export type QuoteConfirmBannerTone = "success" | "warning" | "error" | "info";
@@ -86,6 +85,14 @@ export type QuoteConfirmModel = {
     hasQuote: boolean;
   };
 };
+
+const QUOTE_MIN_CENTS = 1000;
+const QUOTE_MAX_CENTS = 25000;
+
+function formatUsdFromCents(cents?: number | null) {
+  if (typeof cents !== "number") return "—";
+  return `$${(cents / 100).toFixed(2)}`;
+}
 
 function formatBankLabel(bank: BankAccountDto) {
   return bank.displayLabel ?? "Bank Account";
