@@ -41,6 +41,12 @@ export default function ReceiptScreen() {
   );
 
   async function onShareReceipt() {
+    if (receiptShareStatus === "sharing") {
+      return;
+    }
+
+    setReceiptShareStatus("sharing");
+
     try {
       const result = await shareReceiptText({
         conversion,
@@ -48,6 +54,7 @@ export default function ReceiptScreen() {
       });
 
       if (result.status === "dismissed") {
+        setReceiptShareStatus("idle");
         return;
       }
 
@@ -57,6 +64,7 @@ export default function ReceiptScreen() {
         setReceiptShareStatus("idle");
       }, 2500);
     } catch (e: any) {
+      setReceiptShareStatus("idle");
       Alert.alert("Share failed", e?.message ?? "Unable to share receipt.");
     }
   }
