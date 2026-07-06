@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createHomeModel } from "../home.model";
+import { createHomeModel, getHomeGreetingEyebrow } from "../home.model";
 
 const wallet = {
   id: "wallet-1",
@@ -33,6 +33,15 @@ const activity = [
   },
 ];
 
+describe("getHomeGreetingEyebrow", () => {
+  it("uses time-aware greeting copy", () => {
+    expect(getHomeGreetingEyebrow(new Date("2026-06-19T09:00:00"))).toBe("Good morning,");
+    expect(getHomeGreetingEyebrow(new Date("2026-06-19T13:00:00"))).toBe("Good afternoon,");
+    expect(getHomeGreetingEyebrow(new Date("2026-06-19T18:00:00"))).toBe("Good evening,");
+    expect(getHomeGreetingEyebrow(new Date("2026-06-19T02:00:00"))).toBe("Welcome back,");
+  });
+});
+
 describe("createHomeModel", () => {
   it("creates the SSOT home contract", () => {
     const model = createHomeModel({
@@ -45,6 +54,7 @@ describe("createHomeModel", () => {
       apiBaseUrl: "http://localhost:3000",
       loading: false,
       signingOut: false,
+      now: new Date("2026-06-19T09:00:00"),
     });
 
     expect(model.greeting.eyebrow).toBe("Good morning,");
@@ -63,6 +73,23 @@ describe("createHomeModel", () => {
     expect(model.inProgressConversion?.statusLabel).toBe("Processing");
   });
 
+  it("uses afternoon greeting when local time is after noon", () => {
+    const model = createHomeModel({
+      wallet,
+      activity: [],
+      banks: [],
+      token: "token",
+      userId: "aaron",
+      kycStatus: "VERIFIED",
+      apiBaseUrl: "http://localhost:3000",
+      loading: false,
+      signingOut: false,
+      now: new Date("2026-06-19T14:00:00"),
+    });
+
+    expect(model.greeting.eyebrow).toBe("Good afternoon,");
+  });
+
   it("falls back to mock display values when wallet is unavailable", () => {
     const model = createHomeModel({
       wallet: null,
@@ -74,6 +101,7 @@ describe("createHomeModel", () => {
       apiBaseUrl: "http://localhost:3000",
       loading: false,
       signingOut: false,
+      now: new Date("2026-06-19T09:00:00"),
     });
 
     expect(model.greeting.title).toBe("Aaron");

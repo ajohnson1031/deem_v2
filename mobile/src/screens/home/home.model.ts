@@ -34,6 +34,7 @@ export type HomeModelInput = {
   loadError?: string | null;
   loading: boolean;
   signingOut: boolean;
+  now?: Date;
 };
 
 export type HomeModel = {
@@ -118,6 +119,16 @@ function getDisplayName(userId?: string | null) {
   return first ? first[0].toUpperCase() + first.slice(1) : "Aaron";
 }
 
+export function getHomeGreetingEyebrow(now = new Date()) {
+  const hour = now.getHours();
+
+  if (hour >= 5 && hour < 12) return "Good morning,";
+  if (hour >= 12 && hour < 17) return "Good afternoon,";
+  if (hour >= 17 && hour < 22) return "Good evening,";
+
+  return "Welcome back,";
+}
+
 function getActivityId(item: ActivityItem) {
   return item.conversionId ?? item.id;
 }
@@ -178,6 +189,7 @@ export function createHomeModel({
   loadError,
   loading,
   signingOut,
+  now,
 }: HomeModelInput): HomeModel {
   const previews = activity.map(mapActivityPreview);
 
@@ -189,7 +201,7 @@ export function createHomeModel({
 
   return {
     greeting: {
-      eyebrow: "Good morning,",
+      eyebrow: getHomeGreetingEyebrow(now),
       title: getDisplayName(userId),
       avatarLabel: getAvatarLabel(userId),
     },
