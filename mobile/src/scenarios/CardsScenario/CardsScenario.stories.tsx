@@ -25,9 +25,15 @@ export const Ready: Story = {
 
 export const Loading: Story = {
   args: {
-    model: createCardsModel({
-      loading: true,
-    }),
+    model: createCardsModel({ loading: true }),
+    onAction: noop,
+    onRefresh: noop,
+  },
+};
+
+export const Error: Story = {
+  args: {
+    model: createCardsModel({ error: "Unable to load saved cards." }),
     onAction: noop,
     onRefresh: noop,
   },
@@ -38,15 +44,8 @@ export const Empty: Story = {
     model: {
       ...createCardsModel(),
       inventory: [],
-      hero: {
-        label: "Available Card Value",
-        value: "$0.00",
-        description: "No saved cards yet",
-      },
       state: {
-        loading: false,
-        refreshing: false,
-        error: null,
+        ...createCardsModel().state,
         hasCards: false,
       },
     },
@@ -55,41 +54,24 @@ export const Empty: Story = {
   },
 };
 
-export const Error: Story = {
-  args: {
-    model: createCardsModel({
-      error: "Unable to load saved card inventory.",
-    }),
-    onAction: noop,
-    onRefresh: noop,
-  },
-};
-
 export const VisualQA: Story = {
   args: {
     model: {
-      ...createCardsModel({
-        refreshing: true,
-        error: "Background refresh had a transient issue, but cached cards are still visible.",
-      }),
+      ...createCardsModel(),
+      subtitle:
+        "This intentionally long subtitle validates wrapping behavior across the saved gift-card inventory screen.",
       inventory: [
+        ...createCardsModel().inventory,
         {
-          id: "visa-long",
-          brand: "Very Long Visa Gift Card Brand Name For Layout Validation",
-          last4: "1234",
-          type: "OPEN_LOOP",
-          balanceLabel: "$1,240.99",
-          statusLabel: "Ready",
-          tone: "good",
-        },
-        {
-          id: "store-long",
-          brand: "Closed Loop Store Card With Extra Long Merchant Name",
-          last4: "7788",
+          id: "long-store-card",
+          brand: "Very Long Store Gift Card Brand Name",
+          last4: "9999",
           type: "STORE",
-          balanceLabel: "$42.16",
-          statusLabel: "Store card",
-          tone: "neutral",
+          balanceLabel: "$999.99",
+          statusLabel: "Provider pending",
+          tone: "warn",
+          helper:
+            "This intentionally long helper validates wrapping behavior for card metadata and provider status copy.",
         },
       ],
     },

@@ -1,10 +1,4 @@
-export type CardsActionKey = "addCard" | "scan" | "activity";
-
-export type CardsAction = {
-  key: CardsActionKey;
-  label: string;
-  description: string;
-};
+export type CardsActionKey = "addCard";
 
 export type CardInventoryItem = {
   id: string;
@@ -14,6 +8,7 @@ export type CardInventoryItem = {
   balanceLabel: string;
   statusLabel: string;
   tone: "neutral" | "good" | "warn" | "bad";
+  helper: string;
 };
 
 export type CardsModelInput = {
@@ -29,17 +24,13 @@ export type CardsModel = {
     label: string;
     value: string;
     description: string;
+    ctaLabel: string;
   };
-  actions: CardsAction[];
   inventory: CardInventoryItem[];
-  summary: {
-    label: string;
-    value: string;
-    description: string;
-  }[];
   empty: {
     title: string;
     description: string;
+    actionLabel: string;
   };
   state: {
     loading: boolean;
@@ -63,6 +54,7 @@ export function createCardsModel({
       balanceLabel: "$100.00",
       statusLabel: "Ready",
       tone: "good",
+      helper: "Open-loop card ready for conversion.",
     },
     {
       id: "amazon-7788",
@@ -72,55 +64,24 @@ export function createCardsModel({
       balanceLabel: "$42.16",
       statusLabel: "Store card",
       tone: "neutral",
+      helper: "Store-card support depends on provider availability.",
     },
   ];
 
   return {
     title: "Cards",
-    subtitle: "Add, review, and convert eligible gift card balances into XRP.",
+    subtitle: "Review saved gift cards and add a new card when you are ready to convert.",
     hero: {
-      label: "Available Card Value",
+      label: "Saved card value",
       value: "$142.16",
       description: refreshing ? "Refreshing card inventory…" : "Across 2 saved cards",
+      ctaLabel: "Add Card",
     },
-    actions: [
-      {
-        key: "addCard",
-        label: "Add Card",
-        description: "Register a gift card manually.",
-      },
-      {
-        key: "scan",
-        label: "Scan Card",
-        description: "Capture card details with the camera flow.",
-      },
-      {
-        key: "activity",
-        label: "Activity",
-        description: "Track card conversion progress.",
-      },
-    ],
     inventory,
-    summary: [
-      {
-        label: "Ready",
-        value: "1",
-        description: "Open-loop card ready for conversion.",
-      },
-      {
-        label: "Store",
-        value: "1",
-        description: "Closed-loop card pending provider support.",
-      },
-      {
-        label: "Limits",
-        value: "$250",
-        description: "Current per-conversion limit.",
-      },
-    ],
     empty: {
       title: "No cards yet",
       description: "Add a gift card to start your first XRP conversion.",
+      actionLabel: "Add Card",
     },
     state: {
       loading,
