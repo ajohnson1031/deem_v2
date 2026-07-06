@@ -1,103 +1,94 @@
 import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
 
-import type { ProfileAction, ProfileActionKey } from "@/src/screens/profile";
+import type { ProfileRow } from "@/src/screens/profile";
 
 import type { ProfileScenarioProps } from "./ProfileScenario.types";
 
-function buttonVariantForAction(action: ProfileAction) {
-  if (action.tone === "primary") return "primary";
+function rowGlyph(row: ProfileRow) {
+  if (row.key === "settings") return "⚙";
+  if (row.key === "banks") return "⌂";
+  if (row.key === "notifications") return "◌";
+  if (row.key === "security") return "◇";
+  if (row.key === "help") return "?";
+  if (row.key === "about") return "i";
+  if (row.key === "admin") return "⌘";
 
-  return "secondary";
-}
-
-function actionForKey(key: ProfileActionKey, onAction: ProfileScenarioProps["onAction"]) {
-  return () => onAction(key);
+  return "•";
 }
 
 export function ProfileScenario({ model, onAction }: ProfileScenarioProps) {
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
-      <Stack gap="xs">
-        <Text variant="headingMedium">{model.title}</Text>
-        <Text color="secondary">{model.subtitle}</Text>
+      <Stack gap="md" style={{ alignItems: "center" }}>
+        <Surface variant="elevated" padding="xl" radius="xl" border="default">
+          <Text variant="headingMedium" align="center">
+            {model.identity.avatarLabel}
+          </Text>
+        </Surface>
+
+        <Stack gap="xs" style={{ alignItems: "center" }}>
+          <Text variant="title" align="center">
+            {model.identity.displayName}
+          </Text>
+
+          <Text variant="bodySmall" color="secondary" align="center">
+            {model.identity.userIdLabel}
+          </Text>
+
+          <Badge tone={model.identity.verificationTone}>{model.identity.verificationLabel}</Badge>
+        </Stack>
       </Stack>
 
-      <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="lg">
-        <Inline align="center" gap="lg">
-          <Surface variant="secondary" padding="lg" radius="xl" border="default">
-            <Text variant="title" align="center">
-              {model.identity.initials}
+      {model.sections.map((section, sectionIndex) => (
+        <Stack key={section.title ?? `section-${sectionIndex}`} gap="sm">
+          {section.title ? (
+            <Text variant="label" color="secondary">
+              {section.title}
             </Text>
-          </Surface>
+          ) : null}
 
-          <Stack gap="xs" style={{ flex: 1 }}>
-            <Text variant="title">{model.identity.displayName}</Text>
-            <Text color="secondary">{model.identity.userIdLabel}</Text>
-            <Badge tone="neutral">{model.identity.authLabel}</Badge>
-          </Stack>
-        </Inline>
-      </Surface>
+          <Surface variant="secondary" padding="md" radius="xl" border="default" gap="xs">
+            {section.rows.map((row) => (
+              <Inline key={row.key} align="center" justify="space-between" gap="md">
+                <Inline align="center" gap="md" style={{ flex: 1 }}>
+                  <Surface variant="elevated" padding="sm" radius="lg" border="default">
+                    <Text variant="label" align="center">
+                      {rowGlyph(row)}
+                    </Text>
+                  </Surface>
 
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
-        <Inline align="center" justify="space-between" gap="md">
-          <Stack gap="xs" style={{ flex: 1 }}>
-            <Text variant="title">{model.kyc.label}</Text>
-            <Text color="secondary">{model.kyc.description}</Text>
-          </Stack>
+                  <Stack gap="xs" style={{ flex: 1 }}>
+                    <Text variant="label">{row.label}</Text>
+                    <Text variant="bodySmall" color="secondary">
+                      {row.description}
+                    </Text>
+                  </Stack>
+                </Inline>
 
-          <Badge tone={model.kyc.tone}>{model.kyc.value}</Badge>
-        </Inline>
-      </Surface>
-
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Text variant="title">Account details</Text>
-
-        <Stack gap="md">
-          {model.sections.map((section) => (
-            <Inline key={section.label} align="flex-start" justify="space-between" gap="md">
-              <Stack gap="xs" style={{ flex: 1 }}>
-                <Text variant="label">{section.label}</Text>
-                <Text color="secondary">{section.description}</Text>
-              </Stack>
-
-              <Text variant="label" align="right" style={{ flex: 1 }}>
-                {section.value}
-              </Text>
-            </Inline>
-          ))}
-        </Stack>
-      </Surface>
-
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Text variant="title">Shortcuts</Text>
-
-        <Stack gap="md">
-          {model.actions.map((action) => (
-            <Surface
-              key={action.key}
-              variant="elevated"
-              padding="md"
-              radius="lg"
-              border="default"
-              gap="sm"
-            >
-              <Inline align="center" justify="space-between" gap="md">
-                <Stack gap="xs" style={{ flex: 1 }}>
-                  <Text variant="label">{action.label}</Text>
-                  <Text color="secondary">{action.description}</Text>
-                </Stack>
-
-                <Button
-                  variant={buttonVariantForAction(action)}
-                  onPress={actionForKey(action.key, onAction)}
-                  disabled={action.key === "signOut" && model.signingOut}
-                >
-                  {action.label}
+                <Button variant="secondary" onPress={() => onAction(row.key)}>
+                  ›
                 </Button>
               </Inline>
-            </Surface>
-          ))}
+            ))}
+          </Surface>
         </Stack>
+      ))}
+
+      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+        <Inline align="center" justify="space-between" gap="md">
+          <Stack gap="xs" style={{ flex: 1 }}>
+            <Text variant="label">Session</Text>
+            <Text color="secondary">{model.footer.authLabel}</Text>
+          </Stack>
+
+          <Button
+            variant="secondary"
+            onPress={() => onAction("signOut")}
+            disabled={model.signingOut}
+          >
+            {model.footer.signOutLabel}
+          </Button>
+        </Inline>
       </Surface>
     </Stack>
   );

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 
 import { APP_ROUTES } from "@/src/navigation";
 import { ProfileScenario } from "@/src/scenarios";
@@ -25,18 +25,13 @@ export default function ProfileScreen() {
   );
 
   async function onAction(action: ProfileActionKey) {
-    if (action === "openWallet") {
+    if (action === "banks") {
       router.push(APP_ROUTES.wallet);
       return;
     }
 
-    if (action === "openActivity") {
-      router.push(APP_ROUTES.activity);
-      return;
-    }
-
-    if (action === "openCards") {
-      router.push(APP_ROUTES.cards);
+    if (action === "admin") {
+      router.push(APP_ROUTES.adminConversionSearch);
       return;
     }
 
@@ -49,7 +44,11 @@ export default function ProfileScreen() {
       } finally {
         setSigningOut(false);
       }
+
+      return;
     }
+
+    Alert.alert("Coming soon", "This profile setting will be connected in a later PR.");
   }
 
   return (
