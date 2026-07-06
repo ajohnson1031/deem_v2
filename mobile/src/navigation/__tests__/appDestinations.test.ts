@@ -7,21 +7,22 @@ describe("app destinations", () => {
   it("defines primary destinations for the future navigation shell", () => {
     expect(PRIMARY_APP_DESTINATIONS.map((destination) => destination.key)).toEqual([
       "home",
-      "activity",
+      "cards",
       "addCard",
+      "activity",
       "wallet",
       "admin",
     ]);
   });
 
-  it("defines wallet as a primary authenticated destination", () => {
-    expect(getDestinationByKey("wallet")).toEqual(
+  it("defines cards as a primary authenticated destination", () => {
+    expect(getDestinationByKey("cards")).toEqual(
       expect.objectContaining({
-        key: "wallet",
-        label: "Wallet",
-        shortLabel: "Wallet",
-        route: APP_ROUTES.wallet,
-        iconName: "wallet",
+        key: "cards",
+        label: "Cards",
+        shortLabel: "Cards",
+        route: APP_ROUTES.cards,
+        iconName: "card",
         section: "primary",
         visibility: "authenticated",
       }),
@@ -36,6 +37,20 @@ describe("app destinations", () => {
         shortLabel: "Activity",
         route: APP_ROUTES.activity,
         iconName: "activity",
+        section: "primary",
+        visibility: "authenticated",
+      }),
+    );
+  });
+
+  it("defines wallet as a primary authenticated destination", () => {
+    expect(getDestinationByKey("wallet")).toEqual(
+      expect.objectContaining({
+        key: "wallet",
+        label: "Wallet",
+        shortLabel: "Wallet",
+        route: APP_ROUTES.wallet,
+        iconName: "wallet",
         section: "primary",
         visibility: "authenticated",
       }),
