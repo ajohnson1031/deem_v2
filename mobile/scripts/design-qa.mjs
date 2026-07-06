@@ -24,6 +24,100 @@ const targets = [
 
 const storyFilePattern = /\.stories\.(ts|tsx|js|jsx)$/;
 
+const ssotContracts = [
+  {
+    label: "Home SSOT",
+    files: ["src/screens/home/home.model.ts", "src/scenarios/HomeScenario/HomeScenario.tsx"],
+    required: [
+      "Recent Conversion",
+      "Conversion in Progress",
+      "Add Card",
+      "Convert",
+      "Withdraw",
+      "Scan",
+    ],
+    forbidden: ["Recent Activity"],
+  },
+  {
+    label: "Cards SSOT",
+    files: ["src/screens/cards/cards.model.ts", "src/scenarios/CardsScenario/CardsScenario.tsx"],
+    required: ["My Cards", "Visa", "Amazon", "Target", "Best Buy", "Convert"],
+    forbidden: ["Saved Cards"],
+  },
+  {
+    label: "Wallet SSOT",
+    files: ["src/screens/wallet/wallet.model.ts", "src/scenarios/WalletScenario/WalletScenario.tsx"],
+    required: ["Wallet", "Deposit", "Withdraw", "Send", "Linked Accounts", "Available", "In Conversions"],
+    forbidden: ["View Activity"],
+  },
+  {
+    label: "Activity SSOT",
+    files: ["src/screens/activity/activity.model.ts", "src/scenarios/ActivityScenario/ActivityScenario.tsx"],
+    required: ["Activity", "All", "Completed", "Pending", "Failed", "Today", "Yesterday"],
+    forbidden: ["History", "summary"],
+  },
+  {
+    label: "Profile SSOT",
+    files: ["src/screens/profile/profile.model.ts", "src/scenarios/ProfileScenario/ProfileScenario.tsx"],
+    required: ["Profile", "Settings", "Banks & Payouts", "Notifications", "Security", "Help Center", "About Deem", "Developer", "Admin Tools"],
+    forbidden: ["Account Status", "Bank Accounts"],
+  },
+  {
+    label: "Add Card SSOT",
+    files: ["src/screens/addCard/addCard.model.ts", "src/scenarios/AddCardScenario/AddCardScenario.tsx"],
+    required: ["Add Card", "Scan Card", "Manual Entry", "reticle"],
+    forbidden: ["Saved Cards"],
+  },
+  {
+    label: "Quote SSOT",
+    files: ["src/screens/quoteConfirm/quoteConfirm.model.ts", "src/scenarios/QuoteConfirmScenario/QuoteConfirmScenario.tsx"],
+    required: ["Your Quote", "You Receive (est.)", "Exchange Rate", "Processing Fee", "Net Receive", "Continue"],
+    forbidden: ["Review Quote"],
+  },
+  {
+    label: "Confirm Conversion SSOT",
+    files: ["src/screens/confirmConversion/confirmConversion.model.ts", "src/scenarios/ConfirmConversionScenario/ConfirmConversionScenario.tsx"],
+    required: ["Confirm Conversion", "Confirm & Convert", "ETA 3–5 minutes", "Pay with", "Receive"],
+    forbidden: [],
+  },
+  {
+    label: "Processing SSOT",
+    files: ["src/screens/conversionDetail/conversionDetail.model.ts", "src/scenarios/ConversionDetailScenario/ConversionDetailScenario.tsx"],
+    required: ["Processing", "Checklist", "Back to Home", "Start Another"],
+    forbidden: [],
+  },
+  {
+    label: "Conversion Complete SSOT",
+    files: ["src/screens/conversionDetail/conversionDetail.model.ts", "src/scenarios/ConversionDetailScenario/ConversionDetailScenario.tsx"],
+    required: ["Conversion Complete", "Completed", "View Receipt", "Back to Home"],
+    forbidden: [],
+  },
+  {
+    label: "Receipt SSOT",
+    files: ["src/screens/receipt/receipt.model.ts", "src/scenarios/ReceiptScenario/ReceiptScenario.tsx"],
+    required: ["Receipt", "Completed", "From", "To", "Date", "Transaction ID", "Share Receipt"],
+    forbidden: ["Breakdown", "Destination"],
+  },
+  {
+    label: "Link Bank SSOT",
+    files: ["src/screens/bankLink/bankLink.model.ts", "src/scenarios/BankLinkScenario/BankLinkScenario.tsx"],
+    required: ["Link Bank", "Read-only", "Credentials", "Fast payout", "Connect securely"],
+    forbidden: [],
+  },
+  {
+    label: "Withdraw SSOT",
+    files: ["src/screens/withdraw/withdraw.model.ts", "src/scenarios/WithdrawScenario/WithdrawScenario.tsx"],
+    required: ["Withdraw", "Available Balance", "USD Amount", "25%", "50%", "75%", "Max", "Review Withdrawal"],
+    forbidden: [],
+  },
+  {
+    label: "Admin Tools SSOT",
+    files: ["app/(app)/admin/conversions/index.tsx", "src/screens/profile/profile.model.ts"],
+    required: ["Admin Tools", "Search Conversions", "Event Log", "Reconciliation", "System Health", "Developer"],
+    forbidden: [],
+  },
+];
+
 async function exists(filePath) {
   try {
     await access(filePath);
@@ -186,6 +280,72 @@ function printStoryResult(result) {
   }
 }
 
+async function readContractSources(files) {
+  const sources = [];
+
+  for (const relPath of files) {
+    const fullPath = path.join(root, relPath);
+    if (!(await exists(fullPath))) {
+      return {
+        missing: relPath,
+        source: "",
+      };
+    }
+
+    sources.push(await readFile(fullPath, "utf8"));
+  }
+
+  return {
+    missing: null,
+    source: sources.join("\n\n"),
+  };
+}
+
+async function runSsotContracts() {
+  const results = [];
+
+  for (const contract of ssotContracts) {
+    const { missing, source } = await readContractSources(contract.files);
+    const issues = [];
+
+    if (missing) {
+      issues.push(`Missing contract file: ${missing}`);
+    }
+
+    if (!missing) {
+      for (const token of contract.required) {
+        if (!source.includes(token)) {
+          issues.push(`Missing SSOT token "${token}".`);
+        }
+      }
+
+      for (const token of contract.forbidden) {
+        if (source.includes(token)) {
+          issues.push(`Forbidden drift token "${token}" is present.`);
+        }
+      }
+    }
+
+    results.push({
+      label: contract.label,
+      files: contract.files,
+      issues,
+    });
+  }
+
+  return results;
+}
+
+function printSsotResult(result) {
+  const status = result.issues.length === 0 ? "PASS" : "WARN";
+  console.log(`${status} ${result.label}`);
+  console.log(`     files: ${result.files.join(", ")}`);
+
+  for (const issue of result.issues) {
+    console.log(`     - ${issue}`);
+  }
+}
+
 async function main() {
   const allResults = [];
 
@@ -219,14 +379,23 @@ async function main() {
     }
   }
 
+  printSection("SSOT Screen Contract QA");
+  const ssotResults = await runSsotContracts();
+
+  for (const result of ssotResults) {
+    printSsotResult(result);
+  }
+
   const duplicates = findDuplicateTitles(allResults);
   const issueCount = allResults.reduce((count, result) => count + result.issues.length, 0);
+  const ssotIssueCount = ssotResults.reduce((count, result) => count + result.issues.length, 0);
 
   printSection("Design QA Summary");
 
   console.log(`Story files checked: ${allResults.length}`);
   console.log(`Coverage issues: ${issueCount}`);
   console.log(`Duplicate titles: ${duplicates.length}`);
+  console.log(`SSOT contract issues: ${ssotIssueCount}`);
 
   for (const duplicate of duplicates) {
     console.log(`WARN Duplicate Storybook title "${duplicate.title}"`);
@@ -236,13 +405,13 @@ async function main() {
     }
   }
 
-  if (strict && (issueCount > 0 || duplicates.length > 0)) {
+  if (strict && (issueCount > 0 || duplicates.length > 0 || ssotIssueCount > 0)) {
     console.error("");
     console.error("Design QA strict mode failed.");
     process.exit(1);
   }
 
-  if (issueCount > 0 || duplicates.length > 0) {
+  if (issueCount > 0 || duplicates.length > 0 || ssotIssueCount > 0) {
     console.log("");
     console.log("Design QA completed with warnings.");
     console.log("Run with --strict to fail on warnings.");
