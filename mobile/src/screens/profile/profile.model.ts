@@ -8,6 +8,7 @@ export type ProfileActionKey =
   | "help"
   | "about"
   | "admin"
+  | "version"
   | "signOut";
 
 export type ProfileRow = {
@@ -15,6 +16,7 @@ export type ProfileRow = {
   label: string;
   description: string;
   value?: string;
+  hidden?: boolean;
 };
 
 export type ProfileModelInput = {
@@ -22,6 +24,8 @@ export type ProfileModelInput = {
   kycStatus: ProfileKycStatus;
   isAuthenticated: boolean;
   signingOut?: boolean;
+  adminUnlocked?: boolean;
+  versionTapCount?: number;
 };
 
 export type ProfileModel = {
@@ -34,11 +38,6 @@ export type ProfileModel = {
     verificationDescription: string;
     verificationTone: "neutral" | "good" | "warn" | "bad";
   };
-  accountStatus: {
-    title: string;
-    subtitle: string;
-    rows: ProfileRow[];
-  };
   sections: {
     title?: string;
     rows: ProfileRow[];
@@ -46,6 +45,8 @@ export type ProfileModel = {
   footer: {
     authLabel: string;
     signOutLabel: string;
+    versionLabel: string;
+    versionHint: string;
   };
   signingOut: boolean;
 };
@@ -68,16 +69,6 @@ function getAvatarLabel(userId: string | null) {
 
 function getDisplayName(userId: string | null) {
   if (!userId) return "Deem account";
-
-  if (userId.includes("@")) {
-    const local = userId.split("@")[0].replace(/[._-]/g, " ").trim();
-
-    return local
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((part) => part[0].toUpperCase() + part.slice(1))
-      .join(" ");
-  }
 
   return "Aaron Johnson";
 }
@@ -130,8 +121,11 @@ export function createProfileModel({
   kycStatus,
   isAuthenticated,
   signingOut = false,
+  adminUnlocked = false,
+  versionTapCount = 0,
 }: ProfileModelInput): ProfileModel {
   const verification = getVerification(kycStatus);
+  const remainingTaps = Math.max(0, 5 - versionTapCount);
 
   return {
     title: "Profile",
@@ -143,24 +137,6 @@ export function createProfileModel({
       verificationDescription: verification.verificationDescription,
       verificationTone: verification.verificationTone,
     },
-    accountStatus: {
-      title: "Account Status",
-      subtitle: verification.verificationDescription,
-      rows: [
-        {
-          key: "security",
-          label: "Verification",
-          description: verification.verificationLabel,
-          value: verification.verificationLabel,
-        },
-        {
-          key: "banks",
-          label: "Payout Account",
-          description: "Chase Checking •••• 4321",
-          value: "Linked",
-        },
-      ],
-    },
     sections: [
       {
         rows: [
@@ -171,7 +147,7 @@ export function createProfileModel({
           },
           {
             key: "banks",
-            label: "Bank Accounts",
+            label: "Banks & Payouts",
             description: "Linked accounts and payout preferences.",
           },
           {
@@ -189,6 +165,11 @@ export function createProfileModel({
             label: "Help Center",
             description: "Support resources and troubleshooting.",
           },
+          {
+            key: "about",
+            label: "About Deem",
+            description: "Version, legal, and product information.",
+          },
         ],
       },
       {
@@ -197,12 +178,10 @@ export function createProfileModel({
           {
             key: "admin",
             label: "Admin Tools",
-            description: "Hidden access for conversion search and event logs.",
-          },
-          {
-            key: "about",
-            label: "About Deem",
-            description: "Version, legal, and product information.",
+            description: adminUnlocked
+              ? "Hidden access for conversion search and event logs."
+              : "Unlock from the version row below.",
+            hidden: !adminUnlocked,
           },
         ],
       },
@@ -210,6 +189,12 @@ export function createProfileModel({
     footer: {
       authLabel: isAuthenticated ? "Signed in" : "Signed out",
       signOutLabel: signingOut ? "Signing Out..." : "Sign Out",
+      versionLabel: "Version 0.9.4",
+      versionHint: adminUnlocked
+        ? "Developer access unlocked."
+        : remainingTaps > 0
+          ? `Long press version ${remainingTaps} more time${remainingTaps === 1 ? "" : "s"} to access.`
+          : "Developer access unlocked.",
     },
     signingOut,
   };

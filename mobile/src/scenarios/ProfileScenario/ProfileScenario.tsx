@@ -1,3 +1,5 @@
+import { Pressable } from "react-native";
+
 import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
 
 import type { ProfileRow } from "@/src/screens/profile";
@@ -23,6 +25,8 @@ function ProfileRowItem({
   row: ProfileRow;
   onAction: ProfileScenarioProps["onAction"];
 }) {
+  if (row.hidden) return null;
+
   return (
     <Inline key={row.key} align="center" justify="space-between" gap="md">
       <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
@@ -76,21 +80,6 @@ export function ProfileScenario({ model, onAction }: ProfileScenarioProps) {
         </Inline>
       </Surface>
 
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Stack gap="xs">
-          <Text variant="title">{model.accountStatus.title}</Text>
-          <Text variant="bodySmall" color="secondary">
-            {model.accountStatus.subtitle}
-          </Text>
-        </Stack>
-
-        <Stack gap="md">
-          {model.accountStatus.rows.map((row) => (
-            <ProfileRowItem key={row.key} row={row} onAction={onAction} />
-          ))}
-        </Stack>
-      </Surface>
-
       {model.sections.map((section, sectionIndex) => (
         <Stack key={section.title ?? `section-${sectionIndex}`} gap="sm">
           {section.title ? (
@@ -106,6 +95,17 @@ export function ProfileScenario({ model, onAction }: ProfileScenarioProps) {
           </Surface>
         </Stack>
       ))}
+
+      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+        <Pressable accessibilityRole="button" onLongPress={() => onAction("version")}>
+          <Stack gap="xs">
+            <Text variant="label">{model.footer.versionLabel}</Text>
+            <Text variant="bodySmall" color="secondary">
+              {model.footer.versionHint}
+            </Text>
+          </Stack>
+        </Pressable>
+      </Surface>
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
         <Inline align="center" justify="space-between" gap="md">

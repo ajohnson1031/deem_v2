@@ -13,6 +13,8 @@ export default function ProfileScreen() {
   const { userId, kycStatus, isAuthenticated, signOut } = useAuth();
 
   const [signingOut, setSigningOut] = useState(false);
+  const [versionTapCount, setVersionTapCount] = useState(0);
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
 
   const model = useMemo(
     () =>
@@ -21,8 +23,10 @@ export default function ProfileScreen() {
         kycStatus,
         isAuthenticated,
         signingOut,
+        adminUnlocked,
+        versionTapCount,
       }),
-    [isAuthenticated, kycStatus, signingOut, userId],
+    [adminUnlocked, isAuthenticated, kycStatus, signingOut, userId, versionTapCount],
   );
 
   async function onAction(action: ProfileActionKey) {
@@ -31,7 +35,26 @@ export default function ProfileScreen() {
       return;
     }
 
+    if (action === "version") {
+      setVersionTapCount((current) => {
+        const next = Math.min(5, current + 1);
+
+        if (next >= 5) {
+          setAdminUnlocked(true);
+        }
+
+        return next;
+      });
+
+      return;
+    }
+
     if (action === "admin") {
+      if (!adminUnlocked) {
+        Alert.alert("Developer access hidden", "Long press the version row 5 times to access.");
+        return;
+      }
+
       router.push(APP_ROUTES.adminConversionSearch);
       return;
     }
