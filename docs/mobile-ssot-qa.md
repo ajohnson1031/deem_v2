@@ -30,6 +30,26 @@ GitHub Actions runs the same command in:
 
 The CI workflow runs for mobile-related PRs and pushes to `main` / `master`.
 
+## Final hardening coverage
+
+The last hardening bundle locks the remaining guardrails in tests:
+
+```text
+src/navigation/__tests__/navigation.ssot.test.ts
+src/__tests__/scenarioCoverage.ssot.test.ts
+```
+
+These tests protect:
+
+```text
+bottom nav order
+stack-flow exclusions from bottom nav
+Admin Tools remaining secondary under Profile → Developer
+dynamic route object builders
+Storybook scenario coverage for core SSOT screens
+forbidden stale Admin Tools hidden-access copy
+```
+
 ## SSOT screen contract
 
 ### Bottom navigation
@@ -239,7 +259,10 @@ Search Conversions
 Event Log
 Reconciliation
 System Health
+Profile → Developer
 ```
+
+It must not use hidden-access or long-press language.
 
 ## QA layers
 
