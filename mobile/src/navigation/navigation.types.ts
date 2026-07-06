@@ -13,6 +13,7 @@ export type StaticRoutePath =
   | "/(app)/wallet"
   | "/(app)/withdraw"
   | "/(app)/add-card"
+  | "/(app)/confirm-conversion"
   | "/(app)/admin/conversions"
   | "/(app)/admin/conversions/search"
   | "/(app)/developer/component-gallery";
@@ -31,6 +32,7 @@ export type AppRouteKey =
   | "wallet"
   | "withdraw"
   | "addCard"
+  | "confirmConversion"
   | "adminConversions"
   | "adminConversionSearch"
   | "developerComponentGallery";
