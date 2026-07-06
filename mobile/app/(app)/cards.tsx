@@ -1,6 +1,5 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert } from "react-native";
 
 import { ScrollableScreen } from "@/src/layout";
 import { APP_ROUTES } from "@/src/navigation";
@@ -31,17 +30,9 @@ export default function CardsScreen() {
   }
 
   function onAction(action: CardsActionKey) {
-    if (action === "addCard" || action === "scan") {
+    if (action === "addCard") {
       router.push(APP_ROUTES.addCard);
-      return;
     }
-
-    if (action === "activity") {
-      router.push(APP_ROUTES.activity);
-      return;
-    }
-
-    Alert.alert("Coming soon", "This card action will be connected in a later PR.");
   }
 
   return (

@@ -2,21 +2,44 @@ import { ActivityIndicator } from "react-native";
 
 import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 
-import type { CardInventoryItem, CardsAction } from "@/src/screens/cards";
+import type { CardInventoryItem } from "@/src/screens/cards";
 import type { CardsScenarioProps } from "./CardsScenario.types";
-
-function actionGlyph(action: CardsAction) {
-  if (action.key === "addCard") return "+";
-  if (action.key === "scan") return "⌁";
-  if (action.key === "activity") return "↻";
-
-  return "•";
-}
 
 function typeLabel(card: CardInventoryItem) {
   if (card.type === "OPEN_LOOP") return "Open loop";
 
   return "Store card";
+}
+
+function SavedCard({ card }: { card: CardInventoryItem }) {
+  return (
+    <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="md">
+      <Inline align="center" justify="space-between" gap="md">
+        <Inline align="center" gap="md" style={{ flex: 1 }}>
+          <Surface variant="secondary" padding="md" radius="lg" border="default">
+            <Text variant="label">▣</Text>
+          </Surface>
+
+          <Stack gap="xs" style={{ flex: 1 }}>
+            <Text variant="label">{card.brand}</Text>
+            <Text variant="bodySmall" color="secondary">
+              {typeLabel(card)} • •••• {card.last4}
+            </Text>
+            <Text variant="bodySmall" color="secondary">
+              {card.helper}
+            </Text>
+          </Stack>
+        </Inline>
+
+        <Stack gap="xs" style={{ alignItems: "flex-end" }}>
+          <Text variant="label" align="right">
+            {card.balanceLabel}
+          </Text>
+          <Badge tone={card.tone}>{card.statusLabel}</Badge>
+        </Stack>
+      </Inline>
+    </Surface>
+  );
 }
 
 export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps) {
@@ -45,53 +68,16 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
       ) : model.state.hasCards ? (
         <>
           <Surface variant="elevated" padding="xl" radius="xl" border="default" gap="md">
-            <Text color="secondary">{model.hero.label}</Text>
-            <Text variant="headingMedium">{model.hero.value}</Text>
-            <Text variant="bodySmall" color="secondary">
-              {model.hero.description}
-            </Text>
+            <Stack gap="xs">
+              <Text color="secondary">{model.hero.label}</Text>
+              <Text variant="headingMedium">{model.hero.value}</Text>
+              <Text variant="bodySmall" color="secondary">
+                {model.hero.description}
+              </Text>
+            </Stack>
+
+            <Button onPress={() => onAction("addCard")}>{model.hero.ctaLabel}</Button>
           </Surface>
-
-          <Inline gap="md" wrap>
-            {model.actions.map((action) => (
-              <Surface
-                key={action.key}
-                variant="secondary"
-                padding="md"
-                radius="lg"
-                border="default"
-                style={{ flexGrow: 1, flexBasis: "28%" }}
-              >
-                <Button
-                  variant={action.key === "addCard" ? "primary" : "secondary"}
-                  onPress={() => onAction(action.key)}
-                >
-                  {actionGlyph(action)} {action.label}
-                </Button>
-              </Surface>
-            ))}
-          </Inline>
-
-          <Inline gap="sm" wrap>
-            {model.summary.map((item) => (
-              <Surface
-                key={item.label}
-                variant="secondary"
-                padding="md"
-                radius="lg"
-                border="default"
-                style={{ flexGrow: 1, flexBasis: "28%" }}
-              >
-                <Stack gap="xs">
-                  <Text variant="label">{item.label}</Text>
-                  <Text variant="title">{item.value}</Text>
-                  <Text variant="bodySmall" color="secondary">
-                    {item.description}
-                  </Text>
-                </Stack>
-              </Surface>
-            ))}
-          </Inline>
 
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
             <Inline align="center" justify="space-between" gap="md">
@@ -109,36 +95,7 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
 
             <Stack gap="md">
               {model.inventory.map((card) => (
-                <Surface
-                  key={card.id}
-                  variant="elevated"
-                  padding="lg"
-                  radius="xl"
-                  border="default"
-                  gap="md"
-                >
-                  <Inline align="center" justify="space-between" gap="md">
-                    <Inline align="center" gap="md" style={{ flex: 1 }}>
-                      <Surface variant="secondary" padding="md" radius="lg" border="default">
-                        <Text variant="label">▣</Text>
-                      </Surface>
-
-                      <Stack gap="xs" style={{ flex: 1 }}>
-                        <Text variant="label">{card.brand}</Text>
-                        <Text variant="bodySmall" color="secondary">
-                          {typeLabel(card)} • •••• {card.last4}
-                        </Text>
-                      </Stack>
-                    </Inline>
-
-                    <Stack gap="xs" style={{ alignItems: "flex-end" }}>
-                      <Text variant="label" align="right">
-                        {card.balanceLabel}
-                      </Text>
-                      <Badge tone={card.tone}>{card.statusLabel}</Badge>
-                    </Stack>
-                  </Inline>
-                </Surface>
+                <SavedCard key={card.id} card={card} />
               ))}
             </Stack>
           </Surface>
@@ -147,7 +104,7 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
         <EmptyState
           title={model.empty.title}
           description={model.empty.description}
-          action={<Button onPress={() => onAction("addCard")}>Add Card</Button>}
+          action={<Button onPress={() => onAction("addCard")}>{model.empty.actionLabel}</Button>}
         />
       )}
     </Stack>
