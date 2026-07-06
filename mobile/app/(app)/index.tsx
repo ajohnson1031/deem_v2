@@ -1,13 +1,15 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, FlatList, RefreshControl, View } from "react-native";
+import { Alert } from "react-native";
 
 import { getActivity, getBankAccounts, getWalletBalance } from "@/src/api";
 import { ActivityCard } from "@/src/features/activity";
+import { ScrollableScreen } from "@/src/layout";
 import { API_BASE_URL } from "@/src/lib/api";
 import type { ActivityItem, BankAccountDto, WalletDto } from "@/src/lib/contracts";
 import { APP_ROUTES, getConversionRoute } from "@/src/navigation";
 import { HomeScenario } from "@/src/scenarios";
+import { Stack } from "@/src/design";
 import { createHomeModel, type HomeQuickActionKey } from "@/src/screens/home";
 import { useAuth } from "@/src/state/auth";
 
@@ -19,7 +21,6 @@ export default function HomeScreen() {
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [banks, setBanks] = useState<BankAccountDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -69,14 +70,10 @@ export default function HomeScreen() {
   }, [loadHome, token]);
 
   const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-
     try {
       await loadHome();
     } catch (e: any) {
       setLoadError(e?.message ?? "Unable to refresh.");
-    } finally {
-      setRefreshing(false);
     }
   }, [loadHome]);
 
@@ -128,7 +125,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScrollableScreen>
       <HomeScenario
         model={model}
         onQuickAction={onQuickAction}
@@ -136,18 +133,15 @@ export default function HomeScreen() {
         onOpenAdmin={() => router.push(APP_ROUTES.adminConversionSearch)}
         onSignOut={onSignOut}
         activityList={
-          <FlatList
-            data={activity.slice(0, 3)}
-            keyExtractor={(item, index) =>
-              String(item.conversionId ?? item.id ?? `${item.status ?? "activity"}-${index}`)
-            }
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-            renderItem={({ item }) => {
+          <Stack gap="md">
+            {activity.slice(0, 3).map((item, index) => {
               const targetId = item.conversionId ?? item.id;
 
               return (
                 <ActivityCard
+                  key={String(
+                    item.conversionId ?? item.id ?? `${item.status ?? "activity"}-${index}`,
+                  )}
                   item={item}
                   onPress={() => {
                     if (targetId) {
@@ -159,14 +153,10 @@ export default function HomeScreen() {
                   }}
                 />
               );
-            }}
-            contentContainerStyle={{
-              paddingBottom: 24,
-              flexGrow: activity.length === 0 ? 1 : 0,
-            }}
-          />
+            })}
+          </Stack>
         }
       />
-    </View>
+    </ScrollableScreen>
   );
 }

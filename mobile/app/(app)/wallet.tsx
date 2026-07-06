@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert } from "react-native";
 
 import { getWalletBalance } from "@/src/api";
+import { ScrollableScreen } from "@/src/layout";
 import type { BalanceResponse } from "@/src/lib/contracts";
 import { APP_ROUTES } from "@/src/navigation";
 import { WalletScenario } from "@/src/scenarios";
@@ -91,12 +92,12 @@ export default function WalletScreen() {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScrollableScreen>
       <WalletScenario
         model={model}
         onAction={onAction}
         onAddCard={() => router.push(APP_ROUTES.addCard)}
       />
-    </View>
+    </ScrollableScreen>
   );
 }

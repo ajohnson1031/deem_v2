@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, RefreshControl, View } from "react-native";
 
 import { getActivity } from "@/src/api";
 import { ActivityCard } from "@/src/features/activity";
+import { ScrollableScreen } from "@/src/layout";
 import type { ActivityItem } from "@/src/lib/contracts";
 import { APP_ROUTES, getConversionRoute } from "@/src/navigation";
 import { ActivityScenario } from "@/src/scenarios";
+import { Stack } from "@/src/design";
 import { createActivityModel, type ActivityFilterKey } from "@/src/screens/activity";
 import { useAuth } from "@/src/state/auth";
 
@@ -80,25 +81,22 @@ export default function ActivityScreen() {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScrollableScreen>
       <ActivityScenario
         model={model}
         onRefresh={onRefresh}
         onAddCard={() => router.push(APP_ROUTES.addCard)}
         onSelectFilter={setSelectedFilter}
         activityList={
-          <FlatList
-            data={model.visibleActivity}
-            keyExtractor={(item, index) =>
-              String(item.conversionId ?? item.id ?? `${item.status ?? "activity"}-${index}`)
-            }
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-            renderItem={({ item }) => {
+          <Stack gap="md">
+            {model.visibleActivity.map((item, index) => {
               const targetId = item.conversionId ?? item.id;
 
               return (
                 <ActivityCard
+                  key={String(
+                    item.conversionId ?? item.id ?? `${item.status ?? "activity"}-${index}`,
+                  )}
                   item={item}
                   onPress={() => {
                     if (targetId) {
@@ -110,14 +108,10 @@ export default function ActivityScreen() {
                   }}
                 />
               );
-            }}
-            contentContainerStyle={{
-              paddingBottom: 24,
-              flexGrow: model.visibleActivity.length === 0 ? 1 : 0,
-            }}
-          />
+            })}
+          </Stack>
         }
       />
-    </View>
+    </ScrollableScreen>
   );
 }
