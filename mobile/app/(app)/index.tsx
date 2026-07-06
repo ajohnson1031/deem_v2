@@ -98,7 +98,7 @@ export default function HomeScreen() {
     }
 
     if (action === "withdraw") {
-      router.push(APP_ROUTES.wallet);
+      router.push(APP_ROUTES.withdraw);
     }
   }
 
