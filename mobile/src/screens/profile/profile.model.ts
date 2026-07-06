@@ -121,11 +121,8 @@ export function createProfileModel({
   kycStatus,
   isAuthenticated,
   signingOut = false,
-  adminUnlocked = false,
-  versionTapCount = 0,
 }: ProfileModelInput): ProfileModel {
   const verification = getVerification(kycStatus);
-  const remainingTaps = Math.max(0, 5 - versionTapCount);
 
   return {
     title: "Profile",
@@ -178,10 +175,7 @@ export function createProfileModel({
           {
             key: "admin",
             label: "Admin Tools",
-            description: adminUnlocked
-              ? "Hidden access for conversion search and event logs."
-              : "Unlock from the version row below.",
-            hidden: !adminUnlocked,
+            description: "Secondary developer access for conversion search and event logs.",
           },
         ],
       },
@@ -190,11 +184,7 @@ export function createProfileModel({
       authLabel: isAuthenticated ? "Signed in" : "Signed out",
       signOutLabel: signingOut ? "Signing Out..." : "Sign Out",
       versionLabel: "Version 0.9.4",
-      versionHint: adminUnlocked
-        ? "Developer access unlocked."
-        : remainingTaps > 0
-          ? `Long press version ${remainingTaps} more time${remainingTaps === 1 ? "" : "s"} to access.`
-          : "Developer access unlocked.",
+      versionHint: "Developer tools are available from the Profile Developer section.",
     },
     signingOut,
   };
