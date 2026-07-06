@@ -8,6 +8,7 @@ export type StaticRoutePath =
   | "/(auth)"
   | "/(app)"
   | "/(app)/activity"
+  | "/(app)/wallet"
   | "/(app)/add-card"
   | "/(app)/admin/conversions"
   | "/(app)/admin/conversions/search"
@@ -23,6 +24,7 @@ export type AppRouteKey =
   | "home"
   | "addCard"
   | "activity"
+  | "wallet"
   | "adminConversions"
   | "adminConversionSearch"
   | "developerComponentGallery";
