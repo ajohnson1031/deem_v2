@@ -104,7 +104,9 @@ if (exists("src/navigation/bottomNav.ts")) {
   if (foundOrder.length === requiredNavOrder.length) {
     const sorted = [...foundOrder].sort((a, b) => a.index - b.index).map((item) => item.key);
     if (sorted.join(",") !== requiredNavOrder.join(",")) {
-      failures.push(`Bottom nav order is ${sorted.join(" > ")}, expected ${requiredNavOrder.join(" > ")}.`);
+      failures.push(
+        `Bottom nav order is ${sorted.join(" > ")}, expected ${requiredNavOrder.join(" > ")}.`,
+      );
     }
   } else {
     warnings.push("Could not fully verify bottom nav order from bottomNav.ts.");
@@ -193,7 +195,9 @@ for (const check of flowChecks) {
 
 console.log("Deem flow QA");
 console.log("============");
-console.log(`Checked ${requiredFiles.length} required files and ${flowChecks.length} route contracts.`);
+console.log(
+  `Checked ${requiredFiles.length} required files and ${flowChecks.length} route contracts.`,
+);
 
 if (warnings.length) {
   console.log("");
