@@ -172,9 +172,9 @@ export function createQuoteConfirmModel({
   }
 
   return {
-    title: "Review Quote",
+    title: "Your Quote",
     subtitle: quote
-      ? "Quote expires soon. Review before converting."
+      ? "Review the estimate before continuing."
       : "Confirm the balance and get a quote.",
     card: {
       title: "Visa Gift Card",
@@ -182,9 +182,9 @@ export function createQuoteConfirmModel({
       amountLabel: formatUsdFromCents(amountCents),
     },
     receive: {
-      label: "You Receive",
+      label: "You Receive (est.)",
       value: formatXrp(xrpAmount),
-      helper: quote ? "Estimated XRP after fees" : "Get a quote to preview XRP received.",
+      helper: quote ? "Estimated XRP after processing fee" : "Get a quote to preview XRP received.",
     },
     amount: {
       label: "Gift Card Value",
@@ -197,20 +197,16 @@ export function createQuoteConfirmModel({
     quoteDetailsTitle: "Quote Details",
     rows: [
       {
-        label: "Card Value",
-        value: formatUsdFromCents(amountCents),
+        label: "Exchange Rate",
+        value: quoteRateLabel(quote, amountCents),
       },
       {
-        label: "Fees",
+        label: "Processing Fee",
         value: typeof feeCents === "number" ? formatUsdFromCents(feeCents) : "—",
       },
       {
-        label: "Net Amount",
+        label: "Net Receive",
         value: typeof netCents === "number" ? formatUsdFromCents(netCents) : "—",
-      },
-      {
-        label: "Exchange Rate",
-        value: quoteRateLabel(quote, amountCents),
       },
     ],
     bank: {
@@ -227,7 +223,7 @@ export function createQuoteConfirmModel({
     actions: {
       canRequestQuote: Boolean(giftCardId && amountCents > 0 && !loadingQuote && !loadingConvert),
       getQuoteLabel: loadingQuote ? "Getting Quote…" : quote ? "Refresh Quote" : "Get Quote",
-      confirmLabel: loadingConvert ? "Starting Conversion…" : "Convert",
+      confirmLabel: loadingConvert ? "Continuing…" : "Continue",
       backDisabled: loadingQuote || loadingConvert,
     },
     state: {
