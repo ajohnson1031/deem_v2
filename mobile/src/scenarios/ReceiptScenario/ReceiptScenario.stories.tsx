@@ -7,80 +7,44 @@ import { ReceiptScenario } from "./ReceiptScenario";
 
 const noop = () => undefined;
 
-const completedConversion: ConversionDto = {
-  id: "conversion-completed",
+const conversion: ConversionDto = {
+  id: "conversion-123",
   status: "COMPLETED",
   displayStatus: "Completed",
-  displaySubtitle: "Your conversion has completed successfully.",
+  displaySubtitle: "XRP conversion complete.",
   processingPercent: 100,
-  percentComplete: 100,
-  currentStage: "COMPLETED",
-  estimatedCompletionMinutes: null,
-  requiresBank: false,
+  currentStage: "Complete",
   isTerminal: true,
-  sourceAmount: {
-    cents: 7500,
-    currency: "USD",
-  },
-  fees: {
-    cents: 199,
-    currency: "USD",
-  },
-  netAmount: {
-    cents: 7301,
-    currency: "USD",
-  },
-  xrpAmount: 102.4,
-  createdAt: "2026-07-03T18:00:00.000Z",
-  updatedAt: "2026-07-03T18:04:00.000Z",
-};
-
-const inProgressConversion: ConversionDto = {
-  ...completedConversion,
-  id: "conversion-in-progress",
-  status: "PAYOUT_PENDING",
-  displayStatus: "Payout pending",
-  displaySubtitle: "Your payout is still being finalized.",
-  processingPercent: 82,
-  percentComplete: 82,
-  currentStage: "PAYOUT_PENDING",
-  requiresBank: false,
-  isTerminal: false,
-  updatedAt: "2026-07-03T18:03:00.000Z",
-};
-
-const failedConversion: ConversionDto = {
-  ...completedConversion,
-  id: "conversion-failed",
-  status: "FAILED",
-  displayStatus: "Failed",
-  displaySubtitle: "The conversion could not be completed.",
-  isTerminal: true,
-  failureReason: "Provider declined the payout request.",
+  sourceAmount: { cents: 2500, currency: "USD" },
+  fees: { cents: 199, currency: "USD" },
+  netAmount: { cents: 2301, currency: "USD" },
+  xrpAmount: 34.515,
+  updatedAt: "Today, 10:14 AM",
 };
 
 const timeline: ConversionTimelineItem[] = [
   {
     id: "event-1",
     kind: "status",
-    type: "STATUS_CHANGED",
-    to: "USER_CONFIRMED",
-    at: "2026-07-03T18:00:00.000Z",
+    title: "Conversion started",
+    message: "Your quote was accepted.",
+    at: "Today, 9:41 AM",
   },
   {
-    id: "event-bank",
+    id: "event-2",
     kind: "bank",
-    type: "BANK_ATTACHED",
     displayLabel: "Chase Checking",
     masked: "4321",
-    at: "2026-07-03T18:02:00.000Z",
+    title: "Bank destination attached",
+    message: "Payout destination was confirmed.",
+    at: "Today, 10:00 AM",
   },
   {
-    id: "event-complete",
+    id: "event-3",
     kind: "status",
-    type: "STATUS_CHANGED",
-    to: "COMPLETED",
-    at: "2026-07-03T18:04:00.000Z",
+    title: "Conversion completed",
+    message: "XRP conversion finished successfully.",
+    at: "Today, 10:14 AM",
   },
 ];
 
@@ -96,8 +60,8 @@ type Story = StoryObj<typeof meta>;
 export const Ready: Story = {
   args: {
     model: createReceiptModel({
-      conversionId: completedConversion.id,
-      conversion: completedConversion,
+      conversionId: "conversion-123",
+      conversion,
       timeline,
       loading: false,
       error: null,
@@ -111,33 +75,15 @@ export const Ready: Story = {
   },
 };
 
-export const Copied: Story = {
+export const Shared: Story = {
   args: {
     model: createReceiptModel({
-      conversionId: completedConversion.id,
-      conversion: completedConversion,
+      conversionId: "conversion-123",
+      conversion,
       timeline,
       loading: false,
       error: null,
       receiptCopied: true,
-    }),
-    onRefresh: noop,
-    onHome: noop,
-    onBackToStatus: noop,
-    onStartAnother: noop,
-    onShareReceipt: noop,
-  },
-};
-
-export const InProgress: Story = {
-  args: {
-    model: createReceiptModel({
-      conversionId: inProgressConversion.id,
-      conversion: inProgressConversion,
-      timeline,
-      loading: false,
-      error: null,
-      receiptCopied: false,
     }),
     onRefresh: noop,
     onHome: noop,
@@ -154,6 +100,24 @@ export const Loading: Story = {
       conversion: null,
       timeline: [],
       loading: true,
+      error: null,
+      receiptCopied: false,
+    }),
+    onRefresh: noop,
+    onHome: noop,
+    onBackToStatus: noop,
+    onStartAnother: noop,
+    onShareReceipt: noop,
+  },
+};
+
+export const Empty: Story = {
+  args: {
+    model: createReceiptModel({
+      conversionId: "",
+      conversion: null,
+      timeline: [],
+      loading: false,
       error: null,
       receiptCopied: false,
     }),
@@ -183,60 +147,31 @@ export const Error: Story = {
   },
 };
 
-export const Failed: Story = {
-  args: {
-    model: createReceiptModel({
-      conversionId: failedConversion.id,
-      conversion: failedConversion,
-      timeline,
-      loading: false,
-      error: null,
-      receiptCopied: false,
-    }),
-    onRefresh: noop,
-    onHome: noop,
-    onBackToStatus: noop,
-    onStartAnother: noop,
-    onShareReceipt: noop,
-  },
-};
-
 export const VisualQA: Story = {
   args: {
     model: createReceiptModel({
-      conversionId: "conversion-visual-qa",
+      conversionId: "conversion-with-a-very-long-identifier-for-layout-validation-1234567890",
       conversion: {
-        ...completedConversion,
-        id: "conversion-visual-qa-with-a-long-receipt-id",
-        sourceAmount: {
-          cents: 999999,
-          currency: "USD",
-        },
-        fees: {
-          cents: 1999,
-          currency: "USD",
-        },
-        netAmount: {
-          cents: 998000,
-          currency: "USD",
-        },
-        xrpAmount: 17941.56996,
-        updatedAt: "2026-07-03T18:44:00.000Z",
+        ...conversion,
+        id: "conversion-long",
+        displayStatus: "Completed after extended provider reconciliation",
+        displaySubtitle:
+          "This intentionally long subtitle validates wrapping behavior for receipt confirmation details.",
+        xrpAmount: 1234.567891,
       },
       timeline: [
         ...timeline,
         {
-          id: "event-bank-long",
-          kind: "bank",
-          type: "BANK_ATTACHED",
-          displayLabel: "Very Long Primary Checking Account Name From A Financial Institution",
-          masked: "9876",
-          at: "2026-07-03T18:05:00.000Z",
+          id: "event-long",
+          kind: "status",
+          title: "Final reconciliation completed with long copy",
+          message:
+            "This intentionally long message validates wrapping behavior across the receipt timeline summary section.",
+          at: "Today, 10:30 AM",
         },
       ],
       loading: false,
-      error:
-        "Background refresh had a transient error, but cached receipt details are still visible.",
+      error: "Cached receipt is visible, but refresh had a transient issue.",
       receiptCopied: true,
     }),
     onRefresh: noop,
