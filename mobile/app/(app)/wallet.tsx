@@ -1,12 +1,12 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 
 import { getWalletBalance } from "@/src/api";
 import type { BalanceResponse } from "@/src/lib/contracts";
 import { APP_ROUTES } from "@/src/navigation";
 import { WalletScenario } from "@/src/scenarios";
-import { createWalletModel } from "@/src/screens/wallet";
+import { createWalletModel, type WalletActionKey } from "@/src/screens/wallet";
 import { useAuth } from "@/src/state/auth";
 
 export default function WalletScreen() {
@@ -65,6 +65,20 @@ export default function WalletScreen() {
     }
   }, [loadWallet]);
 
+  async function onAction(action: WalletActionKey) {
+    if (action === "refresh") {
+      await onRefresh();
+      return;
+    }
+
+    if (action === "activity") {
+      router.push(APP_ROUTES.activity);
+      return;
+    }
+
+    Alert.alert("Coming soon", "This wallet action will be connected in a later PR.");
+  }
+
   const model = useMemo(
     () =>
       createWalletModel({
@@ -80,9 +94,8 @@ export default function WalletScreen() {
     <View style={{ flex: 1 }}>
       <WalletScenario
         model={model}
-        onRefresh={onRefresh}
+        onAction={onAction}
         onAddCard={() => router.push(APP_ROUTES.addCard)}
-        onOpenActivity={() => router.push(APP_ROUTES.activity)}
       />
     </View>
   );

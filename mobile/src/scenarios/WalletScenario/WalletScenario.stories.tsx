@@ -21,16 +21,15 @@ export const Ready: Story = {
       balance: {
         wallet: {
           id: "wallet-123",
-          xrp: "102.456789",
+          xrp: "145.28",
         },
       },
       loading: false,
       refreshing: false,
       error: null,
     }),
-    onRefresh: noop,
+    onAction: noop,
     onAddCard: noop,
-    onOpenActivity: noop,
   },
 };
 
@@ -47,9 +46,8 @@ export const DropsBalance: Story = {
       refreshing: false,
       error: null,
     }),
-    onRefresh: noop,
+    onAction: noop,
     onAddCard: noop,
-    onOpenActivity: noop,
   },
 };
 
@@ -61,9 +59,8 @@ export const Empty: Story = {
       refreshing: false,
       error: null,
     }),
-    onRefresh: noop,
+    onAction: noop,
     onAddCard: noop,
-    onOpenActivity: noop,
   },
 };
 
@@ -75,9 +72,8 @@ export const Loading: Story = {
       refreshing: false,
       error: null,
     }),
-    onRefresh: noop,
+    onAction: noop,
     onAddCard: noop,
-    onOpenActivity: noop,
   },
 };
 
@@ -89,9 +85,8 @@ export const Error: Story = {
       refreshing: false,
       error: "Unable to load wallet balance.",
     }),
-    onRefresh: noop,
+    onAction: noop,
     onAddCard: noop,
-    onOpenActivity: noop,
   },
 };
 
@@ -108,8 +103,7 @@ export const VisualQA: Story = {
       refreshing: true,
       error: "Background refresh had a transient issue, but cached wallet data is still visible.",
     }),
-    onRefresh: noop,
+    onAction: noop,
     onAddCard: noop,
-    onOpenActivity: noop,
   },
 };

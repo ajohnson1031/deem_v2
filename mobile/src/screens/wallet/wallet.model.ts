@@ -1,9 +1,23 @@
 import type { BalanceResponse, WalletDto } from "@/src/lib/contracts";
 
-export type WalletMetric = {
+export type WalletActionKey = "deposit" | "withdraw" | "send" | "refresh" | "activity";
+
+export type WalletAction = {
+  key: WalletActionKey;
+  label: string;
+  description: string;
+};
+
+export type WalletLinkedAccount = {
+  id: string;
+  name: string;
+  masked: string;
+  primary?: boolean;
+};
+
+export type WalletBalanceRow = {
   label: string;
   value: string;
-  description: string;
 };
 
 export type WalletModelInput = {
@@ -17,13 +31,14 @@ export type WalletModel = {
   title: string;
   subtitle: string;
   hero: {
-    title: string;
-    fiatValue: string;
+    label: string;
     cryptoValue: string;
-    subtitle: string;
+    fiatValue: string;
     trendLabel: string;
   };
-  metrics: WalletMetric[];
+  actions: WalletAction[];
+  linkedAccounts: WalletLinkedAccount[];
+  xrpRows: WalletBalanceRow[];
   empty: {
     title: string;
     description: string;
@@ -40,6 +55,7 @@ function normalizeXrp(wallet?: WalletDto | null) {
   if (!wallet) return null;
 
   if (typeof wallet.xrp === "number") return wallet.xrp;
+
   if (typeof wallet.xrp === "string") {
     const parsed = Number(wallet.xrp);
     return Number.isFinite(parsed) ? parsed : null;
@@ -60,6 +76,12 @@ function formatXrpAmount(value: number | null) {
   })} XRP`;
 }
 
+function formatUsdEstimate(value: number | null) {
+  if (typeof value !== "number") return "$0.00 USD";
+
+  return `$${(value * 2.63).toFixed(2)} USD`;
+}
+
 export function createWalletModel({
   balance,
   loading,
@@ -68,36 +90,55 @@ export function createWalletModel({
 }: WalletModelInput): WalletModel {
   const wallet = balance?.wallet ?? null;
   const xrp = normalizeXrp(wallet);
-  const xrpLabel = formatXrpAmount(xrp);
   const hasWallet = Boolean(wallet?.id);
 
   return {
     title: "Wallet",
-    subtitle: "Review your XRP balance and custodial wallet status.",
+    subtitle: "Manage XRP balance, linked accounts, and payout movement.",
     hero: {
-      title: "XRP Balance",
-      fiatValue: "Custodial wallet",
-      cryptoValue: xrpLabel,
-      subtitle: hasWallet ? `Wallet ID: ${wallet?.id}` : "No wallet record found yet.",
-      trendLabel: refreshing ? "Refreshing…" : "Available balance",
+      label: "Total Balance",
+      cryptoValue: formatXrpAmount(xrp),
+      fiatValue: formatUsdEstimate(xrp),
+      trendLabel: refreshing ? "Refreshing…" : "XRP balance",
     },
-    metrics: [
+    actions: [
       {
-        label: "Wallet status",
-        value: hasWallet ? "Active" : "Pending",
-        description: hasWallet
-          ? "A custodial XRP wallet is available for this account."
-          : "A wallet will appear after balance data is available.",
+        key: "deposit",
+        label: "Deposit",
+        description: "Add value into your Deem wallet.",
       },
       {
-        label: "Balance source",
-        value: wallet?.xrpDrops != null ? "Drops" : wallet?.xrp != null ? "XRP" : "Unavailable",
-        description: "Shows how the backend returned the balance.",
+        key: "withdraw",
+        label: "Withdraw",
+        description: "Move XRP value to a linked payout account.",
       },
       {
-        label: "Network",
-        value: "XRP Ledger",
-        description: "Conversions settle into XRP accounting before cashout.",
+        key: "send",
+        label: "Send",
+        description: "Send XRP to another destination.",
+      },
+    ],
+    linkedAccounts: [
+      {
+        id: "checking",
+        name: "Checking",
+        masked: "Chase •••• 4321",
+        primary: true,
+      },
+      {
+        id: "wells",
+        name: "Wells Fargo",
+        masked: "•••• 9876",
+      },
+    ],
+    xrpRows: [
+      {
+        label: "Available",
+        value: formatXrpAmount(xrp),
+      },
+      {
+        label: "In Conversions",
+        value: "0.00 XRP",
       },
     ],
     empty: {

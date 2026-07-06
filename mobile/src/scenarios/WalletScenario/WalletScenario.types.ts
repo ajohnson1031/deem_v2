@@ -1,9 +1,8 @@
-import type { WalletModel } from "@/src/screens/wallet";
+import type { WalletActionKey, WalletModel } from "@/src/screens/wallet";
 
 export type WalletScenarioProps = {
   model: WalletModel;
 
-  onRefresh: () => void;
+  onAction: (action: WalletActionKey) => void;
   onAddCard: () => void;
-  onOpenActivity: () => void;
 };
