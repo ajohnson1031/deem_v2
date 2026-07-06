@@ -40,6 +40,7 @@ export function AppShellRouter({
     <AppShell
       title={title ?? routeState.title}
       subtitle={subtitle ?? routeState.subtitle}
+      showHeader={routeState.showHeader}
       destinations={routeState.destinations}
       activeKey={routeState.activeKey}
       headerAccessory={headerAccessory}

@@ -8,6 +8,7 @@ import type { AppShellProps } from "./AppShell.types";
 export function AppShell({
   title,
   subtitle,
+  showHeader = true,
   destinations,
   activeKey,
   children,
@@ -18,6 +19,7 @@ export function AppShell({
   contentStyle,
 }: AppShellProps) {
   const theme = useTheme();
+  const shouldRenderHeader = showHeader || Boolean(headerAccessory);
 
   return (
     <View
@@ -39,38 +41,44 @@ export function AppShell({
           flex: 1,
         }}
       >
-        <Inline align="flex-start" justify="space-between" gap="md">
-          <Stack
-            gap="xs"
-            style={{
-              flex: 1,
-              minWidth: 0,
-            }}
-          >
-            <Text
-              variant="headingMedium"
-              style={{
-                flexShrink: 1,
-              }}
-            >
-              {title}
-            </Text>
-
-            {subtitle ? (
-              <Text
-                variant="bodySmall"
-                color="secondary"
+        {shouldRenderHeader ? (
+          <Inline align="flex-start" justify="space-between" gap="md">
+            {showHeader ? (
+              <Stack
+                gap="xs"
                 style={{
-                  flexShrink: 1,
+                  flex: 1,
+                  minWidth: 0,
                 }}
               >
-                {subtitle}
-              </Text>
-            ) : null}
-          </Stack>
+                <Text
+                  variant="headingMedium"
+                  style={{
+                    flexShrink: 1,
+                  }}
+                >
+                  {title}
+                </Text>
 
-          {headerAccessory}
-        </Inline>
+                {subtitle ? (
+                  <Text
+                    variant="bodySmall"
+                    color="secondary"
+                    style={{
+                      flexShrink: 1,
+                    }}
+                  >
+                    {subtitle}
+                  </Text>
+                ) : null}
+              </Stack>
+            ) : (
+              <View style={{ flex: 1, minWidth: 0 }} />
+            )}
+
+            {headerAccessory}
+          </Inline>
+        ) : null}
 
         <View
           style={[
