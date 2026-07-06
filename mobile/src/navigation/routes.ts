@@ -5,6 +5,7 @@ export const APP_ROUTES = {
   home: "/(app)",
   activity: "/(app)/activity",
   addCard: "/(app)/add-card",
+  wallet: "/(app)/wallet",
   adminConversions: "/(app)/admin/conversions",
   adminConversionSearch: "/(app)/admin/conversions/search",
   developerComponentGallery: "/(app)/developer/component-gallery",
