@@ -20,9 +20,23 @@ describe("app shell navigation", () => {
     expect(resolveActiveBottomNavKey("/(app)/add-card")).toBe("cards");
   });
 
+  it("resolves conversion flow routes under cards because they are stack routes", () => {
+    expect(resolveActiveBottomNavKey("/quote-confirm")).toBe("cards");
+    expect(resolveActiveBottomNavKey("/(app)/quote-confirm")).toBe("cards");
+    expect(resolveActiveBottomNavKey("/confirm-conversion")).toBe("cards");
+    expect(resolveActiveBottomNavKey("/(app)/confirm-conversion")).toBe("cards");
+    expect(resolveActiveBottomNavKey("/(app)/conversions/abc123")).toBe("cards");
+    expect(resolveActiveBottomNavKey("/(app)/receipt/abc123")).toBe("cards");
+  });
+
   it("resolves wallet routes", () => {
     expect(resolveActiveBottomNavKey("/wallet")).toBe("wallet");
     expect(resolveActiveBottomNavKey("/(app)/wallet")).toBe("wallet");
+  });
+
+  it("resolves withdraw routes under wallet because withdraw is not a primary tab", () => {
+    expect(resolveActiveBottomNavKey("/withdraw")).toBe("wallet");
+    expect(resolveActiveBottomNavKey("/(app)/withdraw")).toBe("wallet");
   });
 
   it("resolves activity routes", () => {
@@ -35,11 +49,11 @@ describe("app shell navigation", () => {
     expect(resolveActiveBottomNavKey("/(app)/profile")).toBe("profile");
   });
 
-  it("falls back to home for admin routes because admin is hidden access", () => {
-    expect(resolveActiveBottomNavKey("/admin/conversions")).toBe("home");
-    expect(resolveActiveBottomNavKey("/admin/conversions/search")).toBe("home");
-    expect(resolveActiveBottomNavKey("/(app)/admin/conversions")).toBe("home");
-    expect(resolveActiveBottomNavKey("/(app)/admin/conversions/search")).toBe("home");
+  it("resolves admin routes under profile because admin is secondary developer access", () => {
+    expect(resolveActiveBottomNavKey("/admin/conversions")).toBe("profile");
+    expect(resolveActiveBottomNavKey("/admin/conversions/search")).toBe("profile");
+    expect(resolveActiveBottomNavKey("/(app)/admin/conversions")).toBe("profile");
+    expect(resolveActiveBottomNavKey("/(app)/admin/conversions/search")).toBe("profile");
   });
 
   it("creates shell tabs from bottom nav destinations", () => {

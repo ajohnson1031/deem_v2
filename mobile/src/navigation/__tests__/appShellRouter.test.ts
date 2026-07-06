@@ -26,6 +26,22 @@ describe("app shell router helpers", () => {
     expect(state.title).toBe("Cards");
   });
 
+  it("creates shell route state for confirm conversion paths under cards", () => {
+    const state = getAppShellRouteState("/(app)/confirm-conversion", PRIMARY_APP_DESTINATIONS);
+
+    expect(state.activeKey).toBe("cards");
+    expect(state.activeDestination.key).toBe("cards");
+    expect(state.title).toBe("Cards");
+  });
+
+  it("creates shell route state for withdraw paths under wallet", () => {
+    const state = getAppShellRouteState("/(app)/withdraw", PRIMARY_APP_DESTINATIONS);
+
+    expect(state.activeKey).toBe("wallet");
+    expect(state.activeDestination.key).toBe("wallet");
+    expect(state.title).toBe("Wallet");
+  });
+
   it("creates shell route state for profile paths", () => {
     const state = getAppShellRouteState("/(app)/profile", PRIMARY_APP_DESTINATIONS);
 
@@ -34,15 +50,15 @@ describe("app shell router helpers", () => {
     expect(state.title).toBe("Profile");
   });
 
-  it("creates shell route state for admin paths under home because admin is hidden access", () => {
+  it("creates shell route state for admin paths under profile because admin is secondary developer access", () => {
     const state = getAppShellRouteState(
       "/(app)/admin/conversions/search",
       PRIMARY_APP_DESTINATIONS,
     );
 
-    expect(state.activeKey).toBe("home");
-    expect(state.activeDestination.key).toBe("home");
-    expect(state.title).toBe("Home");
+    expect(state.activeKey).toBe("profile");
+    expect(state.activeDestination.key).toBe("profile");
+    expect(state.title).toBe("Profile");
   });
 
   it("normalizes empty pathnames to home", () => {
@@ -73,6 +89,7 @@ describe("app shell router helpers", () => {
 
     expect(isActiveAppShellDestination("/(app)/add-card", cardsDestination!)).toBe(true);
     expect(isActiveAppShellDestination("/(app)/profile", profileDestination!)).toBe(true);
+    expect(isActiveAppShellDestination("/(app)/admin/conversions", profileDestination!)).toBe(true);
     expect(isActiveAppShellDestination("/(app)/profile", adminDestination!)).toBe(false);
   });
 
