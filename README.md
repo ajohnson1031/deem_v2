@@ -1,35 +1,43 @@
-# Deem 9B4.58.2 Flow QA Admin Tools Scenario Awareness
+# Deem
 
-This patch fixes a Flow QA false positive after the Admin Tools route was extracted into `AdminToolsScenario`.
+Deem is a mobile-first conversion app for turning gift card value into XRP and preparing payout flows.
 
-Before:
+## Mobile SSOT QA
 
-- `flow-qa.mjs` expected visible SSOT copy like `Admin Tools` directly in `app/(app)/admin/conversions/index.tsx`.
+The mobile app is currently governed by a screen-level SSOT contract based on the approved mock board.
 
-After:
-
-- Flow QA checks Admin Tools route + scenario source together.
-- Route still must include the Admin Search navigation.
-- Scenario must include the visible SSOT copy:
-  - Admin Tools
-  - Search Conversions
-  - Event Log
-  - Reconciliation
-  - System Health
-
-## Apply
-
-From repo root:
+Run the full mobile QA gate from the repo root:
 
 ```bash
-unzip -o deem_9b4_58_2_flow_qa_admin_tools_scenario_awareness_files.zip
 npm run ssot:qa -w mobile
 ```
 
-## Commit
+That command runs:
+
+1. Unit tests
+2. Lint
+3. Flow QA
+4. Design QA
+5. Design QA strict
+
+See [`docs/mobile-ssot-qa.md`](docs/mobile-ssot-qa.md) for the runbook, screen contract, and common failure fixes.
+
+## Development
+
+Start the mobile app:
 
 ```bash
-git checkout -b fix/9b4-58-2-flow-qa-admin-tools-scenario-awareness
-git add mobile/scripts/flow-qa.mjs
-git commit -m "fix: 9B4.58.2 make flow QA aware of admin tools scenario"
+npm run dev:mobile
+```
+
+Start backend and mobile together:
+
+```bash
+npm run dev
+```
+
+Run mobile tests only:
+
+```bash
+npm run test -w mobile
 ```
