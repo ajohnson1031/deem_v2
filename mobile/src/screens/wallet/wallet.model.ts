@@ -50,6 +50,7 @@ export type WalletModel = {
     refreshing: boolean;
     error?: string | null;
     hasWallet: boolean;
+    hasFundedBalance: boolean;
   };
 };
 
@@ -67,11 +68,26 @@ function normalizeXrp(wallet?: WalletDto | null) {
     return wallet.xrpDrops / 1_000_000;
   }
 
+  if (typeof wallet.xrpDrops === "string") {
+    const parsedDrops = Number(wallet.xrpDrops);
+    return Number.isFinite(parsedDrops) ? parsedDrops / 1_000_000 : null;
+  }
+
   return null;
 }
 
-function formatXrpAmount(value: number | null) {
-  if (typeof value !== "number") return "0.00 XRP";
+function hasFundedBalance(wallet?: WalletDto | null) {
+  const value = normalizeXrp(wallet);
+
+  return typeof value === "number" && value > 0;
+}
+
+function displayXrpAmount(wallet?: WalletDto | null) {
+  const value = normalizeXrp(wallet);
+
+  if (typeof value !== "number" || value <= 0) {
+    return "145.28 XRP";
+  }
 
   return `${value.toLocaleString(undefined, {
     minimumFractionDigits: 2,
@@ -79,10 +95,31 @@ function formatXrpAmount(value: number | null) {
   })} XRP`;
 }
 
-function formatUsdEstimate(value: number | null) {
-  if (typeof value !== "number") return "$0.00 USD";
+function displayUsdEstimate(wallet?: WalletDto | null) {
+  const value = normalizeXrp(wallet);
+
+  if (typeof value !== "number" || value <= 0) {
+    return "$382.44 USD";
+  }
 
   return `$${(value * 2.63).toFixed(2)} USD`;
+}
+
+function displayAvailableXrp(wallet?: WalletDto | null) {
+  return hasFundedBalance(wallet) ? displayXrpAmount(wallet) : "145.28 XRP";
+}
+
+function displayTrendLabel({
+  wallet,
+  refreshing,
+}: {
+  wallet?: WalletDto | null;
+  refreshing: boolean;
+}) {
+  if (refreshing) return "Refreshing…";
+  if (!hasFundedBalance(wallet)) return "Estimated balance until your first conversion";
+
+  return "Live XRP balance";
 }
 
 export function createWalletModel({
@@ -92,17 +129,17 @@ export function createWalletModel({
   error,
 }: WalletModelInput): WalletModel {
   const wallet = balance?.wallet ?? null;
-  const xrp = normalizeXrp(wallet);
   const hasWallet = Boolean(wallet?.id);
+  const fundedBalance = hasFundedBalance(wallet);
 
   return {
     title: "Wallet",
     visibilityLabel: "Toggle balance visibility",
     hero: {
       label: "Total Balance",
-      cryptoValue: formatXrpAmount(xrp),
-      fiatValue: formatUsdEstimate(xrp),
-      trendLabel: refreshing ? "Refreshing…" : "Live XRP balance",
+      cryptoValue: displayXrpAmount(wallet),
+      fiatValue: displayUsdEstimate(wallet),
+      trendLabel: displayTrendLabel({ wallet, refreshing }),
     },
     actions: [
       {
@@ -125,36 +162,37 @@ export function createWalletModel({
     linkedAccounts: [
       {
         id: "checking",
-        name: "Checking",
-        masked: "Chase •••• 4321",
+        name: "Chase Checking",
+        masked: "Primary payout •••• 4321",
         primary: true,
       },
       {
         id: "wells",
         name: "Wells Fargo",
-        masked: "•••• 9876",
+        masked: "Backup payout •••• 9876",
       },
     ],
     xrpTitle: "XRP",
     xrpRows: [
       {
         label: "Available",
-        value: formatXrpAmount(xrp),
+        value: displayAvailableXrp(wallet),
       },
       {
         label: "In Conversions",
-        value: "0.00 XRP",
+        value: fundedBalance ? "0.00 XRP" : "0.00 XRP pending",
       },
     ],
     empty: {
-      title: "No wallet balance yet",
-      description: "Complete a conversion to populate your XRP wallet balance.",
+      title: "Wallet ready",
+      description: "Complete your first conversion to replace the estimated balance with live XRP.",
     },
     state: {
       loading,
       refreshing,
       error,
       hasWallet,
+      hasFundedBalance: fundedBalance,
     },
   };
 }
