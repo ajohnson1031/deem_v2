@@ -1,7 +1,7 @@
 import type { ConversionDto, ConversionTimelineItem } from "@/src/lib/contracts";
 
 export type ReceiptBannerTone = "success" | "warning" | "error" | "info";
-export type ReceiptShareStatus = "idle" | "shared" | "copied";
+export type ReceiptShareStatus = "idle" | "sharing" | "shared" | "copied";
 
 export type ReceiptBanner = {
   title: string;
@@ -68,6 +68,7 @@ export type ReceiptModel = {
     isSuccessfulTerminal: boolean;
     receiptCopied: boolean;
     receiptShareStatus: ReceiptShareStatus;
+    isSharingReceipt: boolean;
   };
 };
 
@@ -115,6 +116,7 @@ function normalizeShareStatus({
 }
 
 function getShareLabel(receiptShareStatus: ReceiptShareStatus) {
+  if (receiptShareStatus === "sharing") return "Preparing Receipt...";
   if (receiptShareStatus === "shared") return "Receipt Shared";
   if (receiptShareStatus === "copied") return "Receipt Copied";
 
@@ -122,6 +124,7 @@ function getShareLabel(receiptShareStatus: ReceiptShareStatus) {
 }
 
 function getShareHint(receiptShareStatus: ReceiptShareStatus) {
+  if (receiptShareStatus === "sharing") return "Opening your share options.";
   if (receiptShareStatus === "shared") return "Your receipt is ready to send or save.";
   if (receiptShareStatus === "copied") {
     return "A polished receipt summary was copied to your clipboard.";
@@ -141,7 +144,7 @@ export function createReceiptModel({
 }: ReceiptModelInput): ReceiptModel {
   const bankLabel = findBankLabelFromTimeline(timeline);
   const normalizedShareStatus = normalizeShareStatus({ receiptCopied, receiptShareStatus });
-  const hasSharedReceipt = normalizedShareStatus !== "idle";
+  const hasSharedReceipt = normalizedShareStatus === "shared" || normalizedShareStatus === "copied";
 
   const isSuccessfulTerminal =
     Boolean(conversion?.isTerminal) &&
@@ -237,6 +240,7 @@ export function createReceiptModel({
       isSuccessfulTerminal,
       receiptCopied: hasSharedReceipt,
       receiptShareStatus: normalizedShareStatus,
+      isSharingReceipt: normalizedShareStatus === "sharing",
     },
   };
 }

@@ -51,6 +51,7 @@ describe("createReceiptModel", () => {
     );
     expect(model.flags.receiptCopied).toBe(false);
     expect(model.flags.receiptShareStatus).toBe("idle");
+    expect(model.flags.isSharingReceipt).toBe(false);
 
     expect(model.detailsRows.map((row) => row.label)).toEqual([
       "From",
@@ -64,6 +65,23 @@ describe("createReceiptModel", () => {
     expect(model.detailsRows.find((row) => row.label === "Transaction ID")?.value).toBe(
       "conversion-123",
     );
+  });
+
+  it("shows busy feedback while the native share sheet is opening", () => {
+    const model = createReceiptModel({
+      conversionId: "conversion-sharing",
+      conversion,
+      timeline,
+      loading: false,
+      error: null,
+      receiptShareStatus: "sharing",
+    });
+
+    expect(model.actions.shareLabel).toBe("Preparing Receipt...");
+    expect(model.actions.shareHint).toBe("Opening your share options.");
+    expect(model.flags.receiptCopied).toBe(false);
+    expect(model.flags.receiptShareStatus).toBe("sharing");
+    expect(model.flags.isSharingReceipt).toBe(true);
   });
 
   it("shows native shared feedback when the share sheet succeeds", () => {
