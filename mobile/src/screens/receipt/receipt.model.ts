@@ -49,6 +49,7 @@ export type ReceiptModel = {
   detailsRows: ReceiptRow[];
   actions: {
     shareLabel: string;
+    shareHint: string;
     doneLabel: string;
     statusLabel: string;
     startAnotherLabel: string;
@@ -62,6 +63,7 @@ export type ReceiptModel = {
   } | null;
   flags: {
     isSuccessfulTerminal: boolean;
+    receiptCopied: boolean;
   };
 };
 
@@ -94,6 +96,16 @@ function formatXrp(value?: number | null) {
 
 function formatReceiptDate(conversion: ConversionDto | null | undefined) {
   return conversion?.completedAt ?? conversion?.updatedAt ?? conversion?.createdAt ?? "—";
+}
+
+function getShareLabel(receiptCopied: boolean) {
+  return receiptCopied ? "Receipt Shared" : "Share Receipt";
+}
+
+function getShareHint(receiptCopied: boolean) {
+  return receiptCopied
+    ? "A polished receipt summary was copied to your clipboard."
+    : "Copy a receipt summary you can save or send.";
 }
 
 export function createReceiptModel({
@@ -180,7 +192,8 @@ export function createReceiptModel({
       },
     ],
     actions: {
-      shareLabel: receiptCopied ? "Receipt Shared" : "Share Receipt",
+      shareLabel: getShareLabel(receiptCopied),
+      shareHint: getShareHint(receiptCopied),
       doneLabel: "Back to Home",
       statusLabel: "View Status",
       startAnotherLabel: "Start Another",
@@ -196,6 +209,7 @@ export function createReceiptModel({
         },
     flags: {
       isSuccessfulTerminal,
+      receiptCopied,
     },
   };
 }
