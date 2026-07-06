@@ -9,6 +9,7 @@ export type AppShellRouteState = {
   title: string;
   subtitle: string;
   destinations: readonly AppDestination[];
+  showHeader: boolean;
 };
 
 export function getAppShellRouteState(
@@ -33,6 +34,7 @@ export function getAppShellRouteState(
     title: activeDestination.label,
     subtitle: activeDestination.description,
     destinations,
+    showHeader: false,
   };
 }
 
