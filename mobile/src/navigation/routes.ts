@@ -7,6 +7,7 @@ export const APP_ROUTES = {
   cards: "/(app)/cards",
   profile: "/(app)/profile",
   wallet: "/(app)/wallet",
+  withdraw: "/(app)/withdraw",
   addCard: "/(app)/add-card",
   adminConversions: "/(app)/admin/conversions",
   adminConversionSearch: "/(app)/admin/conversions/search",

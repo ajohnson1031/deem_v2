@@ -83,7 +83,7 @@ export default function WalletScreen() {
     }
 
     if (action === "withdraw") {
-      Alert.alert("Withdraw coming soon", "The withdraw flow will be connected in a later PR.");
+      router.push(APP_ROUTES.withdraw);
       return;
     }
 
