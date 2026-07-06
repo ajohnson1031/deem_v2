@@ -12,9 +12,11 @@ export type AddCardTypeOption = {
   description: string;
 };
 
-export type AddCardInstruction = {
-  title: string;
-  description: string;
+export type AddCardField = {
+  key: "brand" | "last4" | "balance";
+  label: string;
+  placeholder: string;
+  value: string;
 };
 
 export type AddCardModelInput = {
@@ -41,8 +43,12 @@ export type AddCardModel = {
   scanLabel: string;
   manualLabel: string;
   helperText: string;
+  typeTitle: string;
+  detailsTitle: string;
+  balanceTitle: string;
+  balanceValue: string;
   typeOptions: AddCardTypeOption[];
-  instructions: AddCardInstruction[];
+  fields: AddCardField[];
   validation: {
     hasBrand: boolean;
     hasValidLast4: boolean;
@@ -71,7 +77,7 @@ export function createAddCardModel({
 
   return {
     title: "Add Card",
-    subtitle: "Scan the card to verify balance and card details, or enter details manually.",
+    subtitle: "Enter card details to check the available balance.",
     type,
     brand,
     last4,
@@ -80,37 +86,47 @@ export function createAddCardModel({
     loading,
     stage,
     loadingLabel: getAddCardLoadingLabel(stage),
-    submitLabel: loading ? getAddCardLoadingLabel(stage) : "Scan Card",
-    scanLabel: "Scan",
-    manualLabel: "Manual",
+    submitLabel: loading ? getAddCardLoadingLabel(stage) : "Check Balance",
+    scanLabel: "Scan Card",
+    manualLabel: "Manual Entry",
     helperText:
       entryMode === "scan"
-        ? "Scan your card with the balance and card details visible."
-        : "Enter card details manually if scanning is unavailable.",
+        ? "Scan the card or continue with manual details."
+        : "Enter the card brand and last 4 digits manually.",
+    typeTitle: "Card Type",
+    detailsTitle: "Card Details",
+    balanceTitle: "Balance Check",
+    balanceValue: "Balance will appear after verification.",
     typeOptions: [
       {
         value: "OPEN_LOOP",
-        label: "Open-loop",
+        label: "Prepaid",
         description: "Visa, Mastercard, Amex, and similar prepaid cards.",
       },
       {
         value: "STORE",
-        label: "Store",
+        label: "Gift Card",
         description: "Retailer-specific cards like Amazon, Target, or Best Buy.",
       },
     ],
-    instructions: [
+    fields: [
       {
-        title: "1. Scan or enter details",
-        description: "Capture the card information needed to validate the card.",
+        key: "brand",
+        label: "Card Brand",
+        placeholder: "Visa, Amazon, Target",
+        value: brand,
       },
       {
-        title: "2. Check balance",
-        description: "We verify the available value before creating a quote.",
+        key: "last4",
+        label: "Last 4 Digits",
+        placeholder: "1234",
+        value: last4,
       },
       {
-        title: "3. Review quote",
-        description: "You approve the exchange rate, fee, and XRP amount before converting.",
+        key: "balance",
+        label: "Balance",
+        placeholder: "$0.00",
+        value: "",
       },
     ],
     validation: {

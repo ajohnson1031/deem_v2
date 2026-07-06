@@ -93,17 +93,14 @@ export const Empty: Story = {
 
 export const Error: Story = {
   args: {
-    model: {
-      ...createAddCardModel({
-        type: "OPEN_LOOP",
-        brand: "Visa",
-        last4: "12",
-        loading: false,
-        stage: "idle",
-        entryMode: "manual",
-      }),
-      subtitle: "Last 4 must be exactly four digits before continuing.",
-    },
+    model: createAddCardModel({
+      type: "OPEN_LOOP",
+      brand: "Visa",
+      last4: "12",
+      loading: false,
+      stage: "idle",
+      entryMode: "manual",
+    }),
     onSelectEntryMode: noop,
     onSelectType: noop,
     onChangeBrand: noop,
