@@ -1,7 +1,7 @@
 import { formatXrp } from "@/src/features/activity";
 import type { ActivityItem, BankAccountDto, WalletDto } from "@/src/lib/contracts";
 
-export type HomeQuickActionKey = "addCard" | "cards" | "wallet" | "scan";
+export type HomeQuickActionKey = "addCard" | "cards" | "wallet";
 
 export type HomeQuickAction = {
   key: HomeQuickActionKey;
@@ -41,6 +41,7 @@ export type HomeModel = {
   greeting: {
     eyebrow: string;
     title: string;
+    subtitle: string;
     avatarLabel: string;
   };
   balance: {
@@ -50,10 +51,17 @@ export type HomeModel = {
     subtitle: string;
     trendLabel: string;
   };
+  primaryAction: HomeQuickAction;
   quickActions: HomeQuickAction[];
   recentConversion: HomeConversionPreview | null;
   inProgressConversion: HomeConversionPreview | null;
   activityCount: number;
+  activityPreviewTitle: string;
+  activityPreviewSubtitle: string;
+  emptyActivity: {
+    title: string;
+    description: string;
+  };
   devStatus: HomeSummaryItem[];
   loadError?: string | null;
   loading: boolean;
@@ -61,7 +69,7 @@ export type HomeModel = {
 };
 
 function formatDrops(drops?: number) {
-  if (typeof drops !== "number") return "Drops unavailable";
+  if (typeof drops !== "number") return "Wallet syncing";
 
   return `${drops.toLocaleString()} drops`;
 }
@@ -171,42 +179,45 @@ export function createHomeModel({
 
   return {
     greeting: {
-      eyebrow: "Good morning,",
+      eyebrow: "Welcome back",
       title: getDisplayName(userId),
+      subtitle: "Convert gift card value into XRP.",
       avatarLabel: getAvatarLabel(userId),
     },
     balance: {
-      label: "Total Balance",
+      label: "XRP Wallet",
       fiatValue: formatUsdFromXrp(wallet),
       cryptoValue: formatXrp(wallet?.xrp ?? null),
       subtitle: formatDrops(wallet?.xrpDrops),
-      trendLabel: "XRP balance",
+      trendLabel: "Available balance",
+    },
+    primaryAction: {
+      key: "addCard",
+      label: "Convert a Gift Card",
+      description: "Add a card to get a quote and continue to XRP.",
     },
     quickActions: [
       {
-        key: "addCard",
-        label: "Add Card",
-        description: "Register a new gift card.",
-      },
-      {
         key: "cards",
         label: "Cards",
-        description: "Review card flow.",
+        description: "Manage saved cards.",
       },
       {
         key: "wallet",
         label: "Wallet",
-        description: "Open XRP wallet.",
-      },
-      {
-        key: "scan",
-        label: "Scan",
-        description: "Start with card scan.",
+        description: "Review XRP balance.",
       },
     ],
     recentConversion,
     inProgressConversion,
     activityCount: activity.length,
+    activityPreviewTitle: "Recent Activity",
+    activityPreviewSubtitle:
+      activity.length > 0 ? `${activity.length} conversion updates` : "No conversion activity yet",
+    emptyActivity: {
+      title: "No activity yet",
+      description: "Your conversions and payout updates will appear here.",
+    },
     devStatus: [
       {
         label: "API",
