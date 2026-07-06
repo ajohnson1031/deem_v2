@@ -6,6 +6,7 @@ import type { AppDestination, BottomNavDestinationKey } from "../../navigation.t
 export type AppShellProps = {
   title: string;
   subtitle?: string;
+  showHeader?: boolean;
 
   destinations: readonly AppDestination[];
   activeKey: BottomNavDestinationKey;
