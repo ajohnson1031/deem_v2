@@ -1,5 +1,6 @@
 export * from "./ActivityScenario";
 export * from "./AddCardScenario";
+export * from "./AdminToolsScenario";
 export * from "./BankLinkScenario";
 export * from "./CardsScenario";
 export * from "./ConfirmConversionScenario";
