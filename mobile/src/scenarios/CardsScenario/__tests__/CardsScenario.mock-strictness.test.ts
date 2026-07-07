@@ -8,12 +8,11 @@ const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
 describe("CardsScenario 9B6.10.1 mock strictness", () => {
-  it("uses logo-like brand marks instead of placeholder initials", () => {
-    expect(source).toContain("function BrandLogo");
-    expect(source).toContain("getCardLogoStyle");
-    expect(source).toContain('return "amazon"');
-    expect(source).toContain('return "target"');
-    expect(source).toContain('return "Best Buy"');
+  it("uses shared processor logo assets instead of placeholder initials", () => {
+    expect(source).toContain("ProcessorLogo");
+    expect(source).toContain("getProcessorLogoKind");
+    expect(source).not.toContain("function BrandLogo");
+    expect(source).not.toContain("getCardLogoStyle");
   });
 
   it("shrinks the convert CTA instead of using the generic large Button", () => {
@@ -29,8 +28,8 @@ describe("CardsScenario 9B6.10.1 mock strictness", () => {
     const scenarioStart = source.indexOf("export function CardsScenario");
     const savedCardSource = source.slice(savedCardStart, scenarioStart);
 
-    expect(savedCardSource).not.toContain("card.statusLabel}</Text>\n          </Stack>");
     expect(savedCardSource).not.toContain("Ready to convert");
+    expect(savedCardSource).not.toContain("card.statusHelper");
   });
 
   it("moves Expired to the right-side state and removes No available balance", () => {
@@ -41,6 +40,6 @@ describe("CardsScenario 9B6.10.1 mock strictness", () => {
     expect(savedCardSource).toContain("card.canConvert ? (");
     expect(savedCardSource).toContain("card.balanceCaption");
     expect(savedCardSource).toContain("card.statusLabel");
-    expect(savedCardSource).not.toContain("card.statusHelper");
+    expect(savedCardSource).not.toContain("No available balance");
   });
 });

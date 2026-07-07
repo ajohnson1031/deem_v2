@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { CreditCard, Plus } from "lucide-react-native";
 
 import { Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
+import { getProcessorLogoKind, ProcessorLogo } from "@/src/design/brand";
 import { visualTokens } from "@/src/design/tokens/visual";
 
 import type { CardInventoryItem } from "@/src/screens/cards";
@@ -13,10 +14,9 @@ const cardMinHeight = 124;
 const addButtonSize = 44;
 
 const cardsInk = "#0F172A";
-const cardsMuted = "#64748B";
-const cardsWhite = "#FFFFFF";
 const cardsHeroMuted = "rgba(255,255,255,0.66)";
 const cardsHeroFaint = "rgba(255,255,255,0.42)";
+const cardsWhite = "#FFFFFF";
 const cardsConvertInk = "#0F172A";
 
 const cardsType = {
@@ -31,12 +31,6 @@ const cardsType = {
     lineHeight: 24,
     fontWeight: "700" as const,
     letterSpacing: -0.2,
-  },
-  processor: {
-    fontSize: 12,
-    lineHeight: 14,
-    fontWeight: "800" as const,
-    letterSpacing: 0.45,
   },
   masked: {
     fontSize: 13,
@@ -66,17 +60,6 @@ const cardsType = {
   },
 };
 
-function getProcessorLabel(card: CardInventoryItem) {
-  const brand = card.brand.toLowerCase();
-
-  if (brand.includes("visa")) return "VISA";
-  if (brand.includes("amazon")) return "amazon";
-  if (brand.includes("target")) return "target";
-  if (brand.includes("best")) return "Best Buy";
-
-  return card.brand;
-}
-
 function getMetadataProcessorLabel(card: CardInventoryItem) {
   const brand = card.brand.toLowerCase();
 
@@ -86,54 +69,6 @@ function getMetadataProcessorLabel(card: CardInventoryItem) {
   if (brand.includes("best")) return "BBY";
 
   return "CARD";
-}
-
-function getCardAccent(card: CardInventoryItem) {
-  if (!card.canConvert) return "rgba(248,113,113,0.9)";
-
-  return visualTokens.finance.xrpPositive;
-}
-
-function getCardLogoStyle(card: CardInventoryItem) {
-  const brand = card.brand.toLowerCase();
-
-  if (brand.includes("visa")) {
-    return {
-      color: "#1A4DB3",
-      backgroundColor: "#FFFFFF",
-      borderColor: "rgba(255,255,255,0.18)",
-    };
-  }
-
-  if (brand.includes("amazon")) {
-    return {
-      color: "#111827",
-      backgroundColor: "#FFB84D",
-      borderColor: "rgba(255,184,77,0.52)",
-    };
-  }
-
-  if (brand.includes("target")) {
-    return {
-      color: "#FFFFFF",
-      backgroundColor: "#CC0000",
-      borderColor: "rgba(255,255,255,0.18)",
-    };
-  }
-
-  if (brand.includes("best")) {
-    return {
-      color: "#111827",
-      backgroundColor: "#F7D047",
-      borderColor: "rgba(247,208,71,0.44)",
-    };
-  }
-
-  return {
-    color: visualTokens.finance.xrpPositive,
-    backgroundColor: "rgba(255,255,255,0.09)",
-    borderColor: "rgba(255,255,255,0.12)",
-  };
 }
 
 function AddIconButton({ label, onPress }: { label: string; onPress: () => void }) {
@@ -157,43 +92,6 @@ function AddIconButton({ label, onPress }: { label: string; onPress: () => void 
     >
       <Plus size={22} strokeWidth={2.35} color={cardsInk} />
     </Pressable>
-  );
-}
-
-function BrandLogo({ card }: { card: CardInventoryItem }) {
-  const logoStyle = getCardLogoStyle(card);
-  const processorLabel = getProcessorLabel(card);
-
-  return (
-    <Surface
-      variant="secondary"
-      padding="sm"
-      radius="lg"
-      border="default"
-      style={{
-        width: 54,
-        height: 38,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: logoStyle.backgroundColor,
-        borderColor: logoStyle.borderColor,
-        borderRadius: 12,
-      }}
-    >
-      <Text
-        variant="label"
-        align="center"
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.72}
-        style={{
-          color: logoStyle.color,
-          ...cardsType.processor,
-        }}
-      >
-        {processorLabel}
-      </Text>
-    </Surface>
   );
 }
 
@@ -236,7 +134,7 @@ function CardConvertButton({
 function SavedCard({ card, onConvert }: { card: CardInventoryItem; onConvert: () => void }) {
   const showConvertAction = card.canConvert && card.convertActionLabel;
   const processorLabel = getMetadataProcessorLabel(card);
-  const accent = getCardAccent(card);
+  const logoKind = getProcessorLogoKind(card.brand);
 
   return (
     <Surface
@@ -287,7 +185,7 @@ function SavedCard({ card, onConvert }: { card: CardInventoryItem; onConvert: ()
       >
         <Stack gap="md" style={{ flex: 1, minWidth: 0, justifyContent: "space-between" }}>
           <Inline align="center" gap="md">
-            <BrandLogo card={card} />
+            <ProcessorLogo kind={logoKind} label={card.brand} />
 
             <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
               <Text variant="title" style={{ color: cardsWhite, ...cardsType.brand }}>
