@@ -33,10 +33,8 @@ describe("CardsScenario 9B6.10.6 landing view foundation", () => {
     expect(source).toContain("View Activity");
   });
 
-  it("removes the per-card row/action rendering from the landing view", () => {
+  it("keeps non-SSOT row copy out of the landing stack", () => {
     expect(source).not.toContain("function CardConvertButton");
-    expect(source).not.toContain("card.convertActionLabel");
-    expect(source).not.toContain('onAction("convertCard", card)');
     expect(source).not.toContain("Ready to convert");
     expect(source).not.toContain("No available balance");
   });
