@@ -5,3 +5,4 @@ export * from "./opacity";
 export * from "./radius";
 export * from "./spacing";
 export * from "./typography";
+export * from "./visual";

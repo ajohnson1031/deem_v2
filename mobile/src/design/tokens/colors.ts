@@ -7,12 +7,14 @@ export const primitiveColors = {
   navy500: "#2563EB",
   navy700: "#1D4ED8",
   navy900: "#0B1324",
+  navy950: "#0B1531",
 
   teal50: "#ECFDF9",
   teal100: "#CCFBF1",
   teal400: "#2DD4BF",
   teal500: "#14B8A6",
   teal600: "#0D9488",
+  teal700: "#148A66",
 
   slate50: "#F8FAFC",
   slate100: "#F1F5F9",
@@ -29,6 +31,7 @@ export const primitiveColors = {
   amber500: "#F59E0B",
   red500: "#EF4444",
   blue500: "#0EA5E9",
+  blue600: "#2653E8",
   purple500: "#7C3AED",
 } as const;
 
@@ -38,6 +41,8 @@ export const lightColors = {
     secondary: primitiveColors.slate50,
     elevated: primitiveColors.white,
     inverse: primitiveColors.navy900,
+    app: "#F6FAFF",
+    hero: primitiveColors.navy950,
   },
   text: {
     primary: primitiveColors.slate900,
@@ -50,6 +55,9 @@ export const lightColors = {
     primaryStrong: primitiveColors.teal600,
     financial: primitiveColors.navy500,
     info: primitiveColors.blue500,
+    xrp: primitiveColors.teal500,
+    gradientStart: primitiveColors.blue600,
+    gradientEnd: primitiveColors.teal700,
   },
   status: {
     success: primitiveColors.green500,
@@ -63,6 +71,7 @@ export const lightColors = {
     subtle: primitiveColors.slate100,
     default: primitiveColors.slate200,
     strong: primitiveColors.slate300,
+    hero: "rgba(224, 242, 254, 0.16)",
   },
 } as const;
 
@@ -72,6 +81,8 @@ export const darkColors = {
     secondary: "#0B1324",
     elevated: "#0F1B2D",
     inverse: primitiveColors.white,
+    app: "#07111F",
+    hero: primitiveColors.navy950,
   },
   text: {
     primary: primitiveColors.slate50,
@@ -84,6 +95,9 @@ export const darkColors = {
     primaryStrong: primitiveColors.teal500,
     financial: "#60A5FA",
     info: "#38BDF8",
+    xrp: primitiveColors.teal400,
+    gradientStart: primitiveColors.blue600,
+    gradientEnd: primitiveColors.teal700,
   },
   status: {
     success: "#22C55E",
@@ -97,6 +111,7 @@ export const darkColors = {
     subtle: "#111827",
     default: "#223149",
     strong: "#334155",
+    hero: "rgba(224, 242, 254, 0.16)",
   },
 } as const;
 
