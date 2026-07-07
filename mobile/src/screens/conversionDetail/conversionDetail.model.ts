@@ -41,6 +41,8 @@ export type ConversionDetailComplete = {
   subtitle: string;
   xrpValue: string;
   amountLabel: string;
+  receiptStatusLabel: string;
+  receiptDescription: string;
 };
 
 export type ConversionDetailSummaryRow = {
@@ -250,9 +252,12 @@ export function createConversionDetailModel({
       !stateCard && isComplete
         ? {
             title: "Completed",
-            subtitle: "XRP received",
+            subtitle: "XRP received. Your receipt is ready.",
             xrpValue: formatXrp(conversion?.xrpAmount),
             amountLabel: formatMoney(conversion?.netAmount?.cents, conversion?.netAmount?.currency),
+            receiptStatusLabel: "Receipt ready",
+            receiptDescription:
+              "View the receipt for transaction ID, date, source, destination, and final amount.",
           }
         : null,
     steps,
