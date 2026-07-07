@@ -22,6 +22,7 @@ export type WalletLinkedAccount = {
 export type WalletBalanceRow = {
   label: string;
   value: string;
+  helper: string;
 };
 
 export type WalletModelInput = {
@@ -45,6 +46,7 @@ export type WalletModel = {
   linkedAccountsDescription: string;
   linkedAccounts: WalletLinkedAccount[];
   xrpTitle: string;
+  xrpDescription: string;
   xrpRows: WalletBalanceRow[];
   empty: {
     title: string;
@@ -226,14 +228,23 @@ export function createWalletModel({
       },
     ],
     xrpTitle: "XRP",
+    xrpDescription: fundedBalance
+      ? "Your live XRP balance and funds currently moving through conversions."
+      : "Estimated XRP display until your first completed conversion posts.",
     xrpRows: [
       {
         label: "Available",
         value: displayAvailableXrp(wallet),
+        helper: fundedBalance
+          ? "Ready to withdraw, send, or keep in your Deem wallet."
+          : "Estimated display balance until live XRP is posted.",
       },
       {
         label: "In Conversions",
         value: fundedBalance ? "0.00 XRP" : "0.00 XRP pending",
+        helper: fundedBalance
+          ? "XRP value still moving through active conversions."
+          : "Pending conversions will appear here once started.",
       },
     ],
     empty: {

@@ -41,8 +41,16 @@ describe("createWalletModel", () => {
       "Default payout account",
       "Backup payout account",
     ]);
+    expect(model.xrpTitle).toBe("XRP");
+    expect(model.xrpDescription).toBe(
+      "Your live XRP balance and funds currently moving through conversions.",
+    );
     expect(model.xrpRows.map((row) => row.label)).toEqual(["Available", "In Conversions"]);
     expect(model.xrpRows.map((row) => row.value)).toEqual(["145.28 XRP", "0.00 XRP"]);
+    expect(model.xrpRows.map((row) => row.helper)).toEqual([
+      "Ready to withdraw, send, or keep in your Deem wallet.",
+      "XRP value still moving through active conversions.",
+    ]);
     expect(model.state.hasFundedBalance).toBe(true);
     expect(model.state.showWallet).toBe(true);
   });
@@ -70,7 +78,14 @@ describe("createWalletModel", () => {
     expect(model.actions.find((action) => action.key === "send")?.description).toBe(
       "Available after your wallet has live XRP.",
     );
+    expect(model.xrpDescription).toBe(
+      "Estimated XRP display until your first completed conversion posts.",
+    );
     expect(model.xrpRows.map((row) => row.value)).toEqual(["145.28 XRP", "0.00 XRP pending"]);
+    expect(model.xrpRows.map((row) => row.helper)).toEqual([
+      "Estimated display balance until live XRP is posted.",
+      "Pending conversions will appear here once started.",
+    ]);
     expect(model.empty.title).toBe("Wallet ready");
     expect(model.empty.description).toBe(
       "Complete your first conversion to replace the estimated balance with live XRP.",
@@ -100,6 +115,9 @@ describe("createWalletModel", () => {
     expect(model.actions.find((action) => action.key === "deposit")?.emphasized).toBe(true);
     expect(model.actions.find((action) => action.key === "withdraw")?.disabled).toBe(true);
     expect(model.actions.find((action) => action.key === "send")?.disabled).toBe(true);
+    expect(model.xrpDescription).toBe(
+      "Estimated XRP display until your first completed conversion posts.",
+    );
     expect(model.state.hasWallet).toBe(true);
     expect(model.state.hasFundedBalance).toBe(false);
     expect(model.state.showWallet).toBe(true);
