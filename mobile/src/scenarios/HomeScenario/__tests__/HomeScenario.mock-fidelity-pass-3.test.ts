@@ -21,7 +21,7 @@ describe("HomeScenario 9B6.9.5 mock fidelity pass 3", () => {
   it("uses light-mode hero coloring with an edge-to-edge chart region", () => {
     expect(source).toContain('const homeSurface = "#FFFFFF"');
     expect(source).toContain('const homeSoftBlue = "#EEF6FF"');
-    expect(source).toContain('width: "48%"');
+    expect(source).toContain('width: "50%"');
     expect(source).toContain("top: 0");
     expect(source).toContain("right: 0");
     expect(source).toContain("bottom: 0");

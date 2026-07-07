@@ -1,3 +1,4 @@
+import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
@@ -6,6 +7,8 @@ import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-c
 
 import { DesignThemeProvider, visualTokens } from "../src/design";
 import { AuthProvider, useAuth } from "../src/state/auth";
+
+const shellBackground = visualTokens.screen.background;
 
 function Gate() {
   const { booting, token } = useAuth();
@@ -34,7 +37,7 @@ function Gate() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: visualTokens.screen.background,
+          backgroundColor: shellBackground,
         }}
       >
         <ActivityIndicator />
@@ -47,19 +50,23 @@ function Gate() {
 
 export default function RootLayout() {
   useEffect(() => {
-    void SystemUI.setBackgroundColorAsync(visualTokens.screen.background);
+    void SystemUI.setBackgroundColorAsync(shellBackground);
   }, []);
 
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <DesignThemeProvider>
+    <SafeAreaProvider
+      initialMetrics={initialWindowMetrics}
+      style={{ flex: 1, backgroundColor: shellBackground }}
+    >
+      <StatusBar style="dark" backgroundColor={shellBackground} />
+      <DesignThemeProvider preference="light">
         <AuthProvider>
           <Gate />
           <Stack
             screenOptions={{
               headerShown: false,
               contentStyle: {
-                backgroundColor: visualTokens.screen.background,
+                backgroundColor: shellBackground,
               },
             }}
           />
