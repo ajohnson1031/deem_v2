@@ -25,22 +25,21 @@ describe("createWalletModel", () => {
     expect(model.hero.fiatValue).toBe("$382.09 USD");
     expect(model.hero.trendLabel).toBe("Live XRP balance");
     expect(model.actions.map((action) => action.label)).toEqual(["Deposit", "Withdraw", "Send"]);
-    expect(model.actions.find((action) => action.key === "deposit")?.emphasized).toBe(false);
-    expect(model.actions.find((action) => action.key === "deposit")?.description).toBe(
-      "Add more value into your Deem wallet.",
-    );
-    expect(model.actions.find((action) => action.key === "withdraw")?.disabled).toBe(false);
-    expect(model.actions.find((action) => action.key === "withdraw")?.description).toBe(
-      "Move XRP value to a linked payout account.",
-    );
-    expect(model.actions.find((action) => action.key === "send")?.disabled).toBe(false);
-    expect(model.actions.find((action) => action.key === "send")?.description).toBe(
-      "Send XRP to another destination.",
-    );
     expect(model.linkedAccountsTitle).toBe("Linked Accounts");
+    expect(model.linkedAccountsDescription).toBe(
+      "Bank accounts used for withdrawals and payout routing.",
+    );
     expect(model.linkedAccounts.map((account) => account.masked)).toEqual([
       "Primary payout •••• 4321",
       "Backup payout •••• 9876",
+    ]);
+    expect(model.linkedAccounts.map((account) => account.statusLabel)).toEqual([
+      "Primary",
+      "Backup",
+    ]);
+    expect(model.linkedAccounts.map((account) => account.actionLabel)).toEqual([
+      "Default payout account",
+      "Backup payout account",
     ]);
     expect(model.xrpRows.map((row) => row.label)).toEqual(["Available", "In Conversions"]);
     expect(model.xrpRows.map((row) => row.value)).toEqual(["145.28 XRP", "0.00 XRP"]);

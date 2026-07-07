@@ -1,8 +1,8 @@
 import { ActivityIndicator, Pressable } from "react-native";
 
-import { Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
+import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 
-import type { WalletAction } from "@/src/screens/wallet";
+import type { WalletAction, WalletLinkedAccount } from "@/src/screens/wallet";
 import type { WalletScenarioProps } from "./WalletScenario.types";
 
 const heroBackground = "#0B1331";
@@ -72,6 +72,37 @@ function WalletActionCard({ action, onPress }: { action: WalletAction; onPress: 
         </Stack>
       </Pressable>
     </Surface>
+  );
+}
+
+function LinkedAccountRow({ account }: { account: WalletLinkedAccount }) {
+  return (
+    <Inline align="center" justify="space-between" gap="md">
+      <Inline align="center" gap="md" style={{ flex: 1 }}>
+        <Surface variant="elevated" padding="sm" radius="lg" border="default">
+          <Text variant="label">{account.name.slice(0, 1)}</Text>
+        </Surface>
+
+        <Stack gap="xs" style={{ flex: 1 }}>
+          <Inline align="center" gap="sm" wrap>
+            <Text variant="label">{account.name}</Text>
+            <Badge tone={account.primary ? "success" : "neutral"}>{account.statusLabel}</Badge>
+          </Inline>
+
+          <Text variant="bodySmall" color="secondary">
+            {account.masked}
+          </Text>
+
+          <Text variant="bodySmall" color="secondary">
+            {account.actionLabel}
+          </Text>
+        </Stack>
+      </Inline>
+
+      <Text variant="label" color="secondary" align="right">
+        ›
+      </Text>
+    </Inline>
   );
 }
 
@@ -145,32 +176,16 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
           </Inline>
 
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-            <Text variant="title">{model.linkedAccountsTitle}</Text>
+            <Stack gap="xs">
+              <Text variant="title">{model.linkedAccountsTitle}</Text>
+              <Text variant="bodySmall" color="secondary">
+                {model.linkedAccountsDescription}
+              </Text>
+            </Stack>
 
             <Stack gap="md">
               {model.linkedAccounts.map((account) => (
-                <Inline key={account.id} align="center" justify="space-between" gap="md">
-                  <Inline align="center" gap="md" style={{ flex: 1 }}>
-                    <Surface variant="elevated" padding="sm" radius="lg" border="default">
-                      <Text variant="label">{account.name.slice(0, 1)}</Text>
-                    </Surface>
-
-                    <Stack gap="xs" style={{ flex: 1 }}>
-                      <Text variant="label">{account.name}</Text>
-                      <Text variant="bodySmall" color="secondary">
-                        {account.masked}
-                      </Text>
-                    </Stack>
-                  </Inline>
-
-                  <Text
-                    variant="label"
-                    color={account.primary ? "primary" : "secondary"}
-                    align="right"
-                  >
-                    {account.primary ? "Primary" : "›"}
-                  </Text>
-                </Inline>
+                <LinkedAccountRow key={account.id} account={account} />
               ))}
             </Stack>
           </Surface>

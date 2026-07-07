@@ -16,4 +16,11 @@ describe("WalletScenario SSOT", () => {
     expect(source).toContain("accessibilityState={{ disabled: Boolean(action.disabled) }}");
     expect(source).toContain("disabled={action.disabled}");
   });
+
+  it("renders linked account destination details", () => {
+    expect(source).toContain("LinkedAccountRow");
+    expect(source).toContain("model.linkedAccountsDescription");
+    expect(source).toContain("account.statusLabel");
+    expect(source).toContain("account.actionLabel");
+  });
 });
