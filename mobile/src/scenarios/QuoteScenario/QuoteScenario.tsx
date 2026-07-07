@@ -138,8 +138,8 @@ function ReadyActions({
 export function QuoteScenario({
   status = "ready",
 
-  title = "Review your quote",
-  description = "Confirm the conversion details before continuing.",
+  title = "Your Quote",
+  description = "Review your estimated XRP amount, fees, and quote timing before continuing.",
   eyebrow = "Quote",
 
   giftCard,
@@ -147,19 +147,18 @@ export function QuoteScenario({
   feeTotal,
   summaryItems = [],
 
-  confirmLabel = "Confirm Conversion",
+  confirmLabel = "Continue",
   refreshQuoteLabel = "Get New Quote",
   cancelLabel = "Cancel",
   startKycLabel = "Start Verification",
 
-  loadingTitle = "Preparing quote",
-  loadingDescription = "Checking fees, rates, and provider availability.",
-
+  loadingTitle = "Preparing your quote",
+  loadingDescription = "Checking exchange rate, fees, and provider availability.",
   errorTitle = "Unable to prepare quote",
   errorDescription = "We couldn't prepare your quote. Check your connection and try again.",
 
   expiredTitle = "Quote expired",
-  expiredDescription = "Rates may have changed. Request a new quote to continue.",
+  expiredDescription = "Exchange rates and provider fees can change. Request a new quote to continue.",
 
   kycTitle = "Verification required",
   kycDescription = "This quote requires identity verification before conversion can continue.",
@@ -273,11 +272,12 @@ export function QuoteScenario({
       <SummaryPanel items={summaryItems} />
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="xs">
-        <Text variant="title">Before you confirm</Text>
+        <Text variant="title">Before you continue</Text>
 
         <Text variant="bodySmall" color="secondary">
-          Your gift card will not be converted until you confirm. Final settlement may vary slightly
-          based on provider timing and network conditions.
+          This is an estimate. Your gift card will not be converted until you confirm on the next
+          screen. Final settlement may vary slightly based on provider timing and network
+          conditions.
         </Text>
       </Surface>
 
