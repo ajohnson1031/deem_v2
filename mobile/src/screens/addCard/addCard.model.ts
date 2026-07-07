@@ -48,6 +48,7 @@ export type AddCardModel = {
   typeTitle: string;
   detailsTitle: string;
   balanceTitle: string;
+  balanceStatusLabel: string;
   balanceValue: string;
   typeOptions: AddCardTypeOption[];
   fields: AddCardField[];
@@ -63,6 +64,20 @@ export function getAddCardLoadingLabel(stage: AddCardStage) {
   if (stage === "checking") return "Checking balance…";
 
   return "Preparing card…";
+}
+
+function getBalanceStatusLabel(stage: AddCardStage, loading: boolean) {
+  if (stage === "checking" || loading) return "Checking now";
+
+  return "Ready after verification";
+}
+
+function getBalanceValue(stage: AddCardStage, loading: boolean) {
+  if (stage === "checking" || loading) {
+    return "We’re verifying the card and checking available balance.";
+  }
+
+  return "Your available balance will appear after verification.";
 }
 
 export function createAddCardModel({
@@ -108,7 +123,8 @@ export function createAddCardModel({
     typeTitle: "Card type",
     detailsTitle: "Enter card details",
     balanceTitle: "Balance check",
-    balanceValue: "Your available balance will appear after verification.",
+    balanceStatusLabel: getBalanceStatusLabel(stage, loading),
+    balanceValue: getBalanceValue(stage, loading),
     typeOptions: [
       {
         value: "OPEN_LOOP",
