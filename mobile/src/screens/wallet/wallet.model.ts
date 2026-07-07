@@ -6,6 +6,8 @@ export type WalletAction = {
   key: WalletActionKey;
   label: string;
   description: string;
+  disabled?: boolean;
+  emphasized?: boolean;
 };
 
 export type WalletLinkedAccount = {
@@ -122,6 +124,64 @@ function displayTrendLabel({
   return "Live XRP balance";
 }
 
+function createWalletActions({
+  fundedBalance,
+  refreshing,
+}: {
+  fundedBalance: boolean;
+  refreshing: boolean;
+}): WalletAction[] {
+  if (refreshing) {
+    return [
+      {
+        key: "deposit",
+        label: "Deposit",
+        description: "Balance is updating. Deposits remain available.",
+        emphasized: true,
+      },
+      {
+        key: "withdraw",
+        label: "Withdraw",
+        description: "Available after balance refresh completes.",
+        disabled: true,
+      },
+      {
+        key: "send",
+        label: "Send",
+        description: "Available after balance refresh completes.",
+        disabled: true,
+      },
+    ];
+  }
+
+  return [
+    {
+      key: "deposit",
+      label: "Deposit",
+      description: fundedBalance
+        ? "Add more value into your Deem wallet."
+        : "Start by adding value through a card conversion.",
+      emphasized: !fundedBalance,
+    },
+    {
+      key: "withdraw",
+      label: "Withdraw",
+      description: fundedBalance
+        ? "Move XRP value to a linked payout account."
+        : "Available after your first completed conversion.",
+      disabled: !fundedBalance,
+    },
+    {
+      key: "send",
+      label: "Send",
+      description: fundedBalance
+        ? "Send XRP to another destination."
+        : "Available after your wallet has live XRP.",
+      disabled: !fundedBalance,
+    },
+  ];
+}
+
 export function createWalletModel({
   balance,
   loading,
@@ -141,23 +201,7 @@ export function createWalletModel({
       fiatValue: displayUsdEstimate(wallet),
       trendLabel: displayTrendLabel({ wallet, refreshing }),
     },
-    actions: [
-      {
-        key: "deposit",
-        label: "Deposit",
-        description: "Add value into your Deem wallet.",
-      },
-      {
-        key: "withdraw",
-        label: "Withdraw",
-        description: "Move XRP value to a linked payout account.",
-      },
-      {
-        key: "send",
-        label: "Send",
-        description: "Send XRP to another destination.",
-      },
-    ],
+    actions: createWalletActions({ fundedBalance, refreshing }),
     linkedAccountsTitle: "Linked Accounts",
     linkedAccounts: [
       {
