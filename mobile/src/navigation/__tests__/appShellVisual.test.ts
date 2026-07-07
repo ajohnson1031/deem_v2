@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   APP_SHELL_VISUAL,
+  getAppShellBottomSafeAreaStyle,
   getAppShellContentStyle,
   getAppShellScreenStyle,
   getBottomNavContainerStyle,
@@ -24,11 +25,16 @@ describe("9B6 app shell visual contract", () => {
   it("uses the 9B6 screen rhythm tokens", () => {
     expect(getAppShellScreenStyle()).toMatchObject({
       flex: 1,
-      backgroundColor: "#F6FAFF",
+      backgroundColor: "#FFFFFF",
       paddingHorizontal: 20,
       paddingTop: 18,
     });
     expect(getAppShellContentStyle()).toEqual({ gap: 20 });
+  });
+
+  it("keeps the bottom safe-area background neutral white", () => {
+    expect(APP_SHELL_VISUAL.screen.bottomSafeAreaBackgroundColor).toBe("#FFFFFF");
+    expect(getAppShellBottomSafeAreaStyle()).toEqual({ backgroundColor: "#FFFFFF" });
   });
 
   it("uses the 9B6 bottom nav rhythm tokens", () => {

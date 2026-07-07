@@ -2,7 +2,7 @@ import { primitiveColors } from "./colors";
 
 export const visualTokens = {
   screen: {
-    background: "#F6FAFF",
+    background: "#FFFFFF",
     paddingHorizontal: 20,
     paddingTop: 18,
     sectionGap: 20,

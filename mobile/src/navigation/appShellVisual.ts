@@ -3,6 +3,7 @@ import { visualTokens } from "@/src/design/tokens/visual";
 export const APP_SHELL_VISUAL = {
   screen: {
     backgroundColor: visualTokens.screen.background,
+    bottomSafeAreaBackgroundColor: visualTokens.screen.background,
     paddingHorizontal: visualTokens.screen.paddingHorizontal,
     paddingTop: visualTokens.screen.paddingTop,
     sectionGap: visualTokens.screen.sectionGap,
@@ -29,6 +30,12 @@ export function getAppShellScreenStyle() {
 export function getAppShellContentStyle() {
   return {
     gap: APP_SHELL_VISUAL.screen.sectionGap,
+  } as const;
+}
+
+export function getAppShellBottomSafeAreaStyle() {
+  return {
+    backgroundColor: APP_SHELL_VISUAL.screen.bottomSafeAreaBackgroundColor,
   } as const;
 }
 
