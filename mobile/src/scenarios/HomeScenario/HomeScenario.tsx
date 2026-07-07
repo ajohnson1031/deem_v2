@@ -36,6 +36,78 @@ const homeSurface = "#FFFFFF";
 const homeSoftBlue = "#EEF6FF";
 const homeSoftTeal = "#EAFBF7";
 
+const homeType = {
+  greetingEyebrow: {
+    fontSize: 16,
+    lineHeight: 21,
+    fontWeight: "500" as const,
+    letterSpacing: 0.2,
+  },
+  greetingTitle: {
+    fontSize: 30,
+    lineHeight: 34,
+    fontWeight: "800" as const,
+    letterSpacing: -0.7,
+  },
+  sectionLabel: {
+    fontSize: 15,
+    lineHeight: 19,
+    fontWeight: "800" as const,
+    letterSpacing: 0.35,
+  },
+  heroLabel: {
+    fontSize: 15,
+    lineHeight: 19,
+    fontWeight: "800" as const,
+    letterSpacing: 0.2,
+  },
+  heroAmount: {
+    fontSize: 42,
+    lineHeight: 46,
+    fontWeight: "800" as const,
+    letterSpacing: -1.7,
+  },
+  heroCrypto: {
+    fontSize: 20,
+    lineHeight: 25,
+    fontWeight: "800" as const,
+    letterSpacing: 0.05,
+  },
+  actionLabel: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: "800" as const,
+    letterSpacing: -0.1,
+  },
+  conversionTitle: {
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: "800" as const,
+    letterSpacing: -0.35,
+  },
+  conversionSubtitle: {
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: "500" as const,
+  },
+  conversionAmount: {
+    fontSize: 28,
+    lineHeight: 33,
+    fontWeight: "800" as const,
+    letterSpacing: -0.65,
+  },
+  conversionTimestamp: {
+    fontSize: 14,
+    lineHeight: 19,
+    fontWeight: "500" as const,
+  },
+  statusLabel: {
+    fontSize: 14,
+    lineHeight: 17,
+    fontWeight: "800" as const,
+  },
+};
+
 function quickActionIcon(action: HomeQuickAction) {
   const iconProps = {
     size: quickActionIconSize,
@@ -57,10 +129,8 @@ function SectionLabel({ children }: { children: string }) {
       variant="label"
       color="secondary"
       style={{
-        letterSpacing: visualTokens.typography.sectionLabelLetterSpacing,
-        fontSize: 14,
-        lineHeight: 18,
-        fontWeight: "700",
+        color: homeMuted,
+        ...homeType.sectionLabel,
       }}
     >
       {children}
@@ -217,74 +287,22 @@ function HomeHeroBalanceCard({ model }: { model: HomeScenarioProps["model"] }) {
           minHeight: heroMinHeight,
           paddingHorizontal: 22,
           paddingVertical: 20,
-          justifyContent: "space-between",
+          justifyContent: "center",
         }}
       >
         <Stack gap="sm" style={{ width: "62%" }}>
-          <Stack gap="xs">
-            <Text
-              variant="label"
-              style={{
-                color: homeInk,
-                fontSize: 15,
-                lineHeight: 19,
-                fontWeight: "800",
-                letterSpacing: 0.2,
-              }}
-            >
-              {model.balance.label}
-            </Text>
-            <Text
-              variant="bodySmall"
-              style={{
-                color: homeMuted,
-                fontSize: 14,
-                lineHeight: 19,
-                fontWeight: "500",
-              }}
-            >
-              {model.balance.subtitle}
-            </Text>
-          </Stack>
+          <Text variant="label" style={{ color: homeInk, ...homeType.heroLabel }}>
+            {model.balance.label}
+          </Text>
 
           <Stack gap="xs">
-            <Text
-              variant="headingMedium"
-              style={{
-                color: homeInk,
-                fontSize: 43,
-                lineHeight: 47,
-                letterSpacing: -1.8,
-                fontWeight: "800",
-              }}
-            >
+            <Text variant="headingMedium" style={{ color: homeInk, ...homeType.heroAmount }}>
               {model.balance.fiatValue}
             </Text>
-            <Text
-              variant="title"
-              style={{
-                color: homeInk,
-                fontSize: 20,
-                lineHeight: 25,
-                fontWeight: "800",
-                letterSpacing: 0.1,
-              }}
-            >
+            <Text variant="title" style={{ color: homeInk, ...homeType.heroCrypto }}>
               {model.balance.cryptoValue}
             </Text>
           </Stack>
-
-          <Text
-            variant="bodySmall"
-            style={{
-              color: homeMuted,
-              fontSize: 14,
-              lineHeight: 19,
-              fontWeight: "500",
-            }}
-          >
-            {model.balance.trendLabel}
-          </Text>
         </Stack>
       </View>
     </Surface>
@@ -336,16 +354,7 @@ function HomeQuickActionCard({
           {quickActionIcon(action)}
         </View>
 
-        <Text
-          variant="label"
-          align="center"
-          style={{
-            color: homeInk,
-            fontSize: 13,
-            lineHeight: 17,
-            fontWeight: "800",
-          }}
-        >
+        <Text variant="label" align="center" style={{ color: homeInk, ...homeType.actionLabel }}>
           {action.label}
         </Text>
       </Pressable>
@@ -395,25 +404,12 @@ function HomeRecentConversionCard({
             </Surface>
 
             <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-              <Text
-                variant="title"
-                style={{
-                  color: homeInk,
-                  fontSize: 18,
-                  lineHeight: 23,
-                  fontWeight: "800",
-                }}
-              >
+              <Text variant="title" style={{ color: homeInk, ...homeType.conversionTitle }}>
                 {model.title}
               </Text>
               <Text
                 variant="bodySmall"
-                style={{
-                  color: homeMuted,
-                  fontSize: 14,
-                  lineHeight: 19,
-                  fontWeight: "500",
-                }}
+                style={{ color: homeMuted, ...homeType.conversionSubtitle }}
               >
                 {model.subtitle}
               </Text>
@@ -432,15 +428,7 @@ function HomeRecentConversionCard({
           >
             <Inline align="center" gap="xs">
               <CheckCircle2 size={14} strokeWidth={2.4} color="#16A34A" />
-              <Text
-                variant="label"
-                style={{
-                  color: "#15803D",
-                  fontSize: 13,
-                  lineHeight: 16,
-                  fontWeight: "700",
-                }}
-              >
+              <Text variant="label" style={{ color: "#15803D", ...homeType.statusLabel }}>
                 {model.statusLabel}
               </Text>
             </Inline>
@@ -449,27 +437,10 @@ function HomeRecentConversionCard({
 
         <Inline align="flex-end" justify="space-between" gap="md">
           <Stack gap="xs">
-            <Text
-              variant="headingMedium"
-              style={{
-                color: homeInk,
-                fontSize: 27,
-                lineHeight: 32,
-                fontWeight: "800",
-                letterSpacing: -0.6,
-              }}
-            >
+            <Text variant="headingMedium" style={{ color: homeInk, ...homeType.conversionAmount }}>
               {amount}
             </Text>
-            <Text
-              variant="bodySmall"
-              style={{
-                color: homeMuted,
-                fontSize: 13,
-                lineHeight: 18,
-                fontWeight: "500",
-              }}
-            >
+            <Text variant="bodySmall" style={{ color: homeMuted, ...homeType.conversionTimestamp }}>
               {model.timestampLabel}
             </Text>
           </Stack>
@@ -491,10 +462,16 @@ export function HomeScenario({ model, onQuickAction, onRefresh }: HomeScenarioPr
     >
       <Inline align="center" justify="space-between" gap="md">
         <Stack gap="xs" style={{ flex: 1 }}>
-          <Text variant="bodySmall" color="secondary">
+          <Text
+            variant="bodySmall"
+            color="secondary"
+            style={{ color: homeMuted, ...homeType.greetingEyebrow }}
+          >
             {model.greeting.eyebrow}
           </Text>
-          <Text variant="headingMedium">{model.greeting.title}</Text>
+          <Text variant="headingMedium" style={{ color: homeInk, ...homeType.greetingTitle }}>
+            {model.greeting.title}
+          </Text>
         </Stack>
 
         <Surface
