@@ -44,6 +44,11 @@ function ProfileRowItem({
           <Text variant="bodySmall" color="secondary">
             {row.description}
           </Text>
+          {row.helperLabel ? (
+            <Text variant="bodySmall" color="secondary">
+              {row.helperLabel}
+            </Text>
+          ) : null}
         </Stack>
       </Inline>
 

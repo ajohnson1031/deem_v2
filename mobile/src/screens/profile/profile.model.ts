@@ -18,6 +18,7 @@ export type ProfileRow = {
   value?: string;
   hidden?: boolean;
   badgeLabel?: string;
+  helperLabel?: string;
 };
 
 export type ProfileModelInput = {
@@ -148,32 +149,38 @@ export function createProfileModel({
           {
             key: "settings",
             label: "Settings",
-            description: "Account preferences and app defaults.",
+            description: "Profile preferences, display options, and app defaults.",
+            helperLabel: "Personalize Deem",
           },
           {
             key: "banks",
             label: "Banks & Payouts",
-            description: "Linked accounts and payout preferences.",
+            description: "Manage linked bank accounts and default payout routing.",
+            helperLabel: "Payout destinations",
           },
           {
             key: "notifications",
             label: "Notifications",
-            description: "Conversion, payout, and security alerts.",
+            description: "Choose alerts for conversions, payouts, and account security.",
+            helperLabel: "Alerts",
           },
           {
             key: "security",
             label: "Security",
-            description: "Session, device, and verification controls.",
+            description: "Review sessions, devices, verification, and account protection.",
+            helperLabel: "Protected",
           },
           {
             key: "help",
             label: "Help Center",
-            description: "Support resources and troubleshooting.",
+            description: "Find support resources, troubleshooting, and contact options.",
+            helperLabel: "Support",
           },
           {
             key: "about",
             label: "About Deem",
-            description: "Version, legal, and product information.",
+            description: "View version, legal, and product information.",
+            helperLabel: "App info",
           },
         ],
       },
@@ -187,6 +194,7 @@ export function createProfileModel({
             description:
               "Profile → Developer access for conversion search, event diagnostics, reconciliation, and system health.",
             badgeLabel: "Visible",
+            helperLabel: "Operations",
           },
         ],
       },
