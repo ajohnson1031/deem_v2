@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable } from "react-native";
 
 import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 
-import type { WalletAction, WalletLinkedAccount } from "@/src/screens/wallet";
+import type { WalletAction, WalletBalanceRow, WalletLinkedAccount } from "@/src/screens/wallet";
 import type { WalletScenarioProps } from "./WalletScenario.types";
 
 const heroBackground = "#0B1331";
@@ -106,6 +106,23 @@ function LinkedAccountRow({ account }: { account: WalletLinkedAccount }) {
   );
 }
 
+function XrpBalanceRow({ row }: { row: WalletBalanceRow }) {
+  return (
+    <Inline align="flex-start" justify="space-between" gap="md">
+      <Stack gap="xs" style={{ flex: 1 }}>
+        <Text color="secondary">{row.label}</Text>
+        <Text variant="bodySmall" color="secondary">
+          {row.helper}
+        </Text>
+      </Stack>
+
+      <Text variant="label" align="right" style={{ flex: 1 }}>
+        {row.value}
+      </Text>
+    </Inline>
+  );
+}
+
 export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioProps) {
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
@@ -191,19 +208,16 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
           </Surface>
 
           <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-            <Text variant="title">{model.xrpTitle}</Text>
+            <Stack gap="xs">
+              <Text variant="title">{model.xrpTitle}</Text>
+              <Text variant="bodySmall" color="secondary">
+                {model.xrpDescription}
+              </Text>
+            </Stack>
 
             <Stack gap="md">
               {model.xrpRows.map((row) => (
-                <Inline key={row.label} align="center" justify="space-between" gap="md">
-                  <Text color="secondary" style={{ flex: 1 }}>
-                    {row.label}
-                  </Text>
-
-                  <Text variant="label" align="right" style={{ flex: 1 }}>
-                    {row.value}
-                  </Text>
-                </Inline>
+                <XrpBalanceRow key={row.label} row={row} />
               ))}
             </Stack>
           </Surface>

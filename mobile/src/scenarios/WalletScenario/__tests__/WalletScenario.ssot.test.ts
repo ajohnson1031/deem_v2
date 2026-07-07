@@ -23,4 +23,10 @@ describe("WalletScenario SSOT", () => {
     expect(source).toContain("account.statusLabel");
     expect(source).toContain("account.actionLabel");
   });
+
+  it("renders XRP row helper copy", () => {
+    expect(source).toContain("XrpBalanceRow");
+    expect(source).toContain("model.xrpDescription");
+    expect(source).toContain("row.helper");
+  });
 });
