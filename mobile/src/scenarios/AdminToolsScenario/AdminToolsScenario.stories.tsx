@@ -14,7 +14,7 @@ const tools: AdminTool[] = [
   },
   {
     key: "events",
-    title: "Event Diagnostics",
+    title: "Event Log",
     description: "Inspect provider calls, ledger events, and status changes from a conversion.",
     value: "Detail",
     disabled: true,
@@ -94,7 +94,7 @@ export const VisualQA: Story = {
       },
       {
         key: "events",
-        title: "Event Diagnostics",
+        title: "Event Log",
         description:
           "Inspect long operational event trails from selected conversion details with provider calls, ledger events, reconciliation states, and failure messages.",
         value: "Detail",

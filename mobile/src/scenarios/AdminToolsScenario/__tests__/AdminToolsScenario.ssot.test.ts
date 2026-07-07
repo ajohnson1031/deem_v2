@@ -18,9 +18,9 @@ describe("AdminToolsScenario SSOT copy", () => {
     expect(scenarioSource).not.toContain("Hidden operational tools");
   });
 
-  it("keeps the planned tool labels aligned to operational admin surface", () => {
+  it("keeps the required admin tool labels aligned to SSOT coverage", () => {
     expect(storiesSource).toContain("Search Conversions");
-    expect(storiesSource).toContain("Event Diagnostics");
+    expect(storiesSource).toContain("Event Log");
     expect(storiesSource).toContain("Reconciliation");
     expect(storiesSource).toContain("System Health");
   });
