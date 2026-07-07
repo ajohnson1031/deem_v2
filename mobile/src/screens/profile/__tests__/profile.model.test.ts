@@ -29,12 +29,31 @@ describe("createProfileModel", () => {
       "About Deem",
     ]);
 
+    expect(model.sections[0]?.rows.map((row) => row.helperLabel)).toEqual([
+      "Personalize Deem",
+      "Payout destinations",
+      "Alerts",
+      "Protected",
+      "Support",
+      "App info",
+    ]);
+
+    expect(model.sections[0]?.rows.map((row) => row.description)).toEqual([
+      "Profile preferences, display options, and app defaults.",
+      "Manage linked bank accounts and default payout routing.",
+      "Choose alerts for conversions, payouts, and account security.",
+      "Review sessions, devices, verification, and account protection.",
+      "Find support resources, troubleshooting, and contact options.",
+      "View version, legal, and product information.",
+    ]);
+
     expect(model.sections[1]?.title).toBe("Developer");
     expect(model.sections[1]?.description).toBe("Secondary operational tools for this build.");
     expect(model.sections[1]?.rows.map((row) => row.label)).toEqual(["Admin Tools"]);
     expect(model.sections[1]?.rows[0]?.description).toBe(
       "Profile → Developer access for conversion search, event diagnostics, reconciliation, and system health.",
     );
+    expect(model.sections[1]?.rows[0]?.helperLabel).toBe("Operations");
     expect(model.sections[1]?.rows[0]?.badgeLabel).toBe("Visible");
     expect(model.sections[1]?.rows[0]?.hidden).toBeUndefined();
     expect(model.footer.versionHint).toBe(
