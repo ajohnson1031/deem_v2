@@ -477,9 +477,18 @@ const replacements = [
   [amazonOld, amazonNew],
   [targetOld, targetNew],
   [bestOld, bestNew],
-  ['{artKind === "amazon" ? <AmazonCardFace /> : null}', '{artKind === "amazon" ? <AmazonCardFace card={card} /> : null}'],
-  ['{artKind === "target" ? <TargetCardFace /> : null}', '{artKind === "target" ? <TargetCardFace card={card} /> : null}'],
-  ['{artKind === "best-buy" ? <BestBuyCardFace /> : null}', '{artKind === "best-buy" ? <BestBuyCardFace card={card} /> : null}'],
+  [
+    '{artKind === "amazon" ? <AmazonCardFace /> : null}',
+    '{artKind === "amazon" ? <AmazonCardFace card={card} /> : null}',
+  ],
+  [
+    '{artKind === "target" ? <TargetCardFace /> : null}',
+    '{artKind === "target" ? <TargetCardFace card={card} /> : null}',
+  ],
+  [
+    '{artKind === "best-buy" ? <BestBuyCardFace /> : null}',
+    '{artKind === "best-buy" ? <BestBuyCardFace card={card} /> : null}',
+  ],
 ];
 
 for (const [from, to] of replacements) {
