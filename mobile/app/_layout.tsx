@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 
-import { DesignThemeProvider } from "../src/design";
+import { DesignThemeProvider, visualTokens } from "../src/design";
 import { AuthProvider, useAuth } from "../src/state/auth";
 
 function Gate() {
@@ -28,7 +28,14 @@ function Gate() {
 
   if (booting) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: visualTokens.screen.background,
+        }}
+      >
         <ActivityIndicator />
       </View>
     );
@@ -43,7 +50,14 @@ export default function RootLayout() {
       <DesignThemeProvider>
         <AuthProvider>
           <Gate />
-          <Stack screenOptions={{ headerShown: false }} />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: {
+                backgroundColor: visualTokens.screen.background,
+              },
+            }}
+          />
         </AuthProvider>
       </DesignThemeProvider>
     </SafeAreaProvider>
