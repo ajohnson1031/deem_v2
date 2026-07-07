@@ -78,4 +78,59 @@ describe("createActivityModel", () => {
     expect(model.activityGroups.map((group) => group.label)).toEqual(["Yesterday"]);
     expect(model.filters.find((filter) => filter.key === "failed")?.selected).toBe(true);
   });
+
+  it("normalizes backend-shaped titles, statuses, subtitles, and timestamps", () => {
+    const model = createActivityModel({
+      activity: [
+        {
+          id: "generic-complete",
+          title: "conversion",
+          status: "COMPLETED",
+          displaySubtitle: "Cashout complete",
+          isTerminal: true,
+          updatedAt: "2026-07-06T11:16:57.189Z",
+          netAmount: { cents: 2301, currency: "USD" },
+        },
+        {
+          id: "generic-pending",
+          type: "cashout",
+          status: "PROCESSING",
+          isTerminal: false,
+          updatedAt: "2026-07-06T11:20:57.189Z",
+          xrpAmount: 41.2,
+        },
+        {
+          id: "generic-failed",
+          title: "conversion",
+          status: "ERROR",
+          failureReason: "Provider declined the card.",
+          isTerminal: true,
+          updatedAt: "Yesterday, 5:02 PM",
+          xrpAmount: 0,
+        },
+      ],
+      selectedFilter: "all",
+      loading: false,
+      refreshing: false,
+      error: null,
+    });
+
+    expect(model.visibleActivity.map((item) => item.title)).toEqual([
+      "Gift Card Conversion",
+      "Cash-out",
+      "Gift Card Conversion",
+    ]);
+    expect(model.visibleActivity.map((item) => item.displayStatus)).toEqual([
+      "Completed",
+      "Processing",
+      "Failed",
+    ]);
+    expect(model.visibleActivity.map((item) => item.displaySubtitle)).toEqual([
+      "Cash-out complete",
+      "Conversion in progress",
+      "Provider declined the card.",
+    ]);
+    expect(model.visibleActivity[0].updatedAt).not.toBe("2026-07-06T11:16:57.189Z");
+    expect(model.filters.map((filter) => filter.count)).toEqual([3, 1, 1, 1]);
+  });
 });

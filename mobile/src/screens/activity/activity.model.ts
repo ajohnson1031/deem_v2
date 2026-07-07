@@ -1,4 +1,5 @@
 import type { ActivityItem } from "@/src/lib/contracts";
+import { formatDateTime } from "@/src/lib/format";
 
 export type ActivityFilterKey = "all" | "completed" | "pending" | "failed";
 
@@ -69,6 +70,76 @@ function countForFilter(activity: ActivityItem[], filter: ActivityFilterKey) {
   return activity.filter((item) => matchesFilter(item, filter)).length;
 }
 
+function titleCaseWords(value: string) {
+  return value
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function normalizeActivityTitle(item: ActivityItem) {
+  const rawTitle = `${item.title ?? item.type ?? ""}`.trim();
+  const normalized = rawTitle.toLowerCase();
+
+  if (!rawTitle || normalized === "conversion") return "Gift Card Conversion";
+  if (normalized === "cashout" || normalized === "cash out" || normalized === "cash-out") {
+    return "Cash-out";
+  }
+
+  if (normalized === "egift" || normalized === "e gift") return "eGift Card";
+
+  return titleCaseWords(rawTitle).replace(/\bEgift\b/g, "eGift");
+}
+
+function normalizeActivityStatus(item: ActivityItem) {
+  const rawStatus = `${item.displayStatus ?? item.status ?? ""}`.trim().toLowerCase();
+
+  if (isFailed(item)) return "Failed";
+  if (rawStatus.includes("process")) return "Processing";
+  if (rawStatus.includes("pending")) return "Pending";
+  if (rawStatus.includes("complete") || rawStatus.includes("success")) return "Completed";
+
+  return rawStatus ? titleCaseWords(rawStatus) : "Updated";
+}
+
+function normalizeActivitySubtitle(item: ActivityItem) {
+  const rawSubtitle = `${item.displaySubtitle ?? item.subtitle ?? ""}`.trim();
+
+  if (!rawSubtitle) {
+    if (isFailed(item)) return item.failureReason ?? "Review this activity";
+    if (isPending(item)) return "Conversion in progress";
+
+    return "Conversion complete";
+  }
+
+  const lower = rawSubtitle.toLowerCase();
+
+  if (lower === "cashout complete") return "Cash-out complete";
+  if (lower === "cashout pending") return "Cash-out pending";
+
+  return rawSubtitle;
+}
+
+function normalizeActivityTime(value?: string | null) {
+  if (!value) return undefined;
+
+  return formatDateTime(value);
+}
+
+function normalizeActivityItem(item: ActivityItem): ActivityItem {
+  return {
+    ...item,
+    title: normalizeActivityTitle(item),
+    displayStatus: normalizeActivityStatus(item),
+    displaySubtitle: normalizeActivitySubtitle(item),
+    updatedAt: normalizeActivityTime(item.updatedAt) ?? item.updatedAt,
+    createdAt: normalizeActivityTime(item.createdAt) ?? item.createdAt,
+  };
+}
+
 function getActivityGroupLabel(item: ActivityItem) {
   const timestamp = `${item.updatedAt ?? item.createdAt ?? ""}`.toLowerCase();
 
@@ -95,7 +166,8 @@ export function createActivityModel({
   refreshing,
   error,
 }: ActivityModelInput): ActivityModel {
-  const visibleActivity = activity.filter((item) => matchesFilter(item, selectedFilter));
+  const normalizedActivity = activity.map(normalizeActivityItem);
+  const visibleActivity = normalizedActivity.filter((item) => matchesFilter(item, selectedFilter));
 
   const filters: { key: ActivityFilterKey; label: string }[] = [
     {
@@ -120,7 +192,7 @@ export function createActivityModel({
     title: "Activity",
     filters: filters.map((filter) => ({
       ...filter,
-      count: countForFilter(activity, filter.key),
+      count: countForFilter(normalizedActivity, filter.key),
       selected: selectedFilter === filter.key,
     })),
     visibleActivity,
@@ -136,7 +208,7 @@ export function createActivityModel({
       loading,
       refreshing,
       error,
-      totalCount: activity.length,
+      totalCount: normalizedActivity.length,
       visibleCount: visibleActivity.length,
     },
   };
