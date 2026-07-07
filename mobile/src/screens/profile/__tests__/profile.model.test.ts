@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createProfileModel } from "../profile.model";
 
 describe("createProfileModel", () => {
-  it("creates the SSOT profile rows and developer admin section", () => {
+  it("creates the SSOT profile rows and visible developer admin section", () => {
     const model = createProfileModel({
       userId: "aaron.johnson1031@gmail.com",
       kycStatus: "VERIFIED",
@@ -12,8 +12,13 @@ describe("createProfileModel", () => {
     });
 
     expect(model.title).toBe("Profile");
+    expect(model.identity.avatarLabel).toBe("AJ");
     expect(model.identity.displayName).toBe("Aaron Johnson");
+    expect(model.identity.emailLabel).toBe("aaron.johnson1031@gmail.com");
     expect(model.identity.verificationLabel).toBe("Verified");
+    expect(model.identity.verificationDescription).toBe(
+      "Your identity is verified for conversions and payouts.",
+    );
 
     expect(model.sections[0]?.rows.map((row) => row.label)).toEqual([
       "Settings",
@@ -25,10 +30,29 @@ describe("createProfileModel", () => {
     ]);
 
     expect(model.sections[1]?.title).toBe("Developer");
+    expect(model.sections[1]?.description).toBe("Secondary operational tools for this build.");
     expect(model.sections[1]?.rows.map((row) => row.label)).toEqual(["Admin Tools"]);
-    expect(model.footer.versionHint).toBe(
-      "Developer tools are available from the Profile Developer section.",
+    expect(model.sections[1]?.rows[0]?.description).toBe(
+      "Profile → Developer access for conversion search, event diagnostics, reconciliation, and system health.",
     );
+    expect(model.sections[1]?.rows[0]?.badgeLabel).toBe("Visible");
+    expect(model.sections[1]?.rows[0]?.hidden).toBeUndefined();
+    expect(model.footer.versionHint).toBe(
+      "Admin Tools are visible from Profile → Developer. No hidden long-press access.",
+    );
+  });
+
+  it("shows mock-safe identity fallback when user id is missing", () => {
+    const model = createProfileModel({
+      userId: null,
+      kycStatus: "VERIFIED",
+      isAuthenticated: true,
+      signingOut: false,
+    });
+
+    expect(model.identity.avatarLabel).toBe("AJ");
+    expect(model.identity.displayName).toBe("Aaron Johnson");
+    expect(model.identity.emailLabel).toBe("aaron.johnson1031@gmail.com");
   });
 
   it("shows non-verified KYC states", () => {

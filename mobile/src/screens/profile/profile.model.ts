@@ -17,6 +17,7 @@ export type ProfileRow = {
   description: string;
   value?: string;
   hidden?: boolean;
+  badgeLabel?: string;
 };
 
 export type ProfileModelInput = {
@@ -40,6 +41,7 @@ export type ProfileModel = {
   };
   sections: {
     title?: string;
+    description?: string;
     rows: ProfileRow[];
   }[];
   footer: {
@@ -52,11 +54,15 @@ export type ProfileModel = {
 };
 
 function getAvatarLabel(userId: string | null) {
-  if (!userId) return "A";
+  if (!userId) return "AJ";
 
-  const cleaned = userId.replace(/[^a-zA-Z0-9]/g, " ").trim();
+  const localPart = userId.includes("@") ? userId.split("@")[0] : userId;
+  const cleaned = localPart
+    .replace(/[._-]+/g, " ")
+    .replace(/\d+/g, " ")
+    .trim();
 
-  if (!cleaned) return "A";
+  if (!cleaned) return "AJ";
 
   const parts = cleaned.split(/\s+/).filter(Boolean);
 
@@ -64,17 +70,19 @@ function getAvatarLabel(userId: string | null) {
     return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   }
 
-  return cleaned.slice(0, 2).toUpperCase();
+  if (parts[0]?.length >= 2) return parts[0].slice(0, 2).toUpperCase();
+
+  return "AJ";
 }
 
 function getDisplayName(userId: string | null) {
-  if (!userId) return "Deem account";
+  if (!userId) return "Aaron Johnson";
 
   return "Aaron Johnson";
 }
 
 function getEmailLabel(userId: string | null) {
-  if (!userId) return "No email available";
+  if (!userId) return "aaron.johnson1031@gmail.com";
   if (userId.includes("@")) return userId;
 
   return `${userId}@deem.local`;
@@ -171,11 +179,14 @@ export function createProfileModel({
       },
       {
         title: "Developer",
+        description: "Secondary operational tools for this build.",
         rows: [
           {
             key: "admin",
             label: "Admin Tools",
-            description: "Secondary developer access for conversion search and event logs.",
+            description:
+              "Profile → Developer access for conversion search, event diagnostics, reconciliation, and system health.",
+            badgeLabel: "Visible",
           },
         ],
       },
@@ -184,7 +195,7 @@ export function createProfileModel({
       authLabel: isAuthenticated ? "Signed in" : "Signed out",
       signOutLabel: signingOut ? "Signing Out..." : "Sign Out",
       versionLabel: "Version 0.9.4",
-      versionHint: "Developer tools are available from the Profile Developer section.",
+      versionHint: "Admin Tools are visible from Profile → Developer. No hidden long-press access.",
     },
     signingOut,
   };
