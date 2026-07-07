@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
 
-import { Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
+import { Badge, Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 
 import type { AddCardEntryMode, AddCardField, AddCardType } from "@/src/screens/addCard";
 import type { AddCardScenarioProps } from "./AddCardScenario.types";
@@ -353,7 +353,11 @@ export function AddCardScenario({
       ) : null}
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
-        <Text variant="title">{model.balanceTitle}</Text>
+        <Inline align="center" justify="space-between" gap="md">
+          <Text variant="title">{model.balanceTitle}</Text>
+          <Badge tone={model.loading ? "warn" : "neutral"}>{model.balanceStatusLabel}</Badge>
+        </Inline>
+
         <Text variant="bodySmall" color="secondary">
           {model.balanceValue}
         </Text>

@@ -24,6 +24,9 @@ describe("createAddCardModel", () => {
     expect(model.helperText).toBe(
       "Position the full card inside the reticle. Keep the card number and balance area visible.",
     );
+    expect(model.balanceTitle).toBe("Balance check");
+    expect(model.balanceStatusLabel).toBe("Ready after verification");
+    expect(model.balanceValue).toBe("Your available balance will appear after verification.");
     expect(model.validation.canSubmit).toBe(true);
   });
 
@@ -80,7 +83,23 @@ describe("createAddCardModel", () => {
     expect(scan.validation.canSubmit).toBe(true);
   });
 
-  it("uses polished loading labels", () => {
+  it("uses checking balance card copy while verifying", () => {
+    const model = createAddCardModel({
+      type: "STORE",
+      brand: "Amazon",
+      last4: "1234",
+      loading: true,
+      stage: "checking",
+      entryMode: "manual",
+    });
+
+    expect(model.loadingLabel).toBe("Checking balance…");
+    expect(model.submitLabel).toBe("Checking balance…");
+    expect(model.balanceStatusLabel).toBe("Checking now");
+    expect(model.balanceValue).toBe("We’re verifying the card and checking available balance.");
+  });
+
+  it("uses polished idle loading label", () => {
     expect(
       createAddCardModel({
         type: "STORE",
@@ -91,16 +110,5 @@ describe("createAddCardModel", () => {
         entryMode: "manual",
       }).loadingLabel,
     ).toBe("Preparing card…");
-
-    expect(
-      createAddCardModel({
-        type: "STORE",
-        brand: "Amazon",
-        last4: "1234",
-        loading: true,
-        stage: "checking",
-        entryMode: "manual",
-      }).submitLabel,
-    ).toBe("Checking balance…");
   });
 });
