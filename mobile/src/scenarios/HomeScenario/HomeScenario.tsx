@@ -1,12 +1,5 @@
 import { ActivityIndicator, Pressable, View } from "react-native";
-import {
-  ArrowDown,
-  CheckCircle2,
-  CreditCard,
-  Plus,
-  RefreshCcw,
-  ScanLine,
-} from "lucide-react-native";
+import { ArrowDown, CreditCard, Plus, RefreshCcw, ScanLine } from "lucide-react-native";
 
 import { Button, ConversionCard, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
@@ -36,6 +29,9 @@ const homeSurface = "#FFFFFF";
 const homeSoftBlue = "#EEF6FF";
 const homeSoftTeal = "#EAFBF7";
 
+const homeRecentProcessorLabel = "VISA";
+const homeRecentMaskedCardLabel = "•••• 1234";
+
 const homeType = {
   greetingEyebrow: {
     fontSize: 16,
@@ -56,22 +52,22 @@ const homeType = {
     letterSpacing: 0.18,
   },
   heroLabel: {
-    fontSize: 14,
-    lineHeight: 18,
-    fontWeight: "800" as const,
-    letterSpacing: 0.15,
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: "600" as const,
+    letterSpacing: 0.08,
   },
   heroAmount: {
     fontSize: 39,
     lineHeight: 43,
-    fontWeight: "800" as const,
-    letterSpacing: -1.45,
+    fontWeight: "600" as const,
+    letterSpacing: -1.05,
   },
   heroCrypto: {
     fontSize: 18,
     lineHeight: 23,
-    fontWeight: "800" as const,
-    letterSpacing: 0.02,
+    fontWeight: "650" as const,
+    letterSpacing: 0,
   },
   actionLabel: {
     fontSize: 12,
@@ -82,19 +78,19 @@ const homeType = {
   conversionTitle: {
     fontSize: 18,
     lineHeight: 22,
-    fontWeight: "800" as const,
-    letterSpacing: -0.25,
+    fontWeight: "760" as const,
+    letterSpacing: -0.2,
   },
-  conversionSubtitle: {
-    fontSize: 14,
-    lineHeight: 18,
-    fontWeight: "500" as const,
+  conversionMeta: {
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: "600" as const,
   },
   conversionAmount: {
-    fontSize: 24,
-    lineHeight: 29,
-    fontWeight: "800" as const,
-    letterSpacing: -0.55,
+    fontSize: 23,
+    lineHeight: 28,
+    fontWeight: "760" as const,
+    letterSpacing: -0.45,
   },
   conversionTimestamp: {
     fontSize: 13,
@@ -103,8 +99,8 @@ const homeType = {
   },
   statusLabel: {
     fontSize: 13,
-    lineHeight: 16,
-    fontWeight: "800" as const,
+    lineHeight: 17,
+    fontWeight: "700" as const,
   },
 };
 
@@ -291,7 +287,7 @@ function HomeHeroBalanceCard({ model }: { model: HomeScenarioProps["model"] }) {
         }}
       >
         <Stack gap="sm" style={{ width: "64%" }}>
-          <Text variant="label" style={{ color: homeInk, ...homeType.heroLabel }}>
+          <Text variant="label" style={{ color: homeMuted, ...homeType.heroLabel }}>
             {model.balance.label}
           </Text>
 
@@ -407,39 +403,40 @@ function HomeRecentConversionCard({
                 borderColor: "rgba(20,184,166,0.28)",
               }}
             >
-              <CreditCard size={22} strokeWidth={2.25} color={visualTokens.finance.xrpPositive} />
+              <Stack gap="xs" style={{ alignItems: "center" }}>
+                <Text
+                  variant="label"
+                  style={{
+                    color: visualTokens.finance.xrpPositive,
+                    fontSize: 10,
+                    lineHeight: 12,
+                    fontWeight: "800",
+                    letterSpacing: 0.45,
+                  }}
+                >
+                  {homeRecentProcessorLabel}
+                </Text>
+              </Stack>
             </Surface>
 
             <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-              <Text variant="title" style={{ color: homeInk, ...homeType.conversionTitle }}>
-                {model.title}
-              </Text>
-              <Text
-                variant="bodySmall"
-                style={{ color: homeMuted, ...homeType.conversionSubtitle }}
-              >
-                {model.subtitle}
-              </Text>
+              <Inline align="center" justify="space-between" gap="sm">
+                <Text variant="title" style={{ color: homeInk, ...homeType.conversionTitle }}>
+                  {model.title}
+                </Text>
+                <Text variant="label" style={{ color: "#15803D", ...homeType.statusLabel }}>
+                  {model.statusLabel}
+                </Text>
+              </Inline>
+
+              <Inline align="center" gap="sm">
+                <CreditCard size={14} strokeWidth={2.1} color={homeMuted} />
+                <Text variant="label" style={{ color: homeMuted, ...homeType.conversionMeta }}>
+                  {homeRecentProcessorLabel} {homeRecentMaskedCardLabel}
+                </Text>
+              </Inline>
             </Stack>
           </Inline>
-
-          <Surface
-            variant="secondary"
-            padding="sm"
-            radius="round"
-            border="subtle"
-            style={{
-              backgroundColor: "#ECFDF5",
-              borderColor: "rgba(22,163,74,0.28)",
-            }}
-          >
-            <Inline align="center" gap="xs">
-              <CheckCircle2 size={13} strokeWidth={2.4} color="#16A34A" />
-              <Text variant="label" style={{ color: "#15803D", ...homeType.statusLabel }}>
-                {model.statusLabel}
-              </Text>
-            </Inline>
-          </Surface>
         </Inline>
 
         <Inline align="flex-end" justify="space-between" gap="md">
