@@ -16,11 +16,13 @@ describe("CardsScenario 9B6.10.6 landing view foundation", () => {
     expect(source).toContain("Tap a card to view details.");
   });
 
-  it("uses a layered Apple Wallet-style card stack", () => {
+  it("uses a layered Apple Wallet-style card stack with corrected exposed-strip hit targets", () => {
     expect(source).toContain("const stackCardHeight");
     expect(source).toContain("const stackCardOverlap");
     expect(source).toContain('position: "absolute"');
-    expect(source).toContain("top: index * stackCardOverlap");
+    expect(source).toContain("const cardTop = index * stackCardOverlap");
+    expect(source).toContain("const hitTop = isDominantCard ? cardTop : exposedStripTop");
+    expect(source).toContain("top: hitTop");
     expect(source).toContain("zIndex: 10 - index");
   });
 
