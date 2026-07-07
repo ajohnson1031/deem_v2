@@ -1,12 +1,13 @@
 import { ActivityIndicator, Pressable } from "react-native";
 
 import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
+import { visualTokens } from "@/src/design/tokens/visual";
 
 import type { WalletAction, WalletBalanceRow, WalletLinkedAccount } from "@/src/screens/wallet";
 import type { WalletScenarioProps } from "./WalletScenario.types";
 
-const heroBackground = "#0B1331";
-const heroBorder = "rgba(224, 242, 254, 0.16)";
+const heroBackground = "#0B1531";
+const heroBorder = visualTokens.cards.heroBorderColor;
 
 function actionGlyph(action: WalletAction) {
   if (action.key === "deposit") return "□";
@@ -23,12 +24,16 @@ function VisibilityButton({ label, onPress }: { label: string; onPress: () => vo
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        width: 32,
-        height: 32,
-        borderRadius: 16,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
         alignItems: "center",
         justifyContent: "center",
+        backgroundColor: "#FFFFFF",
+        borderWidth: 1,
+        borderColor: "rgba(203, 213, 225, 0.72)",
         opacity: pressed ? 0.72 : 1,
+        ...visualTokens.cards.subtleShadow,
       })}
     >
       <Text variant="label">◎</Text>
@@ -46,7 +51,9 @@ function WalletActionCard({ action, onPress }: { action: WalletAction; onPress: 
       style={{
         flexGrow: 1,
         flexBasis: "28%",
+        borderRadius: visualTokens.cards.actionRadius,
         opacity: action.disabled ? 0.58 : 1,
+        ...visualTokens.cards.subtleShadow,
       }}
     >
       <Pressable
@@ -56,11 +63,26 @@ function WalletActionCard({ action, onPress }: { action: WalletAction; onPress: 
         accessibilityState={{ disabled: Boolean(action.disabled) }}
         disabled={action.disabled}
         onPress={action.disabled ? undefined : onPress}
+        style={({ pressed }) => ({
+          opacity: pressed ? 0.72 : 1,
+        })}
       >
-        <Stack gap="xs" style={{ minHeight: 78, alignItems: "center", justifyContent: "center" }}>
-          <Text variant="title" align="center">
-            {actionGlyph(action)}
-          </Text>
+        <Stack gap="xs" style={{ minHeight: 92, alignItems: "center", justifyContent: "center" }}>
+          <Surface
+            variant="elevated"
+            padding="sm"
+            radius="round"
+            border="subtle"
+            style={{ minWidth: 34, alignItems: "center" }}
+          >
+            <Text
+              variant="title"
+              align="center"
+              style={{ color: visualTokens.finance.xrpPositive }}
+            >
+              {actionGlyph(action)}
+            </Text>
+          </Surface>
 
           <Text variant="label" align="center">
             {action.label}
@@ -77,62 +99,96 @@ function WalletActionCard({ action, onPress }: { action: WalletAction; onPress: 
 
 function LinkedAccountRow({ account }: { account: WalletLinkedAccount }) {
   return (
-    <Inline align="center" justify="space-between" gap="md">
-      <Inline align="center" gap="md" style={{ flex: 1 }}>
-        <Surface variant="elevated" padding="sm" radius="lg" border="default">
-          <Text variant="label">{account.name.slice(0, 1)}</Text>
-        </Surface>
+    <Surface
+      variant="elevated"
+      padding="md"
+      radius="lg"
+      border="default"
+      style={{ borderRadius: 18 }}
+    >
+      <Inline align="center" justify="space-between" gap="md">
+        <Inline align="center" gap="md" style={{ flex: 1 }}>
+          <Surface variant="secondary" padding="sm" radius="lg" border="subtle">
+            <Text variant="label">{account.name.slice(0, 1)}</Text>
+          </Surface>
 
-        <Stack gap="xs" style={{ flex: 1 }}>
-          <Inline align="center" gap="sm" wrap>
-            <Text variant="label">{account.name}</Text>
-            <Badge tone={account.primary ? "success" : "neutral"}>{account.statusLabel}</Badge>
-          </Inline>
+          <Stack gap="xs" style={{ flex: 1 }}>
+            <Inline align="center" gap="sm" wrap>
+              <Text variant="label">{account.name}</Text>
+              <Badge tone={account.primary ? "success" : "neutral"}>{account.statusLabel}</Badge>
+            </Inline>
 
-          <Text variant="bodySmall" color="secondary">
-            {account.masked}
-          </Text>
+            <Text variant="bodySmall" color="secondary">
+              {account.masked}
+            </Text>
 
-          <Text variant="bodySmall" color="secondary">
-            {account.actionLabel}
-          </Text>
-        </Stack>
+            <Text variant="bodySmall" color="secondary">
+              {account.actionLabel}
+            </Text>
+          </Stack>
+        </Inline>
+
+        <Text variant="label" color="secondary" align="right">
+          ›
+        </Text>
       </Inline>
-
-      <Text variant="label" color="secondary" align="right">
-        ›
-      </Text>
-    </Inline>
+    </Surface>
   );
 }
 
 function XrpBalanceRow({ row }: { row: WalletBalanceRow }) {
   return (
-    <Inline align="flex-start" justify="space-between" gap="md">
-      <Stack gap="xs" style={{ flex: 1 }}>
-        <Text color="secondary">{row.label}</Text>
-        <Text variant="bodySmall" color="secondary">
-          {row.helper}
-        </Text>
-      </Stack>
+    <Surface
+      variant="elevated"
+      padding="md"
+      radius="lg"
+      border="default"
+      style={{ borderRadius: 18 }}
+    >
+      <Inline align="flex-start" justify="space-between" gap="md">
+        <Stack gap="xs" style={{ flex: 1 }}>
+          <Text color="secondary">{row.label}</Text>
+          <Text variant="bodySmall" color="secondary">
+            {row.helper}
+          </Text>
+        </Stack>
 
-      <Text variant="label" align="right" style={{ flex: 1 }}>
-        {row.value}
-      </Text>
-    </Inline>
+        <Text
+          variant="label"
+          align="right"
+          style={{ flex: 1, color: visualTokens.finance.xrpPositive }}
+        >
+          {row.value}
+        </Text>
+      </Inline>
+    </Surface>
   );
 }
 
 export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioProps) {
   return (
-    <Stack gap="lg" style={{ flex: 1 }}>
+    <Stack
+      gap="lg"
+      style={{
+        flex: 1,
+        backgroundColor: visualTokens.screen.background,
+        paddingTop: visualTokens.screen.paddingTop,
+      }}
+    >
       <Inline align="center" justify="space-between" gap="md">
         <Text variant="headingMedium">{model.title}</Text>
         <VisibilityButton label={model.visibilityLabel} onPress={() => onAction("refresh")} />
       </Inline>
 
       {model.state.error ? (
-        <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
+        <Surface
+          variant="secondary"
+          padding="lg"
+          radius="xl"
+          border="default"
+          gap="sm"
+          style={{ borderRadius: visualTokens.cards.surfaceRadius }}
+        >
           <Text variant="title">{model.recovery.errorTitle}</Text>
           <Text color="secondary">{model.recovery.errorDescription}</Text>
           <Text variant="bodySmall" color="secondary">
@@ -143,7 +199,14 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
       ) : null}
 
       {model.state.loading ? (
-        <Surface variant="secondary" padding="xl" radius="xl" border="default" gap="md">
+        <Surface
+          variant="secondary"
+          padding="xl"
+          radius="xl"
+          border="default"
+          gap="md"
+          style={{ borderRadius: visualTokens.cards.surfaceRadius }}
+        >
           <ActivityIndicator />
           <Stack gap="xs">
             <Text color="secondary" align="center">
@@ -165,26 +228,40 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
             style={{
               backgroundColor: heroBackground,
               borderColor: heroBorder,
+              borderRadius: visualTokens.cards.heroRadius,
+              minHeight: 172,
+              ...visualTokens.cards.subtleShadow,
             }}
           >
-            <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+            <Text variant="bodySmall" style={{ color: visualTokens.cards.heroLabelColor }}>
               {model.hero.label}
             </Text>
 
             <Inline align="flex-end" justify="space-between" gap="md">
               <Stack gap="xs" style={{ flex: 1 }}>
-                <Text variant="headingMedium" style={{ color: "#FFFFFF" }}>
+                <Text
+                  variant="headingMedium"
+                  style={{
+                    color: visualTokens.cards.heroValueColor,
+                    fontSize: visualTokens.typography.heroAmountSize,
+                    lineHeight: visualTokens.typography.heroAmountLineHeight,
+                  }}
+                >
                   {model.hero.cryptoValue}
                 </Text>
-                <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+                <Text variant="bodySmall" style={{ color: visualTokens.cards.heroLabelColor }}>
                   {model.hero.fiatValue}
                 </Text>
-                <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+                <Text variant="bodySmall" style={{ color: visualTokens.cards.heroLabelColor }}>
                   {model.hero.trendLabel}
                 </Text>
               </Stack>
 
-              <Text variant="bodySmall" align="right" style={{ color: "#14B8A6" }}>
+              <Text
+                variant="bodySmall"
+                align="right"
+                style={{ color: visualTokens.finance.xrpPositive }}
+              >
                 ⌁⌁⌁
               </Text>
             </Inline>
@@ -200,7 +277,14 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
             ))}
           </Inline>
 
-          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+          <Surface
+            variant="secondary"
+            padding="lg"
+            radius="xl"
+            border="default"
+            gap="md"
+            style={{ borderRadius: visualTokens.cards.surfaceRadius }}
+          >
             <Stack gap="xs">
               <Text variant="title">{model.linkedAccountsTitle}</Text>
               <Text variant="bodySmall" color="secondary">
@@ -215,7 +299,14 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
             </Stack>
           </Surface>
 
-          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
+          <Surface
+            variant="secondary"
+            padding="lg"
+            radius="xl"
+            border="default"
+            gap="md"
+            style={{ borderRadius: visualTokens.cards.surfaceRadius }}
+          >
             <Stack gap="xs">
               <Text variant="title">{model.xrpTitle}</Text>
               <Text variant="bodySmall" color="secondary">
@@ -231,11 +322,19 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
           </Surface>
         </>
       ) : (
-        <EmptyState
-          title={model.empty.title}
-          description={model.empty.description}
-          action={<Button onPress={onAddCard}>Add Card</Button>}
-        />
+        <Surface
+          variant="secondary"
+          padding="lg"
+          radius="xl"
+          border="default"
+          style={{ borderRadius: visualTokens.cards.surfaceRadius }}
+        >
+          <EmptyState
+            title={model.empty.title}
+            description={model.empty.description}
+            action={<Button onPress={onAddCard}>Add Card</Button>}
+          />
+        </Surface>
       )}
     </Stack>
   );

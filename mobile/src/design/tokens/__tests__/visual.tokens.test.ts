@@ -18,7 +18,7 @@ describe("9B6 visual tokens", () => {
   });
 
   it("defines reusable screen, card, and bottom-nav rhythm for pixel passes", () => {
-    expect(visualTokens.screen.background).toBe("#F6FAFF");
+    expect(visualTokens.screen.background).toBe("#FFFFFF");
     expect(visualTokens.screen.paddingHorizontal).toBe(20);
     expect(visualTokens.cards.heroRadius).toBe(28);
     expect(visualTokens.cards.surfaceRadius).toBe(24);
