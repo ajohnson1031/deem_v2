@@ -8,8 +8,8 @@ import type { CardInventoryItem } from "@/src/screens/cards";
 import type { CardsScenarioProps } from "./CardsScenario.types";
 
 const addButtonSize = 44;
-const stackCardHeight = 270;
-const stackCardOverlap = 78;
+const stackCardHeight = 228;
+const stackCardOverlap = 60;
 const stackHeight = stackCardHeight + stackCardOverlap * 3;
 const summaryButtonRadius = 8;
 
@@ -195,11 +195,11 @@ function VisaCardFace({ card }: { card: CardInventoryItem }) {
         style={{
           position: "absolute",
           left: 26,
-          top: 24,
+          top: 22,
         }}
         gap="xs"
       >
-        <Text variant="display" style={{ color: "#FFFFFF", ...cardsType.cardLogo }}>
+        <Text variant="headingMedium" style={{ color: "#FFFFFF", ...cardsType.cardLogo }}>
           VISA
         </Text>
         <Text variant="label" style={{ color: "rgba(255,255,255,0.86)", ...cardsType.cardKicker }}>
@@ -211,7 +211,7 @@ function VisaCardFace({ card }: { card: CardInventoryItem }) {
         style={{
           position: "absolute",
           right: 26,
-          top: 28,
+          top: 24,
           alignItems: "flex-end",
         }}
         gap="xs"
@@ -233,7 +233,7 @@ function VisaCardFace({ card }: { card: CardInventoryItem }) {
         style={{
           position: "absolute",
           left: 26,
-          bottom: 38,
+          bottom: 30,
           color: "#FFFFFF",
           ...cardsType.cardLast4,
         }}
@@ -242,11 +242,11 @@ function VisaCardFace({ card }: { card: CardInventoryItem }) {
       </Text>
 
       <Text
-        variant="display"
+        variant="headingMedium"
         style={{
           position: "absolute",
           right: 34,
-          bottom: 34,
+          bottom: 30,
           color: "#FFFFFF",
           ...cardsType.cardProcessor,
         }}
@@ -274,11 +274,11 @@ function AmazonCardFace() {
         }}
       />
       <Text
-        variant="display"
+        variant="headingMedium"
         style={{
           position: "absolute",
           left: 26,
-          top: 22,
+          top: 18,
           color: "#FFFFFF",
           ...cardsType.stackBrand,
         }}
@@ -290,7 +290,7 @@ function AmazonCardFace() {
         style={{
           position: "absolute",
           left: 68,
-          top: 58,
+          top: 54,
           width: 68,
           height: 14,
           borderBottomWidth: 4,
@@ -304,7 +304,7 @@ function AmazonCardFace() {
         style={{
           position: "absolute",
           right: 68,
-          top: 48,
+          top: 44,
           width: 190,
           height: 52,
           borderBottomWidth: 8,
@@ -357,11 +357,11 @@ function BestBuyCardFace() {
     <>
       <View style={{ position: "absolute", inset: 0, backgroundColor: "#063B91" }} />
       <Text
-        variant="display"
+        variant="headingMedium"
         style={{
           position: "absolute",
           left: 26,
-          top: 24,
+          top: 20,
           color: "#FFFFFF",
           ...cardsType.stackBrand,
         }}
@@ -373,7 +373,7 @@ function BestBuyCardFace() {
         style={{
           position: "absolute",
           right: 44,
-          top: 34,
+          top: 28,
           width: 112,
           height: 64,
           borderWidth: 1,
@@ -386,7 +386,7 @@ function BestBuyCardFace() {
         style={{
           position: "absolute",
           right: 144,
-          top: 64,
+          top: 58,
           width: 7,
           height: 7,
           borderRadius: 4,
@@ -414,7 +414,7 @@ function GenericCardFace({ card }: { card: CardInventoryItem }) {
     <>
       <View style={{ position: "absolute", inset: 0, backgroundColor: "#0B1531" }} />
       <Text
-        variant="display"
+        variant="headingMedium"
         style={{
           position: "absolute",
           left: 26,
