@@ -16,7 +16,7 @@ import type { HomeScenarioProps } from "./HomeScenario.types";
 
 const avatarSize = 48;
 const quickActionMinHeight = 76;
-const quickActionIconSize = 42;
+const quickActionIconSize = 28;
 const heroMinHeight = 184;
 const homeTopPadding = visualTokens.screen.paddingTop - 6;
 
@@ -38,7 +38,7 @@ const homeSoftTeal = "#EAFBF7";
 
 function quickActionIcon(action: HomeQuickAction) {
   const iconProps = {
-    size: 22,
+    size: quickActionIconSize,
     strokeWidth: 2.35,
     color: visualTokens.finance.xrpPositive,
   };
@@ -286,26 +286,6 @@ function HomeHeroBalanceCard({ model }: { model: HomeScenarioProps["model"] }) {
             {model.balance.trendLabel}
           </Text>
         </Stack>
-
-        <Surface
-          variant="secondary"
-          padding="sm"
-          radius="round"
-          border="subtle"
-          style={{
-            position: "absolute",
-            right: 22,
-            top: 18,
-            width: 40,
-            height: 40,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "rgba(255,255,255,0.78)",
-            borderColor: "rgba(100,116,139,0.18)",
-          }}
-        >
-          <CreditCard size={21} strokeWidth={2.2} color={homeMuted} />
-        </Surface>
       </View>
     </Surface>
   );
@@ -339,26 +319,22 @@ function HomeQuickActionCard({
           minHeight: quickActionMinHeight,
           alignItems: "center",
           justifyContent: "center",
-          gap: 7,
+          gap: 9,
           opacity: pressed ? 0.72 : 1,
         })}
       >
-        <Surface
-          variant="secondary"
-          padding="sm"
-          radius="round"
-          border="subtle"
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
           style={{
             width: quickActionIconSize,
             height: quickActionIconSize,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "#F8FAFC",
-            borderColor: "rgba(226,232,240,0.78)",
           }}
         >
           {quickActionIcon(action)}
-        </Surface>
+        </View>
 
         <Text
           variant="label"
