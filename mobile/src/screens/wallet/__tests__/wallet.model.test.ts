@@ -45,6 +45,7 @@ describe("createWalletModel", () => {
     expect(model.xrpRows.map((row) => row.label)).toEqual(["Available", "In Conversions"]);
     expect(model.xrpRows.map((row) => row.value)).toEqual(["145.28 XRP", "0.00 XRP"]);
     expect(model.state.hasFundedBalance).toBe(true);
+    expect(model.state.showWallet).toBe(true);
   });
 
   it("uses unfunded action helper copy when wallet is missing", () => {
@@ -77,6 +78,7 @@ describe("createWalletModel", () => {
     );
     expect(model.state.hasWallet).toBe(false);
     expect(model.state.hasFundedBalance).toBe(false);
+    expect(model.state.showWallet).toBe(true);
   });
 
   it("uses unfunded action helper copy when wallet exists but is unfunded", () => {
@@ -101,6 +103,7 @@ describe("createWalletModel", () => {
     expect(model.actions.find((action) => action.key === "send")?.disabled).toBe(true);
     expect(model.state.hasWallet).toBe(true);
     expect(model.state.hasFundedBalance).toBe(false);
+    expect(model.state.showWallet).toBe(true);
   });
 
   it("preserves loading, refreshing, and error state with action copy", () => {
@@ -127,5 +130,6 @@ describe("createWalletModel", () => {
     expect(model.state.error).toBe("Unable to load wallet.");
     expect(model.state.hasWallet).toBe(false);
     expect(model.state.hasFundedBalance).toBe(false);
+    expect(model.state.showWallet).toBe(true);
   });
 });
