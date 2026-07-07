@@ -290,6 +290,13 @@ export function ConversionDetailScenario({
                   align="center"
                   style={{ color: "rgba(224, 242, 254, 0.72)" }}
                 >
+                  {model.hero.description}
+                </Text>
+                <Text
+                  variant="bodySmall"
+                  align="center"
+                  style={{ color: "rgba(224, 242, 254, 0.72)" }}
+                >
                   {model.hero.eta
                     ? `ETA ${model.hero.eta}`
                     : "ETA 3–5 minutes. You can leave this screen and return anytime."}

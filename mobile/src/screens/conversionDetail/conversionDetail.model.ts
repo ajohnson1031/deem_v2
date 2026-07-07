@@ -28,6 +28,7 @@ export type ConversionDetailHero = {
   loading: boolean;
   conversion: ConversionDto | null | undefined;
   headline: string;
+  description: string;
   percent: number;
   tone: ProgressTone;
   eta: string | null;
@@ -121,6 +122,35 @@ function eventMessage(event: ConversionTimelineItem | null) {
   return event.message ?? event.reason ?? event.error ?? event.at ?? "Conversion timeline updated.";
 }
 
+function getProcessingSubtitle({
+  requiresAction,
+  loading,
+}: {
+  requiresAction: boolean;
+  loading: boolean;
+}) {
+  if (loading) return "Loading the latest conversion status.";
+  if (requiresAction) return "One step needs your attention before payout can continue.";
+
+  return "Your conversion is in progress. You can leave this screen and return anytime.";
+}
+
+function getHeroDescription({
+  requiresAction,
+  headline,
+}: {
+  requiresAction: boolean;
+  headline: string;
+}) {
+  if (requiresAction) return "Link a bank account so Deem can continue payout.";
+
+  if (headline.toLowerCase().includes("xrp")) {
+    return "Deem is converting the secured card value into XRP.";
+  }
+
+  return "Deem is moving your conversion through the secure processing steps.";
+}
+
 export function createConversionDetailModel({
   conversionId,
   conversion,
@@ -144,7 +174,7 @@ export function createConversionDetailModel({
   if (showStartedBanner && !isComplete) {
     banners.push({
       title: "Conversion started",
-      message: "Your quote was accepted and processing has begun.",
+      message: "Your quote was accepted. We’re processing the card value now.",
       tone: "success",
     });
   }
@@ -152,7 +182,7 @@ export function createConversionDetailModel({
   if (showBankLinkedBanner && !isComplete) {
     banners.push({
       title: "Bank linked",
-      message: "Your bank account is attached and payout can continue.",
+      message: "Your payout account is attached and ready.",
       tone: "success",
     });
   }
@@ -199,7 +229,7 @@ export function createConversionDetailModel({
     title: isComplete ? "Conversion Complete" : "Processing",
     subtitle: isComplete
       ? "Your conversion finished successfully."
-      : "Your conversion is underway.",
+      : getProcessingSubtitle({ requiresAction, loading }),
     banners,
     stateCard,
     hero:
@@ -209,6 +239,7 @@ export function createConversionDetailModel({
             loading,
             conversion,
             headline,
+            description: getHeroDescription({ requiresAction, headline }),
             percent,
             tone: getProgressTone(conversion, timeline),
             eta,
