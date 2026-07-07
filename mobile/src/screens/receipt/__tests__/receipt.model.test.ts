@@ -43,12 +43,15 @@ describe("createReceiptModel", () => {
     expect(model.title).toBe("Receipt");
     expect(model.subtitle).toBe("Completed");
     expect(model.hero?.title).toBe("Completed");
+    expect(model.hero?.statusLabel).toBe("Completed");
     expect(model.hero?.value).toBe("117.83 XRP");
     expect(model.hero?.subtitle).toBe("XRP received");
-    expect(model.actions.shareLabel).toBe("Share Receipt");
-    expect(model.actions.shareHint).toBe(
-      "Open the share sheet or copy a receipt summary you can save or send.",
+    expect(model.sections.detailsTitle).toBe("Receipt Details");
+    expect(model.sections.detailsDescription).toBe(
+      "Use these details to identify this conversion later.",
     );
+    expect(model.actions.shareLabel).toBe("Share Receipt");
+    expect(model.actions.shareHint).toBe("Share or save this receipt for your records.");
     expect(model.flags.receiptCopied).toBe(false);
     expect(model.flags.receiptShareStatus).toBe("idle");
     expect(model.flags.isSharingReceipt).toBe(false);
@@ -65,6 +68,9 @@ describe("createReceiptModel", () => {
     expect(model.detailsRows.find((row) => row.label === "Transaction ID")?.value).toBe(
       "conversion-123",
     );
+    expect(model.actions.doneLabel).toBe("Back to Home");
+    expect(model.actions.statusLabel).toBe("View Status");
+    expect(model.actions.startAnotherLabel).toBe("Start Another");
   });
 
   it("shows busy feedback while the native share sheet is opening", () => {

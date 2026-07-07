@@ -2,7 +2,7 @@ import { ActivityIndicator } from "react-native";
 
 import { ConversionStateCard } from "@/src/features/conversions";
 
-import { Button, Inline, Stack, Surface, Text } from "@/src/design";
+import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
 import type { ReceiptRow } from "@/src/screens/receipt";
 
 import type { ReceiptScenarioProps } from "./ReceiptScenario.types";
@@ -26,10 +26,25 @@ function ReceiptRowItem({ row }: { row: ReceiptRow }) {
   );
 }
 
-function ReceiptSection({ title, rows }: { title: string; rows: ReceiptRow[] }) {
+function ReceiptSection({
+  title,
+  description,
+  rows,
+}: {
+  title: string;
+  description?: string;
+  rows: ReceiptRow[];
+}) {
   return (
     <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-      <Text variant="title">{title}</Text>
+      <Stack gap="xs">
+        <Text variant="title">{title}</Text>
+        {description ? (
+          <Text variant="bodySmall" color="secondary">
+            {description}
+          </Text>
+        ) : null}
+      </Stack>
 
       <Stack gap="md">
         {rows.map((row) => (
@@ -77,9 +92,16 @@ export function ReceiptScenario({
           >
             {model.hero.loading ? <ActivityIndicator /> : null}
 
-            <Text variant="bodySmall" align="center" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
-              {model.hero.title}
-            </Text>
+            <Inline align="center" justify="center" gap="sm">
+              <Text
+                variant="bodySmall"
+                align="center"
+                style={{ color: "rgba(224, 242, 254, 0.72)" }}
+              >
+                {model.hero.title}
+              </Text>
+              <Badge tone="success">{model.hero.statusLabel}</Badge>
+            </Inline>
 
             <Text variant="headingMedium" align="center" style={{ color: "#FFFFFF" }}>
               {model.hero.value}
@@ -94,7 +116,11 @@ export function ReceiptScenario({
             </Text>
           </Surface>
 
-          <ReceiptSection title={model.sections.detailsTitle} rows={model.detailsRows} />
+          <ReceiptSection
+            title={model.sections.detailsTitle}
+            description={model.sections.detailsDescription}
+            rows={model.detailsRows}
+          />
 
           <Stack gap="xs">
             <Button onPress={onShareReceipt}>{model.actions.shareLabel}</Button>

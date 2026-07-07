@@ -45,9 +45,11 @@ export type ReceiptModel = {
     value: string;
     subtitle: string;
     amountLabel: string;
+    statusLabel: string;
   } | null;
   sections: {
     detailsTitle: string;
+    detailsDescription: string;
   };
   detailsRows: ReceiptRow[];
   actions: {
@@ -131,7 +133,7 @@ function getShareHint(receiptShareStatus: ReceiptShareStatus) {
     return "A polished receipt summary was copied to your clipboard.";
   }
 
-  return "Open the share sheet or copy a receipt summary you can save or send.";
+  return "Share or save this receipt for your records.";
 }
 
 export function createReceiptModel({
@@ -199,9 +201,11 @@ export function createReceiptModel({
           value: xrpAmount,
           subtitle: "XRP received",
           amountLabel: netAmount,
+          statusLabel: isSuccessfulTerminal ? "Completed" : "Latest",
         },
     sections: {
       detailsTitle: "Receipt Details",
+      detailsDescription: "Use these details to identify this conversion later.",
     },
     detailsRows: [
       {
