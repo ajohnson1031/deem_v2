@@ -21,10 +21,19 @@ describe("createWithdrawModel", () => {
     });
 
     expect(model.title).toBe("Withdraw");
+    expect(model.subtitle).toBe("Move available XRP value to your linked bank account.");
     expect(model.available.label).toBe("Available Balance");
     expect(model.available.xrpValue).toBe("145.28 XRP");
+    expect(model.available.helper).toBe("This is the amount currently available for withdrawal.");
     expect(model.amount.label).toBe("USD Amount");
+    expect(model.amount.helper).toBe("Enter the USD amount you want deposited to your bank.");
     expect(model.destination.label).toBe("Chase Checking");
+    expect(model.destination.helper).toBe("Primary payout •••• 4321");
+    expect(model.destination.statusLabel).toBe("Primary");
+    expect(model.estimate.title).toBe("Withdrawal Estimate");
+    expect(model.estimate.helper).toBe(
+      "Review the estimated XRP deduction and bank arrival before continuing.",
+    );
     expect(model.actions.reviewLabel).toBe("Review Withdrawal");
     expect(model.actions.canReview).toBe(true);
     expect(model.shortcuts.map((shortcut) => shortcut.label)).toEqual(["25%", "50%", "75%", "Max"]);

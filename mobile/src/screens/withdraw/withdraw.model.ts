@@ -28,6 +28,7 @@ export type WithdrawModel = {
     label: string;
     xrpValue: string;
     usdValue: string;
+    helper: string;
   };
   amount: {
     label: string;
@@ -40,9 +41,11 @@ export type WithdrawModel = {
     title: string;
     label: string;
     helper: string;
+    statusLabel: string;
   };
   estimate: {
     title: string;
+    helper: string;
     rows: WithdrawRow[];
   };
   actions: {
@@ -107,12 +110,13 @@ export function createWithdrawModel({
       label: "Available Balance",
       xrpValue: formatXrp(xrpAvailable),
       usdValue: `$${usdAvailable.toFixed(2)} USD`,
+      helper: "This is the amount currently available for withdrawal.",
     },
     amount: {
       label: "USD Amount",
       value: amountUsd,
       placeholder: "50.00",
-      helper: "Choose an amount to withdraw.",
+      helper: "Enter the USD amount you want deposited to your bank.",
     },
     shortcuts: [
       {
@@ -139,10 +143,12 @@ export function createWithdrawModel({
     destination: {
       title: "Bank",
       label: "Chase Checking",
-      helper: "Primary •••• 4321",
+      helper: "Primary payout •••• 4321",
+      statusLabel: "Primary",
     },
     estimate: {
       title: "Withdrawal Estimate",
+      helper: "Review the estimated XRP deduction and bank arrival before continuing.",
       rows: [
         {
           label: "USD Amount",

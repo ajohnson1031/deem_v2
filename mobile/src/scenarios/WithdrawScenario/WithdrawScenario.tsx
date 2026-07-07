@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, TextInput } from "react-native";
 
-import { Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
+import { Badge, Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 import type { WithdrawShortcut } from "@/src/screens/withdraw";
 
 import type { WithdrawScenarioProps } from "./WithdrawScenario.types";
@@ -62,12 +62,16 @@ export function WithdrawScenario({
         </Text>
       </Inline>
 
+      <Text variant="bodySmall" color="secondary">
+        {model.subtitle}
+      </Text>
+
       <Surface
         variant="elevated"
         padding="lg"
         radius="xl"
         border="default"
-        gap="md"
+        gap="sm"
         style={{
           backgroundColor: "#0B1331",
           borderColor: "rgba(224, 242, 254, 0.16)",
@@ -83,6 +87,10 @@ export function WithdrawScenario({
 
         <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
           {model.available.usdValue}
+        </Text>
+
+        <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+          {model.available.helper}
         </Text>
       </Surface>
 
@@ -137,14 +145,17 @@ export function WithdrawScenario({
             </Text>
           </Stack>
 
-          <Text variant="label" color="primary">
-            Primary
-          </Text>
+          <Badge tone="neutral">{model.destination.statusLabel}</Badge>
         </Inline>
       </Surface>
 
       <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Text variant="title">{model.estimate.title}</Text>
+        <Stack gap="xs">
+          <Text variant="title">{model.estimate.title}</Text>
+          <Text variant="bodySmall" color="secondary">
+            {model.estimate.helper}
+          </Text>
+        </Stack>
 
         <Stack gap="md">
           {model.estimate.rows.map((row) => (
