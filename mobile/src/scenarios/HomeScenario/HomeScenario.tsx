@@ -1,4 +1,12 @@
 import { ActivityIndicator, Pressable, View } from "react-native";
+import {
+  ArrowDown,
+  CheckCircle2,
+  CreditCard,
+  Plus,
+  RefreshCcw,
+  ScanLine,
+} from "lucide-react-native";
 
 import { Button, ConversionCard, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
@@ -8,26 +16,39 @@ import type { HomeScenarioProps } from "./HomeScenario.types";
 
 const avatarSize = 48;
 const quickActionMinHeight = 76;
-const quickActionIconSize = 30;
+const quickActionIconSize = 42;
 const heroMinHeight = 184;
 const homeTopPadding = visualTokens.screen.paddingTop - 6;
 
-const heroChartBars = [22, 34, 28, 48, 38, 58, 52];
+const heroChartBars = [26, 38, 32, 52, 42, 68, 58];
 const heroChartLineSegments = [
-  { left: 24, top: 60, width: 28, rotate: "-22deg" },
-  { left: 49, top: 51, width: 30, rotate: "12deg" },
-  { left: 76, top: 54, width: 34, rotate: "-25deg" },
-  { left: 106, top: 43, width: 31, rotate: "15deg" },
-  { left: 134, top: 46, width: 36, rotate: "-28deg" },
+  { left: 24, top: 78, width: 34, rotate: "-20deg" },
+  { left: 55, top: 66, width: 36, rotate: "12deg" },
+  { left: 88, top: 69, width: 40, rotate: "-24deg" },
+  { left: 124, top: 56, width: 38, rotate: "14deg" },
+  { left: 158, top: 59, width: 42, rotate: "-25deg" },
 ];
 
-function quickActionIcon(action: HomeQuickAction) {
-  if (action.key === "addCard") return "+";
-  if (action.key === "convert") return "↻";
-  if (action.key === "withdraw") return "↓";
-  if (action.key === "scan") return "⌁";
+const homeInk = "#0F172A";
+const homeMuted = "#64748B";
+const homeBorder = "#E2E8F0";
+const homeSurface = "#FFFFFF";
+const homeSoftBlue = "#EEF6FF";
+const homeSoftTeal = "#EAFBF7";
 
-  return "•";
+function quickActionIcon(action: HomeQuickAction) {
+  const iconProps = {
+    size: 22,
+    strokeWidth: 2.35,
+    color: visualTokens.finance.xrpPositive,
+  };
+
+  if (action.key === "addCard") return <Plus {...iconProps} />;
+  if (action.key === "convert") return <RefreshCcw {...iconProps} />;
+  if (action.key === "withdraw") return <ArrowDown {...iconProps} />;
+  if (action.key === "scan") return <ScanLine {...iconProps} />;
+
+  return <CreditCard {...iconProps} />;
 }
 
 function SectionLabel({ children }: { children: string }) {
@@ -35,7 +56,12 @@ function SectionLabel({ children }: { children: string }) {
     <Text
       variant="label"
       color="secondary"
-      style={{ letterSpacing: visualTokens.typography.sectionLabelLetterSpacing }}
+      style={{
+        letterSpacing: visualTokens.typography.sectionLabelLetterSpacing,
+        fontSize: 14,
+        lineHeight: 18,
+        fontWeight: "700",
+      }}
     >
       {children}
     </Text>
@@ -48,48 +74,79 @@ function HeroChartElement() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={{
-        width: 176,
-        height: 92,
-        borderRadius: 22,
-        backgroundColor: "rgba(255,255,255,0.08)",
+        flex: 1,
+        width: "100%",
         overflow: "hidden",
-        paddingHorizontal: 14,
-        paddingVertical: 12,
+        backgroundColor: homeSoftBlue,
       }}
     >
       <View
         style={{
           position: "absolute",
-          left: 14,
-          right: 14,
-          top: 28,
-          height: 1,
-          backgroundColor: "rgba(255,255,255,0.08)",
+          right: -56,
+          top: -48,
+          width: 158,
+          height: 158,
+          borderRadius: 79,
+          backgroundColor: "rgba(38,83,232,0.13)",
         }}
       />
       <View
         style={{
           position: "absolute",
-          left: 14,
-          right: 14,
-          top: 56,
-          height: 1,
-          backgroundColor: "rgba(255,255,255,0.08)",
+          left: -34,
+          bottom: -64,
+          width: 164,
+          height: 164,
+          borderRadius: 82,
+          backgroundColor: "rgba(20,184,166,0.13)",
         }}
       />
 
-      <View style={{ flex: 1, flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+      <View
+        style={{
+          position: "absolute",
+          left: 18,
+          right: 0,
+          top: 48,
+          height: 1,
+          backgroundColor: "rgba(100,116,139,0.15)",
+        }}
+      />
+      <View
+        style={{
+          position: "absolute",
+          left: 18,
+          right: 0,
+          top: 94,
+          height: 1,
+          backgroundColor: "rgba(100,116,139,0.12)",
+        }}
+      />
+
+      <View
+        style={{
+          position: "absolute",
+          left: 18,
+          right: 0,
+          bottom: 28,
+          height: 94,
+          flexDirection: "row",
+          alignItems: "flex-end",
+          gap: 10,
+        }}
+      >
         {heroChartBars.map((height, index) => (
           <View
             key={`hero-chart-bar-${index}`}
             style={{
-              width: 10,
+              width: 11,
               height,
               borderRadius: 999,
               backgroundColor:
                 index === heroChartBars.length - 2
-                  ? "rgba(20,184,166,0.86)"
-                  : "rgba(255,255,255,0.16)",
+                  ? "rgba(20,184,166,0.92)"
+                  : "rgba(100,116,139,0.24)",
             }}
           />
         ))}
@@ -114,10 +171,10 @@ function HeroChartElement() {
       <View
         style={{
           position: "absolute",
-          right: 15,
-          top: 24,
-          width: 9,
-          height: 9,
+          right: 24,
+          top: 46,
+          width: 10,
+          height: 10,
           borderRadius: 5,
           backgroundColor: visualTokens.finance.xrpPositive,
         }}
@@ -130,104 +187,126 @@ function HomeHeroBalanceCard({ model }: { model: HomeScenarioProps["model"] }) {
   return (
     <Surface
       variant="elevated"
-      padding="lg"
+      padding="none"
       radius="xl"
       border="default"
       style={{
         minHeight: heroMinHeight,
         borderRadius: visualTokens.cards.heroRadius,
-        backgroundColor: "#0B1531",
+        backgroundColor: homeSurface,
+        borderColor: homeBorder,
         overflow: "hidden",
         ...visualTokens.cards.subtleShadow,
       }}
     >
       <View
-        style={{
-          position: "absolute",
-          right: -56,
-          top: -54,
-          width: 156,
-          height: 156,
-          borderRadius: 78,
-          backgroundColor: "rgba(38,83,232,0.14)",
-        }}
-      />
-      <View
-        style={{
-          position: "absolute",
-          right: 112,
-          bottom: -96,
-          width: 176,
-          height: 176,
-          borderRadius: 88,
-          backgroundColor: "rgba(20,138,102,0.1)",
-        }}
-      />
-
-      <View
         pointerEvents="none"
         style={{
           position: "absolute",
-          right: 22,
-          bottom: 24,
-          opacity: 0.9,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: "48%",
         }}
       >
         <HeroChartElement />
       </View>
 
-      <Stack gap="sm" style={{ maxWidth: "64%" }}>
-        <Stack gap="xs">
-          <Text variant="label" style={{ color: "rgba(255,255,255,0.92)" }}>
-            {model.balance.label}
-          </Text>
-          <Text variant="bodySmall" style={{ color: "rgba(255,255,255,0.78)" }}>
-            {model.balance.subtitle}
-          </Text>
-        </Stack>
-
-        <Stack gap="xs">
-          <Text
-            variant="headingMedium"
-            style={{
-              color: "#FFFFFF",
-              fontSize: 42,
-              lineHeight: 48,
-              letterSpacing: -1.5,
-            }}
-          >
-            {model.balance.fiatValue}
-          </Text>
-          <Text variant="title" style={{ color: "rgba(255,255,255,0.88)" }}>
-            {model.balance.cryptoValue}
-          </Text>
-        </Stack>
-
-        <Text variant="bodySmall" style={{ color: "rgba(255,255,255,0.72)" }}>
-          {model.balance.trendLabel}
-        </Text>
-      </Stack>
-
-      <Surface
-        variant="secondary"
-        padding="sm"
-        radius="round"
-        border="subtle"
+      <View
         style={{
-          position: "absolute",
-          right: 26,
-          top: 22,
-          width: 38,
-          height: 38,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "rgba(255,255,255,0.08)",
+          minHeight: heroMinHeight,
+          paddingHorizontal: 22,
+          paddingVertical: 20,
+          justifyContent: "space-between",
         }}
       >
-        <Text variant="label" style={{ color: "rgba(255,255,255,0.92)" }}>
-          ⊡
-        </Text>
-      </Surface>
+        <Stack gap="sm" style={{ width: "62%" }}>
+          <Stack gap="xs">
+            <Text
+              variant="label"
+              style={{
+                color: homeInk,
+                fontSize: 15,
+                lineHeight: 19,
+                fontWeight: "800",
+                letterSpacing: 0.2,
+              }}
+            >
+              {model.balance.label}
+            </Text>
+            <Text
+              variant="bodySmall"
+              style={{
+                color: homeMuted,
+                fontSize: 14,
+                lineHeight: 19,
+                fontWeight: "500",
+              }}
+            >
+              {model.balance.subtitle}
+            </Text>
+          </Stack>
+
+          <Stack gap="xs">
+            <Text
+              variant="headingMedium"
+              style={{
+                color: homeInk,
+                fontSize: 43,
+                lineHeight: 47,
+                letterSpacing: -1.8,
+                fontWeight: "800",
+              }}
+            >
+              {model.balance.fiatValue}
+            </Text>
+            <Text
+              variant="title"
+              style={{
+                color: homeInk,
+                fontSize: 20,
+                lineHeight: 25,
+                fontWeight: "800",
+                letterSpacing: 0.1,
+              }}
+            >
+              {model.balance.cryptoValue}
+            </Text>
+          </Stack>
+
+          <Text
+            variant="bodySmall"
+            style={{
+              color: homeMuted,
+              fontSize: 14,
+              lineHeight: 19,
+              fontWeight: "500",
+            }}
+          >
+            {model.balance.trendLabel}
+          </Text>
+        </Stack>
+
+        <Surface
+          variant="secondary"
+          padding="sm"
+          radius="round"
+          border="subtle"
+          style={{
+            position: "absolute",
+            right: 22,
+            top: 18,
+            width: 40,
+            height: 40,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "rgba(255,255,255,0.78)",
+            borderColor: "rgba(100,116,139,0.18)",
+          }}
+        >
+          <CreditCard size={21} strokeWidth={2.2} color={homeMuted} />
+        </Surface>
+      </View>
     </Surface>
   );
 }
@@ -260,7 +339,7 @@ function HomeQuickActionCard({
           minHeight: quickActionMinHeight,
           alignItems: "center",
           justifyContent: "center",
-          gap: 5,
+          gap: 7,
           opacity: pressed ? 0.72 : 1,
         })}
       >
@@ -274,17 +353,152 @@ function HomeQuickActionCard({
             height: quickActionIconSize,
             alignItems: "center",
             justifyContent: "center",
+            backgroundColor: "#F8FAFC",
+            borderColor: "rgba(226,232,240,0.78)",
           }}
         >
-          <Text variant="label" align="center" style={{ color: visualTokens.finance.xrpPositive }}>
-            {quickActionIcon(action)}
-          </Text>
+          {quickActionIcon(action)}
         </Surface>
 
-        <Text variant="label" align="center" style={{ fontSize: 12 }}>
+        <Text
+          variant="label"
+          align="center"
+          style={{
+            color: homeInk,
+            fontSize: 13,
+            lineHeight: 17,
+            fontWeight: "800",
+          }}
+        >
           {action.label}
         </Text>
       </Pressable>
+    </Surface>
+  );
+}
+
+function HomeRecentConversionCard({
+  model,
+}: {
+  model: NonNullable<HomeScenarioProps["model"]["recentConversion"]>;
+}) {
+  const amount = model.amountLabel.includes("→")
+    ? model.amountLabel
+    : `${model.amountLabel} → +102.4 XRP`;
+
+  return (
+    <Surface
+      variant="elevated"
+      padding="lg"
+      radius="xl"
+      border="default"
+      style={{
+        borderRadius: visualTokens.cards.surfaceRadius,
+        borderColor: homeBorder,
+        backgroundColor: homeSurface,
+      }}
+    >
+      <Stack gap="md">
+        <Inline align="flex-start" justify="space-between" gap="md">
+          <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
+            <Surface
+              variant="secondary"
+              padding="sm"
+              radius="round"
+              border="default"
+              style={{
+                width: 46,
+                height: 46,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: homeSoftTeal,
+                borderColor: "rgba(20,184,166,0.28)",
+              }}
+            >
+              <CreditCard size={24} strokeWidth={2.25} color={visualTokens.finance.xrpPositive} />
+            </Surface>
+
+            <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+              <Text
+                variant="title"
+                style={{
+                  color: homeInk,
+                  fontSize: 18,
+                  lineHeight: 23,
+                  fontWeight: "800",
+                }}
+              >
+                {model.title}
+              </Text>
+              <Text
+                variant="bodySmall"
+                style={{
+                  color: homeMuted,
+                  fontSize: 14,
+                  lineHeight: 19,
+                  fontWeight: "500",
+                }}
+              >
+                {model.subtitle}
+              </Text>
+            </Stack>
+          </Inline>
+
+          <Surface
+            variant="secondary"
+            padding="sm"
+            radius="round"
+            border="subtle"
+            style={{
+              backgroundColor: "#ECFDF5",
+              borderColor: "rgba(22,163,74,0.28)",
+            }}
+          >
+            <Inline align="center" gap="xs">
+              <CheckCircle2 size={14} strokeWidth={2.4} color="#16A34A" />
+              <Text
+                variant="label"
+                style={{
+                  color: "#15803D",
+                  fontSize: 13,
+                  lineHeight: 16,
+                  fontWeight: "700",
+                }}
+              >
+                {model.statusLabel}
+              </Text>
+            </Inline>
+          </Surface>
+        </Inline>
+
+        <Inline align="flex-end" justify="space-between" gap="md">
+          <Stack gap="xs">
+            <Text
+              variant="headingMedium"
+              style={{
+                color: homeInk,
+                fontSize: 27,
+                lineHeight: 32,
+                fontWeight: "800",
+                letterSpacing: -0.6,
+              }}
+            >
+              {amount}
+            </Text>
+            <Text
+              variant="bodySmall"
+              style={{
+                color: homeMuted,
+                fontSize: 13,
+                lineHeight: 18,
+                fontWeight: "500",
+              }}
+            >
+              {model.timestampLabel}
+            </Text>
+          </Stack>
+        </Inline>
+      </Stack>
     </Surface>
   );
 }
@@ -346,25 +560,7 @@ export function HomeScenario({ model, onQuickAction, onRefresh }: HomeScenarioPr
       {model.recentConversion ? (
         <Stack gap="sm">
           <SectionLabel>Recent Conversion</SectionLabel>
-          <Surface
-            variant="elevated"
-            padding="none"
-            radius="xl"
-            border="default"
-            style={{
-              borderRadius: visualTokens.cards.surfaceRadius,
-              overflow: "hidden",
-            }}
-          >
-            <ConversionCard
-              title={model.recentConversion.title}
-              subtitle={model.recentConversion.subtitle}
-              amountLabel={model.recentConversion.amountLabel}
-              statusLabel={model.recentConversion.statusLabel}
-              tone={model.recentConversion.tone}
-              timestampLabel={model.recentConversion.timestampLabel}
-            />
-          </Surface>
+          <HomeRecentConversionCard model={model.recentConversion} />
         </Stack>
       ) : null}
 

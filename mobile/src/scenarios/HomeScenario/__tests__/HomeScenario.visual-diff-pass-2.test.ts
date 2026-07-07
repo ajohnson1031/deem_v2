@@ -25,8 +25,8 @@ describe("HomeScenario 9B6.9 visual diff pass 2", () => {
 
   it("locks the pass-2 quick action density adjustments", () => {
     expect(source).toContain("const quickActionMinHeight = 76");
-    expect(source).toContain("const quickActionIconSize = 30");
-    expect(source).toContain("fontSize: 12");
+    expect(source).toContain("const quickActionIconSize = 42");
+    expect(source).toContain("fontSize: 13");
   });
 
   it("preserves Home SSOT labels and model-driven content", () => {
