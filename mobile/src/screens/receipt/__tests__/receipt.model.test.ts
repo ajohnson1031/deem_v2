@@ -150,7 +150,7 @@ describe("createReceiptModel", () => {
     expect(model.flags.receiptShareStatus).toBe("copied");
   });
 
-  it("creates recovery state when receipt is unavailable", () => {
+  it("creates recovery state when receipt fails to load", () => {
     const model = createReceiptModel({
       conversionId: "conversion-error",
       conversion: null,
@@ -161,7 +161,46 @@ describe("createReceiptModel", () => {
     });
 
     expect(model.stateCard?.title).toBe("Unable to load receipt");
+    expect(model.stateCard?.message).toBe("Unable to load receipt.");
     expect(model.stateCard?.primaryLabel).toBe("Try again");
+    expect(model.stateCard?.secondaryLabel).toBe("Go home");
+    expect(model.hero).toBeNull();
+    expect(model.summary).toBeNull();
+  });
+
+  it("creates recovery state when receipt id is missing", () => {
+    const model = createReceiptModel({
+      conversionId: "",
+      conversion: null,
+      timeline: [],
+      loading: false,
+      error: null,
+      receiptShareStatus: "idle",
+    });
+
+    expect(model.stateCard?.title).toBe("Missing receipt");
+    expect(model.stateCard?.message).toBe(
+      "We couldn’t find a conversion ID for this receipt. Return home and reopen the conversion from Activity.",
+    );
+    expect(model.stateCard?.primaryLabel).toBe("Go home");
+    expect(model.hero).toBeNull();
+  });
+
+  it("creates recovery state when receipt is not available yet", () => {
+    const model = createReceiptModel({
+      conversionId: "conversion-unavailable",
+      conversion: null,
+      timeline: [],
+      loading: false,
+      error: null,
+      receiptShareStatus: "idle",
+    });
+
+    expect(model.stateCard?.title).toBe("Receipt unavailable");
+    expect(model.stateCard?.message).toBe(
+      "This receipt is not available yet. Return to status to check whether the conversion is still processing.",
+    );
+    expect(model.stateCard?.primaryLabel).toBe("Go home");
     expect(model.hero).toBeNull();
   });
 });
