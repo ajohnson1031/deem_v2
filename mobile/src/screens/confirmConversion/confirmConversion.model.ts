@@ -22,6 +22,8 @@ export type ConfirmConversionModel = {
     toLabel: string;
     toValue: string;
     etaLabel: string;
+    warningTitle: string;
+    warningDescription: string;
   };
   rows: ConfirmConversionRow[];
   actions: {
@@ -54,6 +56,14 @@ function formatXrp(value?: string | null) {
   })} XRP`;
 }
 
+function formatGiftCardLabel(giftCardId?: string | null) {
+  if (!giftCardId) return "Gift Card";
+
+  if (giftCardId.toLowerCase().includes("gift card")) return giftCardId;
+
+  return `Gift Card ${giftCardId}`;
+}
+
 export function createConfirmConversionModel({
   quoteId,
   giftCardId,
@@ -63,15 +73,21 @@ export function createConfirmConversionModel({
   loading,
   error,
 }: ConfirmConversionModelInput): ConfirmConversionModel {
+  const xrpLabel = formatXrp(xrpAmount);
+  const destination = bankLabel ?? "XRP Wallet";
+
   return {
     title: "Confirm Conversion",
-    subtitle: "Review the final details before starting conversion.",
+    subtitle: "This is the final review before your card is converted.",
     hero: {
       fromLabel: "Pay with",
-      fromValue: giftCardId ? `Gift Card ${giftCardId}` : "Gift Card",
+      fromValue: formatGiftCardLabel(giftCardId),
       toLabel: "Receive",
-      toValue: bankLabel ? `${formatXrp(xrpAmount)} → ${bankLabel}` : formatXrp(xrpAmount),
+      toValue: bankLabel ? `${xrpLabel} → ${bankLabel}` : xrpLabel,
       etaLabel: "ETA 3–5 minutes",
+      warningTitle: "Final action",
+      warningDescription:
+        "After you tap Confirm & Convert, Deem will start the conversion using this quote.",
     },
     rows: [
       {
@@ -80,11 +96,11 @@ export function createConfirmConversionModel({
       },
       {
         label: "You Receive",
-        value: formatXrp(xrpAmount),
+        value: xrpLabel,
       },
       {
         label: "Destination",
-        value: bankLabel ?? "XRP Wallet",
+        value: destination,
       },
       {
         label: "Quote ID",
