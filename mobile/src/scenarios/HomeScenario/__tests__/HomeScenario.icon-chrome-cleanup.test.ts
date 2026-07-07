@@ -31,7 +31,7 @@ describe("HomeScenario 9B6.9.6 icon chrome cleanup", () => {
 
   it("keeps the recent conversion provider icon treatment separate", () => {
     expect(source).toContain("function HomeRecentConversionCard");
-    expect(source).toContain("<CreditCard size={24}");
+    expect(source).toContain("<CreditCard size={22}");
     expect(source).toContain("model.statusLabel");
   });
 });

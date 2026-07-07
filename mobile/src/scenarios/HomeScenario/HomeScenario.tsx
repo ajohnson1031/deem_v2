@@ -15,9 +15,9 @@ import type { HomeQuickAction } from "@/src/screens/home";
 import type { HomeScenarioProps } from "./HomeScenario.types";
 
 const avatarSize = 48;
-const quickActionMinHeight = 76;
-const quickActionIconSize = 28;
-const heroMinHeight = 184;
+const quickActionMinHeight = 74;
+const quickActionIconSize = 25;
+const heroMinHeight = 178;
 const homeTopPadding = visualTokens.screen.paddingTop - 6;
 
 const heroChartBars = [26, 38, 32, 52, 42, 68, 58];
@@ -44,66 +44,66 @@ const homeType = {
     letterSpacing: 0.2,
   },
   greetingTitle: {
-    fontSize: 30,
-    lineHeight: 34,
-    fontWeight: "800" as const,
-    letterSpacing: -0.7,
-  },
-  sectionLabel: {
-    fontSize: 15,
-    lineHeight: 19,
-    fontWeight: "800" as const,
-    letterSpacing: 0.35,
-  },
-  heroLabel: {
-    fontSize: 15,
-    lineHeight: 19,
-    fontWeight: "800" as const,
-    letterSpacing: 0.2,
-  },
-  heroAmount: {
-    fontSize: 42,
-    lineHeight: 46,
-    fontWeight: "800" as const,
-    letterSpacing: -1.7,
-  },
-  heroCrypto: {
-    fontSize: 20,
-    lineHeight: 25,
-    fontWeight: "800" as const,
-    letterSpacing: 0.05,
-  },
-  actionLabel: {
-    fontSize: 14,
-    lineHeight: 18,
-    fontWeight: "800" as const,
-    letterSpacing: -0.1,
-  },
-  conversionTitle: {
-    fontSize: 20,
-    lineHeight: 24,
-    fontWeight: "800" as const,
-    letterSpacing: -0.35,
-  },
-  conversionSubtitle: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: "500" as const,
-  },
-  conversionAmount: {
-    fontSize: 28,
+    fontSize: 29,
     lineHeight: 33,
     fontWeight: "800" as const,
     letterSpacing: -0.65,
   },
-  conversionTimestamp: {
+  sectionLabel: {
     fontSize: 14,
-    lineHeight: 19,
+    lineHeight: 18,
+    fontWeight: "750" as const,
+    letterSpacing: 0.18,
+  },
+  heroLabel: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: "800" as const,
+    letterSpacing: 0.15,
+  },
+  heroAmount: {
+    fontSize: 39,
+    lineHeight: 43,
+    fontWeight: "800" as const,
+    letterSpacing: -1.45,
+  },
+  heroCrypto: {
+    fontSize: 18,
+    lineHeight: 23,
+    fontWeight: "800" as const,
+    letterSpacing: 0.02,
+  },
+  actionLabel: {
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: "800" as const,
+    letterSpacing: -0.2,
+  },
+  conversionTitle: {
+    fontSize: 18,
+    lineHeight: 22,
+    fontWeight: "800" as const,
+    letterSpacing: -0.25,
+  },
+  conversionSubtitle: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: "500" as const,
+  },
+  conversionAmount: {
+    fontSize: 24,
+    lineHeight: 29,
+    fontWeight: "800" as const,
+    letterSpacing: -0.55,
+  },
+  conversionTimestamp: {
+    fontSize: 13,
+    lineHeight: 18,
     fontWeight: "500" as const,
   },
   statusLabel: {
-    fontSize: 14,
-    lineHeight: 17,
+    fontSize: 13,
+    lineHeight: 16,
     fontWeight: "800" as const,
   },
 };
@@ -276,7 +276,7 @@ function HomeHeroBalanceCard({ model }: { model: HomeScenarioProps["model"] }) {
           top: 0,
           right: 0,
           bottom: 0,
-          width: "48%",
+          width: "50%",
         }}
       >
         <HeroChartElement />
@@ -290,7 +290,7 @@ function HomeHeroBalanceCard({ model }: { model: HomeScenarioProps["model"] }) {
           justifyContent: "center",
         }}
       >
-        <Stack gap="sm" style={{ width: "62%" }}>
+        <Stack gap="sm" style={{ width: "64%" }}>
           <Text variant="label" style={{ color: homeInk, ...homeType.heroLabel }}>
             {model.balance.label}
           </Text>
@@ -337,7 +337,7 @@ function HomeQuickActionCard({
           minHeight: quickActionMinHeight,
           alignItems: "center",
           justifyContent: "center",
-          gap: 9,
+          gap: 8,
           opacity: pressed ? 0.72 : 1,
         })}
       >
@@ -354,7 +354,14 @@ function HomeQuickActionCard({
           {quickActionIcon(action)}
         </View>
 
-        <Text variant="label" align="center" style={{ color: homeInk, ...homeType.actionLabel }}>
+        <Text
+          variant="label"
+          align="center"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.82}
+          style={{ color: homeInk, ...homeType.actionLabel }}
+        >
           {action.label}
         </Text>
       </Pressable>
@@ -374,7 +381,7 @@ function HomeRecentConversionCard({
   return (
     <Surface
       variant="elevated"
-      padding="lg"
+      padding="md"
       radius="xl"
       border="default"
       style={{
@@ -383,8 +390,8 @@ function HomeRecentConversionCard({
         backgroundColor: homeSurface,
       }}
     >
-      <Stack gap="md">
-        <Inline align="flex-start" justify="space-between" gap="md">
+      <Stack gap="sm">
+        <Inline align="flex-start" justify="space-between" gap="sm">
           <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
             <Surface
               variant="secondary"
@@ -392,15 +399,15 @@ function HomeRecentConversionCard({
               radius="round"
               border="default"
               style={{
-                width: 46,
-                height: 46,
+                width: 42,
+                height: 42,
                 alignItems: "center",
                 justifyContent: "center",
                 backgroundColor: homeSoftTeal,
                 borderColor: "rgba(20,184,166,0.28)",
               }}
             >
-              <CreditCard size={24} strokeWidth={2.25} color={visualTokens.finance.xrpPositive} />
+              <CreditCard size={22} strokeWidth={2.25} color={visualTokens.finance.xrpPositive} />
             </Surface>
 
             <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
@@ -427,7 +434,7 @@ function HomeRecentConversionCard({
             }}
           >
             <Inline align="center" gap="xs">
-              <CheckCircle2 size={14} strokeWidth={2.4} color="#16A34A" />
+              <CheckCircle2 size={13} strokeWidth={2.4} color="#16A34A" />
               <Text variant="label" style={{ color: "#15803D", ...homeType.statusLabel }}>
                 {model.statusLabel}
               </Text>
@@ -437,7 +444,13 @@ function HomeRecentConversionCard({
 
         <Inline align="flex-end" justify="space-between" gap="md">
           <Stack gap="xs">
-            <Text variant="headingMedium" style={{ color: homeInk, ...homeType.conversionAmount }}>
+            <Text
+              variant="headingMedium"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.82}
+              style={{ color: homeInk, ...homeType.conversionAmount }}
+            >
               {amount}
             </Text>
             <Text variant="bodySmall" style={{ color: homeMuted, ...homeType.conversionTimestamp }}>

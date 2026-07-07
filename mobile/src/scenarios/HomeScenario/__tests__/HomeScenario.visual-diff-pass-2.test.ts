@@ -18,15 +18,16 @@ describe("HomeScenario 9B6.9 visual diff pass 2", () => {
 
   it("locks the pass-2 header and responsive hero sizing adjustments", () => {
     expect(source).toContain("const avatarSize = 48");
-    expect(source).toContain("const heroMinHeight = 184");
+    expect(source).toContain("const heroMinHeight = 178");
     expect(source).toContain("borderRadius: avatarSize / 2");
     expect(source).toContain("minHeight: heroMinHeight");
   });
 
   it("locks the pass-2 quick action density adjustments", () => {
-    expect(source).toContain("const quickActionMinHeight = 76");
-    expect(source).toContain("const quickActionIconSize = 28");
+    expect(source).toContain("const quickActionMinHeight = 74");
+    expect(source).toContain("const quickActionIconSize = 25");
     expect(source).toContain("actionLabel");
+    expect(source).toContain("numberOfLines={1}");
   });
 
   it("preserves Home SSOT labels and model-driven content", () => {
