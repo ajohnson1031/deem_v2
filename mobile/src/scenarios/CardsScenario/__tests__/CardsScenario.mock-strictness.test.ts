@@ -8,38 +8,30 @@ const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
 describe("CardsScenario 9B6.10.1 mock strictness", () => {
-  it("uses shared processor logo assets instead of placeholder initials", () => {
-    expect(source).toContain("ProcessorLogo");
-    expect(source).toContain("getProcessorLogoKind");
+  it("uses card-face art instead of placeholder initials or rows", () => {
+    expect(source).toContain("SavedCardFace");
+    expect(source).toContain("VisaCardFace");
+    expect(source).toContain("AmazonCardFace");
+    expect(source).toContain("TargetCardFace");
+    expect(source).toContain("BestBuyCardFace");
     expect(source).not.toContain("function BrandLogo");
     expect(source).not.toContain("getCardLogoStyle");
   });
 
-  it("shrinks the convert CTA instead of using the generic large Button", () => {
-    expect(source).toContain("function CardConvertButton");
-    expect(source).toContain("minHeight: 38");
-    expect(source).toContain("paddingHorizontal: 18");
-    expect(source).toContain("borderRadius: 19");
-    expect(source).not.toContain('<Button\n              variant="secondary"');
+  it("uses a View Activity CTA in the landing summary instead of per-card Convert CTAs", () => {
+    expect(source).toContain("View Activity");
+    expect(source).toContain("SelectedCardSummary");
+    expect(source).toContain("summaryButtonRadius");
+    expect(source).not.toContain("function CardConvertButton");
   });
 
-  it("removes non-mock Ready to convert copy from the rendered card", () => {
-    const savedCardStart = source.indexOf("function SavedCard");
-    const scenarioStart = source.indexOf("export function CardsScenario");
-    const savedCardSource = source.slice(savedCardStart, scenarioStart);
-
-    expect(savedCardSource).not.toContain("Ready to convert");
-    expect(savedCardSource).not.toContain("card.statusHelper");
+  it("removes non-mock Ready to convert copy from the rendered landing view", () => {
+    expect(source).not.toContain("Ready to convert");
+    expect(source).not.toContain("card.statusHelper");
   });
 
-  it("moves Expired to the right-side state and removes No available balance", () => {
-    const savedCardStart = source.indexOf("function SavedCard");
-    const scenarioStart = source.indexOf("export function CardsScenario");
-    const savedCardSource = source.slice(savedCardStart, scenarioStart);
-
-    expect(savedCardSource).toContain("card.canConvert ? (");
-    expect(savedCardSource).toContain("card.balanceCaption");
-    expect(savedCardSource).toContain("card.statusLabel");
-    expect(savedCardSource).not.toContain("No available balance");
+  it("does not render expired copy or no-balance copy on the landing stack", () => {
+    expect(source).not.toContain("No available balance");
+    expect(source).not.toContain("card.statusLabel");
   });
 });

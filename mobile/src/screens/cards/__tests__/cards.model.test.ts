@@ -22,7 +22,7 @@ describe("createCardsModel", () => {
       "Best Buy Gift Card",
     ]);
     expect(model.inventory.map((card) => card.balanceLabel)).toEqual([
-      "$82.50",
+      "$125.00",
       "$41.00",
       "$25.00",
       "$0.00",

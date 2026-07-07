@@ -61,7 +61,7 @@ function createInventory(refreshing: boolean): CardInventoryItem[] {
       brand: "Visa",
       last4: "1234",
       networkLabel: "Visa Gift Card",
-      balanceLabel: "$82.50",
+      balanceLabel: "$125.00",
       balanceCaption: "Available balance",
       statusLabel: refreshing ? "Checking balance" : "Ready to convert",
       tone: refreshing ? "neutral" : "good",

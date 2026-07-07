@@ -8,30 +8,29 @@ const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
 describe("CardsScenario 9B6.10 visual diff pass 2", () => {
-  it("uses mock-faithful card metadata instead of badge-heavy status chrome", () => {
+  it("uses mock-faithful card metadata and face rendering", () => {
     expect(source).toContain("getMetadataProcessorLabel");
-    expect(source).toContain("processorLabel");
-    expect(source).toContain("•••• {card.last4}");
+    expect(source).toContain("getCardArtKind");
+    expect(source).toContain("VisaCardFace");
+    expect(source).toContain("AmazonCardFace");
+    expect(source).toContain("TargetCardFace");
+    expect(source).toContain("BestBuyCardFace");
     expect(source).not.toContain("<Badge");
   });
 
-  it("uses lucide icons for the add action and card metadata", () => {
+  it("uses lucide icons for the add action and helper", () => {
     expect(source).toContain("lucide-react-native");
     expect(source).toContain("Plus");
-    expect(source).toContain("CreditCard");
+    expect(source).toContain("Info");
     expect(source).toContain("<Plus size={22}");
-    expect(source).toContain("<CreditCard size={14}");
   });
 
-  it("keeps Cards visual contracts and model-driven conversion actions", () => {
+  it("keeps Cards visual contracts and Add Card action", () => {
     expect(source).toContain("visualTokens.screen.background");
     expect(source).toContain("visualTokens.screen.paddingTop");
     expect(source).toContain("visualTokens.cards.heroRadius");
     expect(source).toContain("visualTokens.cards.surfaceRadius");
     expect(source).toContain("visualTokens.cards.subtleShadow");
-    expect(source).toContain("card.convertActionLabel");
-    expect(source).toContain("card.convertActionDisabled");
-    expect(source).toContain('onAction("convertCard", card)');
     expect(source).toContain('onAction("addCard")');
   });
 });
