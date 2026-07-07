@@ -25,11 +25,15 @@ describe("HomeScenario 9B6.9.2 hero chart element", () => {
     expect(source).toContain("backgroundColor: homeSoftBlue");
   });
 
-  it("preserves the Home balance model tokens", () => {
-    expect(source).toContain("model.balance.label");
-    expect(source).toContain("model.balance.subtitle");
-    expect(source).toContain("model.balance.fiatValue");
-    expect(source).toContain("model.balance.cryptoValue");
-    expect(source).toContain("model.balance.trendLabel");
+  it("preserves only the mock-backed Home balance model tokens in the hero", () => {
+    const heroStart = source.indexOf("function HomeHeroBalanceCard");
+    const quickActionStart = source.indexOf("function HomeQuickActionCard");
+    const heroSource = source.slice(heroStart, quickActionStart);
+
+    expect(heroSource).toContain("model.balance.label");
+    expect(heroSource).toContain("model.balance.fiatValue");
+    expect(heroSource).toContain("model.balance.cryptoValue");
+    expect(heroSource).not.toContain("model.balance.subtitle");
+    expect(heroSource).not.toContain("model.balance.trendLabel");
   });
 });

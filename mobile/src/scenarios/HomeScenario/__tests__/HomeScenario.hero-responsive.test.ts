@@ -20,7 +20,7 @@ describe("HomeScenario 9B6.9.4 hero responsive fix", () => {
     expect(source).toContain("HomeHeroBalanceCard");
     expect(source).toContain("HeroChartElement");
     expect(source).toContain("model.balance.fiatValue");
-    expect(source).toContain("fontSize: 43");
-    expect(source).toContain("lineHeight: 47");
+    expect(source).toContain("fontSize: 42");
+    expect(source).toContain("lineHeight: 46");
   });
 });
