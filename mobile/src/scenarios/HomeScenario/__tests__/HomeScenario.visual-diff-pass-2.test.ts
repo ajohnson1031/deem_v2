@@ -16,9 +16,9 @@ describe("HomeScenario 9B6.9 visual diff pass 2", () => {
     expect(source).toContain('gap="md"');
   });
 
-  it("locks the pass-2 header and mock-faithful hero sizing adjustments", () => {
+  it("locks the pass-2 header and responsive hero sizing adjustments", () => {
     expect(source).toContain("const avatarSize = 48");
-    expect(source).toContain("const heroMinHeight = 210");
+    expect(source).toContain("const heroMinHeight = 184");
     expect(source).toContain("borderRadius: avatarSize / 2");
     expect(source).toContain("minHeight: heroMinHeight");
   });

@@ -9,16 +9,16 @@ import type { HomeScenarioProps } from "./HomeScenario.types";
 const avatarSize = 48;
 const quickActionMinHeight = 76;
 const quickActionIconSize = 30;
-const heroMinHeight = 210;
+const heroMinHeight = 184;
 const homeTopPadding = visualTokens.screen.paddingTop - 6;
 
-const heroChartBars = [28, 44, 36, 58, 48, 74, 66];
+const heroChartBars = [22, 34, 28, 48, 38, 58, 52];
 const heroChartLineSegments = [
-  { left: 25, top: 84, width: 34, rotate: "-22deg" },
-  { left: 55, top: 72, width: 34, rotate: "15deg" },
-  { left: 86, top: 77, width: 40, rotate: "-28deg" },
-  { left: 121, top: 60, width: 37, rotate: "18deg" },
-  { left: 153, top: 65, width: 42, rotate: "-30deg" },
+  { left: 24, top: 60, width: 28, rotate: "-22deg" },
+  { left: 49, top: 51, width: 30, rotate: "12deg" },
+  { left: 76, top: 54, width: 34, rotate: "-25deg" },
+  { left: 106, top: 43, width: 31, rotate: "15deg" },
+  { left: 134, top: 46, width: 36, rotate: "-28deg" },
 ];
 
 function quickActionIcon(action: HomeQuickAction) {
@@ -48,21 +48,21 @@ function HeroChartElement() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={{
-        width: 214,
-        height: 124,
-        borderRadius: 24,
+        width: 176,
+        height: 92,
+        borderRadius: 22,
         backgroundColor: "rgba(255,255,255,0.08)",
         overflow: "hidden",
-        paddingHorizontal: 16,
-        paddingVertical: 14,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
       }}
     >
       <View
         style={{
           position: "absolute",
-          left: 16,
-          right: 16,
-          top: 34,
+          left: 14,
+          right: 14,
+          top: 28,
           height: 1,
           backgroundColor: "rgba(255,255,255,0.08)",
         }}
@@ -70,25 +70,25 @@ function HeroChartElement() {
       <View
         style={{
           position: "absolute",
-          left: 16,
-          right: 16,
-          top: 70,
+          left: 14,
+          right: 14,
+          top: 56,
           height: 1,
           backgroundColor: "rgba(255,255,255,0.08)",
         }}
       />
 
-      <View style={{ flex: 1, flexDirection: "row", alignItems: "flex-end", gap: 10 }}>
+      <View style={{ flex: 1, flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
         {heroChartBars.map((height, index) => (
           <View
             key={`hero-chart-bar-${index}`}
             style={{
-              width: 12,
+              width: 10,
               height,
               borderRadius: 999,
               backgroundColor:
-                index === heroChartBars.length - 1
-                  ? "rgba(20,184,166,0.88)"
+                index === heroChartBars.length - 2
+                  ? "rgba(20,184,166,0.86)"
                   : "rgba(255,255,255,0.16)",
             }}
           />
@@ -105,7 +105,7 @@ function HeroChartElement() {
             width: segment.width,
             height: 3,
             borderRadius: 999,
-            backgroundColor: "rgba(20,184,166,0.95)",
+            backgroundColor: "rgba(20,184,166,0.92)",
             transform: [{ rotate: segment.rotate }],
           }}
         />
@@ -114,10 +114,10 @@ function HeroChartElement() {
       <View
         style={{
           position: "absolute",
-          right: 18,
-          top: 28,
-          width: 10,
-          height: 10,
+          right: 15,
+          top: 24,
+          width: 9,
+          height: 9,
           borderRadius: 5,
           backgroundColor: visualTokens.finance.xrpPositive,
         }}
@@ -130,7 +130,7 @@ function HomeHeroBalanceCard({ model }: { model: HomeScenarioProps["model"] }) {
   return (
     <Surface
       variant="elevated"
-      padding="xl"
+      padding="lg"
       radius="xl"
       border="default"
       style={{
@@ -144,81 +144,90 @@ function HomeHeroBalanceCard({ model }: { model: HomeScenarioProps["model"] }) {
       <View
         style={{
           position: "absolute",
-          right: -42,
-          top: -52,
-          width: 164,
-          height: 164,
-          borderRadius: 82,
-          backgroundColor: "rgba(38,83,232,0.16)",
+          right: -56,
+          top: -54,
+          width: 156,
+          height: 156,
+          borderRadius: 78,
+          backgroundColor: "rgba(38,83,232,0.14)",
         }}
       />
       <View
         style={{
           position: "absolute",
-          right: 86,
-          bottom: -68,
-          width: 190,
-          height: 190,
-          borderRadius: 95,
-          backgroundColor: "rgba(20,138,102,0.12)",
+          right: 112,
+          bottom: -96,
+          width: 176,
+          height: 176,
+          borderRadius: 88,
+          backgroundColor: "rgba(20,138,102,0.1)",
         }}
       />
 
-      <Inline align="flex-start" justify="space-between" gap="lg">
-        <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
-          <Stack gap="xs">
-            <Text variant="label" style={{ color: "rgba(255,255,255,0.92)" }}>
-              {model.balance.label}
-            </Text>
-            <Text variant="bodySmall" style={{ color: "rgba(255,255,255,0.78)" }}>
-              {model.balance.subtitle}
-            </Text>
-          </Stack>
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          right: 22,
+          bottom: 24,
+          opacity: 0.9,
+        }}
+      >
+        <HeroChartElement />
+      </View>
 
-          <Stack gap="xs">
-            <Text
-              variant="headingMedium"
-              style={{
-                color: "#FFFFFF",
-                fontSize: 44,
-                lineHeight: 50,
-                letterSpacing: -1.5,
-              }}
-            >
-              {model.balance.fiatValue}
-            </Text>
-            <Text variant="title" style={{ color: "rgba(255,255,255,0.88)" }}>
-              {model.balance.cryptoValue}
-            </Text>
-          </Stack>
-
-          <Text variant="bodySmall" style={{ color: "rgba(255,255,255,0.72)" }}>
-            {model.balance.trendLabel}
+      <Stack gap="sm" style={{ maxWidth: "64%" }}>
+        <Stack gap="xs">
+          <Text variant="label" style={{ color: "rgba(255,255,255,0.92)" }}>
+            {model.balance.label}
+          </Text>
+          <Text variant="bodySmall" style={{ color: "rgba(255,255,255,0.78)" }}>
+            {model.balance.subtitle}
           </Text>
         </Stack>
 
-        <Stack gap="sm" style={{ alignItems: "flex-end" }}>
-          <Surface
-            variant="secondary"
-            padding="sm"
-            radius="round"
-            border="subtle"
+        <Stack gap="xs">
+          <Text
+            variant="headingMedium"
             style={{
-              width: 42,
-              height: 42,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: "rgba(255,255,255,0.08)",
+              color: "#FFFFFF",
+              fontSize: 42,
+              lineHeight: 48,
+              letterSpacing: -1.5,
             }}
           >
-            <Text variant="title" style={{ color: "rgba(255,255,255,0.92)" }}>
-              ⊡
-            </Text>
-          </Surface>
-
-          <HeroChartElement />
+            {model.balance.fiatValue}
+          </Text>
+          <Text variant="title" style={{ color: "rgba(255,255,255,0.88)" }}>
+            {model.balance.cryptoValue}
+          </Text>
         </Stack>
-      </Inline>
+
+        <Text variant="bodySmall" style={{ color: "rgba(255,255,255,0.72)" }}>
+          {model.balance.trendLabel}
+        </Text>
+      </Stack>
+
+      <Surface
+        variant="secondary"
+        padding="sm"
+        radius="round"
+        border="subtle"
+        style={{
+          position: "absolute",
+          right: 26,
+          top: 22,
+          width: 38,
+          height: 38,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "rgba(255,255,255,0.08)",
+        }}
+      >
+        <Text variant="label" style={{ color: "rgba(255,255,255,0.92)" }}>
+          ⊡
+        </Text>
+      </Surface>
     </Surface>
   );
 }
