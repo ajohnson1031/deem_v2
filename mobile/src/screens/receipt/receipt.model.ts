@@ -136,6 +136,50 @@ function getShareHint(receiptShareStatus: ReceiptShareStatus) {
   return "Share or save this receipt for your records.";
 }
 
+function getReceiptStateCard({
+  conversionId,
+  loading,
+  error,
+  hasConversion,
+}: {
+  conversionId: string;
+  loading: boolean;
+  error?: string | null;
+  hasConversion: boolean;
+}): ReceiptStateCard | null {
+  if (!conversionId) {
+    return {
+      title: "Missing receipt",
+      message:
+        "We couldn’t find a conversion ID for this receipt. Return home and reopen the conversion from Activity.",
+      tone: "warn",
+      primaryLabel: "Go home",
+    };
+  }
+
+  if (!loading && error && !hasConversion) {
+    return {
+      title: "Unable to load receipt",
+      message: error || "We couldn’t load this receipt. Check your connection and try again.",
+      tone: "bad",
+      primaryLabel: "Try again",
+      secondaryLabel: "Go home",
+    };
+  }
+
+  if (!loading && !hasConversion) {
+    return {
+      title: "Receipt unavailable",
+      message:
+        "This receipt is not available yet. Return to status to check whether the conversion is still processing.",
+      tone: "warn",
+      primaryLabel: "Go home",
+    };
+  }
+
+  return null;
+}
+
 export function createReceiptModel({
   conversionId,
   conversion,
@@ -154,31 +198,12 @@ export function createReceiptModel({
     !conversion?.failureReason &&
     conversion?.status !== "FAILED";
 
-  let stateCard: ReceiptStateCard | null = null;
-
-  if (!conversionId) {
-    stateCard = {
-      title: "Missing receipt",
-      message: "We couldn’t find a conversion ID for this receipt.",
-      tone: "warn",
-      primaryLabel: "Go home",
-    };
-  } else if (!loading && error && !conversion) {
-    stateCard = {
-      title: "Unable to load receipt",
-      message: error,
-      tone: "bad",
-      primaryLabel: "Try again",
-      secondaryLabel: "Go home",
-    };
-  } else if (!loading && !conversion) {
-    stateCard = {
-      title: "Receipt unavailable",
-      message: "This receipt could not be found or is no longer available.",
-      tone: "warn",
-      primaryLabel: "Go home",
-    };
-  }
+  const stateCard = getReceiptStateCard({
+    conversionId,
+    loading,
+    error,
+    hasConversion: Boolean(conversion),
+  });
 
   const sourceAmount = formatMoney(
     conversion?.sourceAmount?.cents,
