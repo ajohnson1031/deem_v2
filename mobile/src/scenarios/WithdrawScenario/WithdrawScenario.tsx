@@ -111,7 +111,9 @@ export function WithdrawScenario({
           style={{
             minHeight: 56,
             borderWidth: 1,
-            borderColor: theme.colors.border.default,
+            borderColor: model.amount.validationMessage
+              ? theme.colors.text.error
+              : theme.colors.border.default,
             borderRadius: theme.radius.lg,
             paddingHorizontal: theme.spacing.md,
             paddingVertical: theme.spacing.sm,
@@ -121,6 +123,12 @@ export function WithdrawScenario({
             fontWeight: "800",
           }}
         />
+
+        {model.amount.validationMessage ? (
+          <Text variant="bodySmall" color="error">
+            {model.amount.validationMessage}
+          </Text>
+        ) : null}
 
         <Inline gap="sm" wrap>
           {model.shortcuts.map((shortcut) => (
@@ -180,9 +188,17 @@ export function WithdrawScenario({
         </Surface>
       ) : null}
 
-      <Button onPress={onReview} disabled={!model.actions.canReview}>
-        {model.actions.reviewLabel}
-      </Button>
+      <Stack gap="xs">
+        <Button onPress={onReview} disabled={!model.actions.canReview}>
+          {model.actions.reviewLabel}
+        </Button>
+
+        {model.actions.disabledReason ? (
+          <Text variant="bodySmall" color="secondary" align="center">
+            {model.actions.disabledReason}
+          </Text>
+        ) : null}
+      </Stack>
 
       {model.state.loading ? (
         <Inline align="center" justify="center" gap="sm">

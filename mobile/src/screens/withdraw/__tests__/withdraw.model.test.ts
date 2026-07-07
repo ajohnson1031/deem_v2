@@ -27,6 +27,7 @@ describe("createWithdrawModel", () => {
     expect(model.available.helper).toBe("This is the amount currently available for withdrawal.");
     expect(model.amount.label).toBe("USD Amount");
     expect(model.amount.helper).toBe("Enter the USD amount you want deposited to your bank.");
+    expect(model.amount.validationMessage).toBeNull();
     expect(model.destination.label).toBe("Chase Checking");
     expect(model.destination.helper).toBe("Primary payout •••• 4321");
     expect(model.destination.statusLabel).toBe("Primary");
@@ -35,13 +36,14 @@ describe("createWithdrawModel", () => {
       "Review the estimated XRP deduction and bank arrival before continuing.",
     );
     expect(model.actions.reviewLabel).toBe("Review Withdrawal");
+    expect(model.actions.disabledReason).toBeNull();
     expect(model.actions.canReview).toBe(true);
     expect(model.shortcuts.map((shortcut) => shortcut.label)).toEqual(["25%", "50%", "75%", "Max"]);
     expect(model.shortcuts.find((shortcut) => shortcut.key === "50")?.selected).toBe(true);
   });
 
-  it("disables review when amount is empty or loading", () => {
-    const emptyModel = createWithdrawModel({
+  it("shows amount-required copy when amount is empty", () => {
+    const model = createWithdrawModel({
       balance,
       amountUsd: "",
       selectedShortcut: null,
@@ -49,8 +51,26 @@ describe("createWithdrawModel", () => {
       error: null,
     });
 
-    expect(emptyModel.actions.canReview).toBe(false);
+    expect(model.amount.validationMessage).toBe("Enter an amount to continue.");
+    expect(model.actions.disabledReason).toBe("Enter an amount to continue.");
+    expect(model.actions.canReview).toBe(false);
+  });
 
+  it("shows available-balance copy when amount exceeds balance", () => {
+    const model = createWithdrawModel({
+      balance,
+      amountUsd: "99999.00",
+      selectedShortcut: null,
+      loading: false,
+      error: null,
+    });
+
+    expect(model.amount.validationMessage).toBe("Amount exceeds your available XRP balance.");
+    expect(model.actions.disabledReason).toBe("Amount exceeds your available XRP balance.");
+    expect(model.actions.canReview).toBe(false);
+  });
+
+  it("disables review when loading", () => {
     const loadingModel = createWithdrawModel({
       balance,
       amountUsd: "50.00",
@@ -60,6 +80,7 @@ describe("createWithdrawModel", () => {
     });
 
     expect(loadingModel.actions.reviewLabel).toBe("Preparing Review…");
+    expect(loadingModel.actions.disabledReason).toBe("Preparing your withdrawal review.");
     expect(loadingModel.actions.canReview).toBe(false);
   });
 
