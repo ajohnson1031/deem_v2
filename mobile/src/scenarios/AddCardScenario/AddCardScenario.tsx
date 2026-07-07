@@ -267,6 +267,10 @@ export function AddCardScenario({
         </Text>
       </Inline>
 
+      <Text variant="bodySmall" color="secondary">
+        {model.subtitle}
+      </Text>
+
       <Inline gap="sm" align="stretch">
         {(["scan", "manual"] as AddCardEntryMode[]).map((mode) => (
           <SegmentedOption
@@ -296,7 +300,7 @@ export function AddCardScenario({
           <Stack gap="xs">
             <Text variant="title">{model.detailsTitle}</Text>
             <Text variant="bodySmall" color="secondary">
-              {model.subtitle}
+              {model.helperText}
             </Text>
           </Stack>
 
@@ -334,10 +338,6 @@ export function AddCardScenario({
           {balanceField ? (
             <FormInput field={balanceField} editable={false} keyboardType="decimal-pad" />
           ) : null}
-
-          <Text variant="bodySmall" color="secondary">
-            {model.helperText}
-          </Text>
 
           <Button onPress={onSubmit} disabled={!model.validation.canSubmit}>
             {model.submitLabel}
