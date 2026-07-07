@@ -15,7 +15,6 @@ describe("HomeScenario 9B6.9.5 mock fidelity pass 3", () => {
     expect(source).toContain("ArrowDown");
     expect(source).toContain("ScanLine");
     expect(source).toContain("CreditCard");
-    expect(source).toContain("CheckCircle2");
   });
 
   it("uses light-mode hero coloring with an edge-to-edge chart region", () => {

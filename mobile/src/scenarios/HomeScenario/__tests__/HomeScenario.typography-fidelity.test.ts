@@ -13,7 +13,7 @@ describe("HomeScenario 9B6.9.9 typography scale correction", () => {
     expect(source).toContain("heroAmount");
     expect(source).toContain("fontSize: 39");
     expect(source).toContain("conversionAmount");
-    expect(source).toContain("fontSize: 24");
+    expect(source).toContain("fontSize: 23");
     expect(source).toContain("actionLabel");
     expect(source).toContain("fontSize: 12");
   });

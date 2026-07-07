@@ -29,9 +29,10 @@ describe("HomeScenario 9B6.9.6 icon chrome cleanup", () => {
     expect(quickActionSource).not.toContain('borderColor: "rgba(226,232,240,0.78)"');
   });
 
-  it("keeps the recent conversion provider icon treatment separate", () => {
+  it("keeps the recent conversion provider treatment separate", () => {
     expect(source).toContain("function HomeRecentConversionCard");
-    expect(source).toContain("<CreditCard size={22}");
+    expect(source).toContain("homeRecentProcessorLabel");
+    expect(source).toContain("homeRecentMaskedCardLabel");
     expect(source).toContain("model.statusLabel");
   });
 });
