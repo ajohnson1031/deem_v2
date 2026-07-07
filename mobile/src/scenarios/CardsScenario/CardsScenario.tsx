@@ -406,7 +406,7 @@ function VisaCardFace({ card }: { card: CardInventoryItem }) {
   );
 }
 
-function AmazonCardFace() {
+function AmazonCardFace({ card }: { card: CardInventoryItem }) {
   return (
     <>
       <View style={{ position: "absolute", inset: 0, backgroundColor: "#171C1D" }} />
@@ -422,18 +422,76 @@ function AmazonCardFace() {
           backgroundColor: "rgba(255,255,255,0.04)",
         }}
       />
-      <Text
-        variant="headingMedium"
+
+      <Stack
         style={{
           position: "absolute",
           left: 26,
           top: 18,
+        }}
+        gap="xs"
+      >
+        <Text
+          variant="headingMedium"
+          style={{
+            color: "#FFFFFF",
+            ...cardsType.stackBrand,
+          }}
+        >
+          amazon
+        </Text>
+        <Text variant="label" style={{ color: "rgba(255,255,255,0.74)", ...cardsType.cardKicker }}>
+          GIFT CARD
+        </Text>
+      </Stack>
+
+      <Stack
+        style={{
+          position: "absolute",
+          right: 26,
+          top: 24,
+          alignItems: "flex-end",
+        }}
+        gap="xs"
+      >
+        <Text variant="title" align="right" style={{ color: "#FFFFFF", ...cardsType.cardBalance }}>
+          {card.balanceLabel}
+        </Text>
+        <Text
+          variant="bodySmall"
+          align="right"
+          style={{ color: "rgba(255,255,255,0.72)", ...cardsType.cardBalanceCaption }}
+        >
+          Balance
+        </Text>
+      </Stack>
+
+      <Text
+        variant="title"
+        style={{
+          position: "absolute",
+          left: 26,
+          bottom: 30,
           color: "#FFFFFF",
-          ...cardsType.stackBrand,
+          ...cardsType.cardLast4,
         }}
       >
-        amazon
+        •••• {card.last4}
       </Text>
+
+      <Text
+        variant="headingMedium"
+        style={{
+          position: "absolute",
+          right: 34,
+          bottom: 30,
+          color: "#FF9900",
+          ...cardsType.cardProcessor,
+        }}
+      >
+        AMZN
+      </Text>
+
       <View
         pointerEvents="none"
         style={{
@@ -466,7 +524,7 @@ function AmazonCardFace() {
   );
 }
 
-function TargetCardFace() {
+function TargetCardFace({ card }: { card: CardInventoryItem }) {
   return (
     <>
       <View style={{ position: "absolute", inset: 0, backgroundColor: "#FFFFFF" }} />
@@ -482,26 +540,89 @@ function TargetCardFace() {
           backgroundColor: "#DC001B",
         }}
       />
-      <View
+
+      <Inline
+        align="center"
+        gap="md"
         style={{
           position: "absolute",
           left: 26,
           top: 22,
-          width: 46,
-          height: 46,
-          borderRadius: 23,
-          backgroundColor: "#CC0000",
-          alignItems: "center",
-          justifyContent: "center",
         }}
       >
-        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#FFFFFF" }} />
-      </View>
+        <View
+          style={{
+            width: 46,
+            height: 46,
+            borderRadius: 23,
+            backgroundColor: "#CC0000",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#FFFFFF" }} />
+        </View>
+        <Stack gap="xs">
+          <Text variant="headingMedium" style={{ color: cardsInk, ...cardsType.stackBrand }}>
+            Target
+          </Text>
+          <Text variant="label" style={{ color: cardsMuted, ...cardsType.cardKicker }}>
+            GIFT CARD
+          </Text>
+        </Stack>
+      </Inline>
+
+      <Stack
+        style={{
+          position: "absolute",
+          right: 26,
+          top: 24,
+          alignItems: "flex-end",
+        }}
+        gap="xs"
+      >
+        <Text variant="title" align="right" style={{ color: cardsInk, ...cardsType.cardBalance }}>
+          {card.balanceLabel}
+        </Text>
+        <Text
+          variant="bodySmall"
+          align="right"
+          style={{ color: cardsMuted, ...cardsType.cardBalanceCaption }}
+        >
+          Balance
+        </Text>
+      </Stack>
+
+      <Text
+        variant="title"
+        style={{
+          position: "absolute",
+          left: 26,
+          bottom: 30,
+          color: cardsInk,
+          ...cardsType.cardLast4,
+        }}
+      >
+        •••• {card.last4}
+      </Text>
+
+      <Text
+        variant="headingMedium"
+        style={{
+          position: "absolute",
+          right: 34,
+          bottom: 30,
+          color: "#CC0000",
+          ...cardsType.cardProcessor,
+        }}
+      >
+        TGT
+      </Text>
     </>
   );
 }
 
-function BestBuyCardFace() {
+function BestBuyCardFace({ card }: { card: CardInventoryItem }) {
   return (
     <>
       <View style={{ position: "absolute", inset: 0, backgroundColor: "#063B91" }} />
@@ -517,12 +638,60 @@ function BestBuyCardFace() {
       >
         BEST{"\n"}BUY
       </Text>
+
+      <Stack
+        style={{
+          position: "absolute",
+          right: 26,
+          top: 24,
+          alignItems: "flex-end",
+        }}
+        gap="xs"
+      >
+        <Text variant="title" align="right" style={{ color: "#FFFFFF", ...cardsType.cardBalance }}>
+          {card.balanceLabel}
+        </Text>
+        <Text
+          variant="bodySmall"
+          align="right"
+          style={{ color: "rgba(255,255,255,0.72)", ...cardsType.cardBalanceCaption }}
+        >
+          Balance
+        </Text>
+      </Stack>
+
+      <Text
+        variant="title"
+        style={{
+          position: "absolute",
+          left: 26,
+          bottom: 30,
+          color: "#FFFFFF",
+          ...cardsType.cardLast4,
+        }}
+      >
+        •••• {card.last4}
+      </Text>
+
+      <Text
+        variant="headingMedium"
+        style={{
+          position: "absolute",
+          right: 34,
+          bottom: 30,
+          color: "#F7D047",
+          ...cardsType.cardProcessor,
+        }}
+      >
+        BBY
+      </Text>
+
       <View
         pointerEvents="none"
         style={{
           position: "absolute",
           right: 44,
-          top: 28,
+          top: 72,
           width: 112,
           height: 64,
           borderWidth: 1,
@@ -535,7 +704,7 @@ function BestBuyCardFace() {
         style={{
           position: "absolute",
           right: 144,
-          top: 58,
+          top: 102,
           width: 7,
           height: 7,
           borderRadius: 4,
@@ -584,9 +753,9 @@ function CardFaceArtwork({ card }: { card: CardInventoryItem }) {
   return (
     <>
       {artKind === "visa" ? <VisaCardFace card={card} /> : null}
-      {artKind === "amazon" ? <AmazonCardFace /> : null}
-      {artKind === "target" ? <TargetCardFace /> : null}
-      {artKind === "best-buy" ? <BestBuyCardFace /> : null}
+      {artKind === "amazon" ? <AmazonCardFace card={card} /> : null}
+      {artKind === "target" ? <TargetCardFace card={card} /> : null}
+      {artKind === "best-buy" ? <BestBuyCardFace card={card} /> : null}
       {artKind === "generic" ? <GenericCardFace card={card} /> : null}
     </>
   );
