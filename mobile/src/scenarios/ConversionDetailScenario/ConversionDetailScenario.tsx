@@ -249,6 +249,17 @@ export function ConversionDetailScenario({
             </Surface>
           </Surface>
 
+          <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="xs">
+            <Inline align="center" justify="space-between" gap="md">
+              <Text variant="title">{model.complete.receiptStatusLabel}</Text>
+              <Badge tone="success">Available</Badge>
+            </Inline>
+
+            <Text variant="bodySmall" color="secondary">
+              {model.complete.receiptDescription}
+            </Text>
+          </Surface>
+
           <DetailSection title={model.sections.receiptTitle} rows={model.receiptRows} />
 
           <Button onPress={onViewReceipt}>{model.actions.primaryLabel}</Button>

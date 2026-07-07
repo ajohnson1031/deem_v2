@@ -108,9 +108,14 @@ describe("createConversionDetailModel", () => {
     expect(model.title).toBe("Conversion Complete");
     expect(model.hero).toBeNull();
     expect(model.complete?.title).toBe("Completed");
-    expect(model.complete?.subtitle).toBe("XRP received");
+    expect(model.complete?.subtitle).toBe("XRP received. Your receipt is ready.");
     expect(model.complete?.xrpValue).toBe("117.83 XRP");
+    expect(model.complete?.receiptStatusLabel).toBe("Receipt ready");
+    expect(model.complete?.receiptDescription).toBe(
+      "View the receipt for transaction ID, date, source, destination, and final amount.",
+    );
     expect(model.actions.primaryLabel).toBe("View Receipt");
+    expect(model.actions.secondaryLabel).toBe("Back to Home");
     expect(model.actions.canShowReceipt).toBe(true);
     expect(model.banners).toEqual([]);
   });
