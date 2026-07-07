@@ -48,9 +48,9 @@ function getActivityTimestamp(item: ActivityItem) {
 
 function getActivityAmount(item: ActivityItem) {
   if (typeof item.xrpAmount === "number") {
-    const sign = item.status === "FAILED" ? "" : "+";
+    const prefix = item.xrpAmount > 0 ? "+" : "";
 
-    return `${sign}${item.xrpAmount.toLocaleString(undefined, {
+    return `${prefix}${item.xrpAmount.toLocaleString(undefined, {
       maximumFractionDigits: 6,
     })} XRP`;
   }
