@@ -9,13 +9,13 @@ const tools: AdminTool[] = [
   {
     key: "search",
     title: "Search Conversions",
-    description: "Find conversions by ID, user, status, card, or bank account.",
+    description: "Find conversions by ID, user, status, card, or linked payout account.",
     value: "Open",
   },
   {
     key: "events",
     title: "Event Log",
-    description: "Inspect conversion event trails from a selected conversion detail.",
+    description: "Inspect provider calls, ledger events, and status changes from a conversion.",
     value: "Detail",
     disabled: true,
   },
@@ -29,7 +29,7 @@ const tools: AdminTool[] = [
   {
     key: "health",
     title: "System Health",
-    description: "Check queues, providers, and operational status.",
+    description: "Check queues, providers, workers, and operational status.",
     value: "Soon",
     disabled: true,
   },
@@ -72,7 +72,7 @@ export const Error: Story = {
       {
         key: "search",
         title: "Search Conversions",
-        description: "Admin tools are available, but conversion search is temporarily unavailable.",
+        description: "Conversion search is temporarily unavailable. Retry after refresh.",
         value: "Retry",
       },
     ],
@@ -89,7 +89,7 @@ export const VisualQA: Story = {
         key: "search",
         title: "Search Conversions",
         description:
-          "Find conversions by an intentionally long ID, user identifier, status, card token reference, or linked bank account metadata.",
+          "Find conversions by an intentionally long ID, user identifier, status, card token reference, or linked payout account metadata.",
         value: "Open",
       },
       {
@@ -98,6 +98,7 @@ export const VisualQA: Story = {
         description:
           "Inspect long operational event trails from selected conversion details with provider calls, ledger events, reconciliation states, and failure messages.",
         value: "Detail",
+        disabled: true,
       },
       {
         key: "reconciliation",
@@ -111,7 +112,7 @@ export const VisualQA: Story = {
         key: "health",
         title: "System Health",
         description:
-          "Check queues, providers, and operational status across background workers and API dependencies.",
+          "Check queues, providers, workers, and operational status across background jobs and API dependencies.",
         value: "Soon",
         disabled: true,
       },
