@@ -133,18 +133,26 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
 
       {model.state.error ? (
         <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
-          <Text variant="title">Unable to load wallet</Text>
-          <Text color="secondary">{model.state.error}</Text>
-          <Button onPress={() => onAction("refresh")}>Retry</Button>
+          <Text variant="title">{model.recovery.errorTitle}</Text>
+          <Text color="secondary">{model.recovery.errorDescription}</Text>
+          <Text variant="bodySmall" color="secondary">
+            {model.state.error}
+          </Text>
+          <Button onPress={() => onAction("refresh")}>{model.recovery.retryLabel}</Button>
         </Surface>
       ) : null}
 
       {model.state.loading ? (
         <Surface variant="secondary" padding="xl" radius="xl" border="default" gap="md">
           <ActivityIndicator />
-          <Text color="secondary" align="center">
-            Loading wallet…
-          </Text>
+          <Stack gap="xs">
+            <Text color="secondary" align="center">
+              {model.recovery.loadingTitle}
+            </Text>
+            <Text variant="bodySmall" color="secondary" align="center">
+              {model.recovery.loadingDescription}
+            </Text>
+          </Stack>
         </Surface>
       ) : model.state.showWallet ? (
         <>

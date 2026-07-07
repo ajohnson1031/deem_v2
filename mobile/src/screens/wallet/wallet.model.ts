@@ -52,6 +52,13 @@ export type WalletModel = {
     title: string;
     description: string;
   };
+  recovery: {
+    loadingTitle: string;
+    loadingDescription: string;
+    errorTitle: string;
+    errorDescription: string;
+    retryLabel: string;
+  };
   state: {
     loading: boolean;
     refreshing: boolean;
@@ -250,6 +257,13 @@ export function createWalletModel({
     empty: {
       title: "Wallet ready",
       description: "Complete your first conversion to replace the estimated balance with live XRP.",
+    },
+    recovery: {
+      loadingTitle: "Loading wallet…",
+      loadingDescription: "Fetching your latest balance, linked accounts, and XRP activity.",
+      errorTitle: "Unable to load wallet",
+      errorDescription: "We couldn’t refresh your wallet. Check your connection and try again.",
+      retryLabel: "Retry",
     },
     state: {
       loading,
