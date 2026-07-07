@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import {
+  ActivityIndicator,
+  LayoutAnimation,
+  Platform,
+  Pressable,
+  UIManager,
+  View,
+} from "react-native";
 import {
   ArrowDownUp,
   ArrowUpRight,
@@ -33,6 +40,24 @@ const cardsSurface = "#FFFFFF";
 const cardsTeal = "#009688";
 const cardsPositive = "#00897B";
 const cardsNegative = "#E11D48";
+
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+function configureCardsLandingTransition() {
+  LayoutAnimation.configureNext({
+    duration: 240,
+    update: {
+      type: LayoutAnimation.Types.easeInEaseOut,
+      property: LayoutAnimation.Properties.opacity,
+    },
+    create: {
+      type: LayoutAnimation.Types.easeInEaseOut,
+      property: LayoutAnimation.Properties.opacity,
+    },
+  });
+}
 
 const cardsType = {
   title: {
@@ -578,6 +603,13 @@ function SavedCardFace({
   height: number;
   onPress: () => void;
 }) {
+  const isDominantCard = index === 0;
+  const cardTop = index * stackCardOverlap;
+  const exposedStripTop = cardTop + height - stackCardOverlap;
+  const hitTop = isDominantCard ? cardTop : exposedStripTop;
+  const exposedHitHeight = isDominantCard ? height : stackCardOverlap;
+  const artworkOffsetTop = isDominantCard ? 0 : -1 * (height - stackCardOverlap);
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -587,16 +619,29 @@ function SavedCardFace({
         position: "absolute",
         left: 0,
         right: 0,
-        top: index * stackCardOverlap,
-        height,
+        top: hitTop,
+        height: exposedHitHeight,
         borderRadius: visualTokens.cards.heroRadius,
-        overflow: "hidden",
+        overflow: "visible",
         opacity: pressed ? 0.94 : 1,
         zIndex: 10 - index,
-        ...visualTokens.cards.subtleShadow,
       })}
     >
-      <CardFaceArtwork card={card} />
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: artworkOffsetTop,
+          height,
+          borderRadius: visualTokens.cards.heroRadius,
+          overflow: "hidden",
+          ...visualTokens.cards.subtleShadow,
+        }}
+      >
+        <CardFaceArtwork card={card} />
+      </View>
     </Pressable>
   );
 }
@@ -887,11 +932,13 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
     model.inventory.find((card) => card.id === selectedCardId) ?? model.inventory[0] ?? null;
 
   function openActiveView(card: CardInventoryItem) {
+    configureCardsLandingTransition();
     setSelectedCardId(card.id);
     setViewMode("active");
   }
 
   function closeActiveView() {
+    configureCardsLandingTransition();
     setViewMode("landing");
   }
 
@@ -956,7 +1003,10 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
             <CardsLandingStack
               cards={model.inventory}
               selectedCard={selectedCard}
-              onSelectCard={setSelectedCardId}
+              onSelectCard={(card) => {
+                configureCardsLandingTransition();
+                setSelectedCardId(card.id);
+              }}
             />
             <SelectedCardSummary
               card={selectedCard}

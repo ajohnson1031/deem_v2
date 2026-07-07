@@ -15,10 +15,12 @@ describe("CardsScenario 9B6.10.6.3 landing stack height correction", () => {
     expect(source).not.toContain("const stackCardOverlap = 78");
   });
 
-  it("keeps the Apple Wallet-style landing stack structure", () => {
+  it("keeps the Apple Wallet-style landing stack structure with corrected hit targets", () => {
     expect(source).toContain("CardsLandingStack");
     expect(source).toContain("SavedCardFace");
-    expect(source).toContain("top: index * stackCardOverlap");
+    expect(source).toContain("const cardTop = index * stackCardOverlap");
+    expect(source).toContain("const hitTop = isDominantCard ? cardTop : exposedStripTop");
+    expect(source).toContain("top: hitTop");
     expect(source).toContain("zIndex: 10 - index");
   });
 
