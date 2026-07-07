@@ -29,4 +29,12 @@ describe("WalletScenario SSOT", () => {
     expect(source).toContain("model.xrpDescription");
     expect(source).toContain("row.helper");
   });
+
+  it("renders wallet recovery copy from the model", () => {
+    expect(source).toContain("model.recovery.errorTitle");
+    expect(source).toContain("model.recovery.errorDescription");
+    expect(source).toContain("model.recovery.retryLabel");
+    expect(source).toContain("model.recovery.loadingTitle");
+    expect(source).toContain("model.recovery.loadingDescription");
+  });
 });

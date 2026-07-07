@@ -51,6 +51,8 @@ describe("createWalletModel", () => {
       "Ready to withdraw, send, or keep in your Deem wallet.",
       "XRP value still moving through active conversions.",
     ]);
+    expect(model.recovery.loadingTitle).toBe("Loading wallet…");
+    expect(model.recovery.retryLabel).toBe("Retry");
     expect(model.state.hasFundedBalance).toBe(true);
     expect(model.state.showWallet).toBe(true);
   });
@@ -142,6 +144,15 @@ describe("createWalletModel", () => {
       "Available after balance refresh completes.",
     );
     expect(model.actions.find((action) => action.key === "send")?.disabled).toBe(true);
+    expect(model.recovery.loadingTitle).toBe("Loading wallet…");
+    expect(model.recovery.loadingDescription).toBe(
+      "Fetching your latest balance, linked accounts, and XRP activity.",
+    );
+    expect(model.recovery.errorTitle).toBe("Unable to load wallet");
+    expect(model.recovery.errorDescription).toBe(
+      "We couldn’t refresh your wallet. Check your connection and try again.",
+    );
+    expect(model.recovery.retryLabel).toBe("Retry");
     expect(model.state.loading).toBe(true);
     expect(model.state.refreshing).toBe(true);
     expect(model.state.error).toBe("Unable to load wallet.");
