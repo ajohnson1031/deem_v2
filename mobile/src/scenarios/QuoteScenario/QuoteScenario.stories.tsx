@@ -14,12 +14,12 @@ const giftCard = {
 
 const feeRows = [
   { label: "Gift Card Value", value: "$100.00" },
-  { label: "Platform Fee", value: "-$2.00", tone: "negative" as const },
-  { label: "Network Fee", value: "-$0.18", tone: "negative" as const },
+  { label: "Processing Fee", value: "-$2.00", tone: "negative" as const },
+  { label: "XRP Network Fee", value: "-$0.18", tone: "negative" as const },
 ];
 
 const feeTotal = {
-  label: "You'll Receive",
+  label: "You Receive (est.)",
   value: "97.82 XRP",
   helperText: "Estimated before final provider settlement.",
 };
@@ -28,7 +28,7 @@ const summaryItems = [
   {
     label: "Exchange Rate",
     value: "1 XRP = $1.00",
-    helperText: "Demo rate for scenario validation.",
+    helperText: "Estimated rate for this quote.",
   },
   {
     label: "Quote Expires",
@@ -98,11 +98,11 @@ export const KycRequired: Story = {
     },
     feeRows: [
       { label: "Gift Card Value", value: "$250.00" },
-      { label: "Platform Fee", value: "-$4.32", tone: "negative" },
-      { label: "Network Fee", value: "-$0.38", tone: "negative" },
+      { label: "Processing Fee", value: "-$4.32", tone: "negative" },
+      { label: "XRP Network Fee", value: "-$0.38", tone: "negative" },
     ],
     feeTotal: {
-      label: "You'll Receive",
+      label: "You Receive (est.)",
       value: "245.30 XRP",
       helperText: "Identity verification is required before continuing.",
     },
@@ -121,11 +121,11 @@ export const ZeroValue: Story = {
     },
     feeRows: [
       { label: "Gift Card Value", value: "$0.00", tone: "muted" },
-      { label: "Platform Fee", value: "$0.00", tone: "muted" },
-      { label: "Network Fee", value: "$0.00", tone: "muted" },
+      { label: "Processing Fee", value: "$0.00", tone: "muted" },
+      { label: "XRP Network Fee", value: "$0.00", tone: "muted" },
     ],
     feeTotal: {
-      label: "You'll Receive",
+      label: "You Receive (est.)",
       value: "0 XRP",
       helperText: "A positive balance is required to continue.",
     },
@@ -152,12 +152,12 @@ export const LargeValue: Story = {
     },
     feeRows: [
       { label: "Gift Card Value", value: "$18,294.91" },
-      { label: "Platform Fee", value: "-$365.90", tone: "negative" },
-      { label: "Network Fee", value: "-$12.44", tone: "negative" },
+      { label: "Processing Fee", value: "-$365.90", tone: "negative" },
+      { label: "XRP Network Fee", value: "-$12.44", tone: "negative" },
       { label: "Promotional Credit", value: "+$25.00", tone: "positive" },
     ],
     feeTotal: {
-      label: "You'll Receive",
+      label: "You Receive (est.)",
       value: "17,941.57 XRP",
       helperText: "Large-value conversions may require additional provider review.",
     },
@@ -197,7 +197,7 @@ export const VisualQA: Story = {
             value: "$18,294.91",
           },
           {
-            label: "Third Party Payment Processor Convenience Fee",
+            label: "Third Party Processing Fee",
             value: "-$365.90",
             tone: "negative",
             helperText:
@@ -215,7 +215,7 @@ export const VisualQA: Story = {
           },
         ]}
         feeTotal={{
-          label: "Total Estimated User Receives After All Adjustments",
+          label: "You Receive (est.)",
           value: "17,954.00996 XRP",
           helperText:
             "Long total helper text validates wrapping, spacing, and visual hierarchy under stress.",
@@ -232,7 +232,7 @@ export const VisualQA: Story = {
             value: "04:59",
           },
         ]}
-        confirmLabel="Confirm this high-value gift card conversion"
+        confirmLabel="Continue"
         onConfirm={noop}
         onCancel={noop}
       />
