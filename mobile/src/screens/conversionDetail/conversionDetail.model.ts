@@ -153,6 +153,14 @@ function getHeroDescription({
   return "Deem is moving your conversion through the secure processing steps.";
 }
 
+function getFailureMessage(conversion: ConversionDto | null | undefined) {
+  return (
+    conversion?.failureReason ??
+    conversion?.displaySubtitle ??
+    "This conversion did not complete. Review the details or try again."
+  );
+}
+
 export function createConversionDetailModel({
   conversionId,
   conversion,
@@ -173,7 +181,7 @@ export function createConversionDetailModel({
 
   const banners: ConversionDetailBanner[] = [];
 
-  if (showStartedBanner && !isComplete) {
+  if (showStartedBanner && !isComplete && !isFailed) {
     banners.push({
       title: "Conversion started",
       message: "Your quote was accepted. We’re processing the card value now.",
@@ -181,7 +189,7 @@ export function createConversionDetailModel({
     });
   }
 
-  if (showBankLinkedBanner && !isComplete) {
+  if (showBankLinkedBanner && !isComplete && !isFailed) {
     banners.push({
       title: "Bank linked",
       message: "Your payout account is attached and ready.",
@@ -189,7 +197,7 @@ export function createConversionDetailModel({
     });
   }
 
-  if (requiresAction) {
+  if (requiresAction && !isFailed) {
     banners.push({
       title: "Action needed",
       message: "Link a bank account to continue the payout flow.",
@@ -221,6 +229,14 @@ export function createConversionDetailModel({
       tone: "warn",
       primaryLabel: "Go home",
     };
+  } else if (!loading && isFailed) {
+    stateCard = {
+      title: "Conversion failed",
+      message: getFailureMessage(conversion),
+      tone: "bad",
+      primaryLabel: "Try again",
+      secondaryLabel: "Back to Home",
+    };
   }
 
   const headline = getProgressHeadline(conversion, timeline);
@@ -228,10 +244,12 @@ export function createConversionDetailModel({
   const eta = getProgressEta(conversion, timeline);
 
   return {
-    title: isComplete ? "Conversion Complete" : "Processing",
-    subtitle: isComplete
-      ? "Your conversion finished successfully."
-      : getProcessingSubtitle({ requiresAction, loading }),
+    title: isFailed ? "Conversion Failed" : isComplete ? "Conversion Complete" : "Processing",
+    subtitle: isFailed
+      ? "This conversion could not be completed."
+      : isComplete
+        ? "Your conversion finished successfully."
+        : getProcessingSubtitle({ requiresAction, loading }),
     banners,
     stateCard,
     hero:

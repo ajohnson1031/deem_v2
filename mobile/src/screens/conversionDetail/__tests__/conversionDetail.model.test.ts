@@ -28,6 +28,18 @@ const completeConversion = {
   isTerminal: true,
 };
 
+const failedConversion = {
+  ...processingConversion,
+  id: "conversion-failed",
+  status: "FAILED",
+  displayStatus: "Failed",
+  displaySubtitle: "Provider could not capture the gift card value.",
+  failureReason: "Provider could not capture the gift card value.",
+  processingPercent: 100,
+  currentStage: "Failed",
+  isTerminal: true,
+};
+
 describe("createConversionDetailModel", () => {
   it("creates the processing SSOT contract", () => {
     const model = createConversionDetailModel({
@@ -118,5 +130,29 @@ describe("createConversionDetailModel", () => {
     expect(model.actions.secondaryLabel).toBe("Back to Home");
     expect(model.actions.canShowReceipt).toBe(true);
     expect(model.banners).toEqual([]);
+  });
+
+  it("creates a failed terminal recovery state without showing fake progress", () => {
+    const model = createConversionDetailModel({
+      conversionId: "conversion-failed",
+      conversion: failedConversion,
+      timeline: [],
+      loading: false,
+      error: null,
+      showStartedBanner: true,
+      showBankLinkedBanner: true,
+    });
+
+    expect(model.title).toBe("Conversion Failed");
+    expect(model.subtitle).toBe("This conversion could not be completed.");
+    expect(model.stateCard?.title).toBe("Conversion failed");
+    expect(model.stateCard?.message).toBe("Provider could not capture the gift card value.");
+    expect(model.stateCard?.primaryLabel).toBe("Try again");
+    expect(model.stateCard?.secondaryLabel).toBe("Back to Home");
+    expect(model.hero).toBeNull();
+    expect(model.complete).toBeNull();
+    expect(model.banners).toEqual([]);
+    expect(model.flags.isFailed).toBe(true);
+    expect(model.flags.isTerminal).toBe(true);
   });
 });
