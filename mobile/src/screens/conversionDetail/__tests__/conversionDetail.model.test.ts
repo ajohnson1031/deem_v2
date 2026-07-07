@@ -41,12 +41,57 @@ describe("createConversionDetailModel", () => {
     });
 
     expect(model.title).toBe("Processing");
+    expect(model.subtitle).toBe(
+      "Your conversion is in progress. You can leave this screen and return anytime.",
+    );
     expect(model.sections.stepsTitle).toBe("Checklist");
     expect(model.hero?.percent).toBe(72);
+    expect(model.hero?.description).toBe("Deem is converting the secured card value into XRP.");
     expect(model.complete).toBeNull();
     expect(model.actions.secondaryLabel).toBe("Back to Home");
     expect(model.actions.tertiaryLabel).toBe("Start Another");
     expect(model.actions.canShowReceipt).toBe(false);
+  });
+
+  it("uses calm started and bank-linked banner copy", () => {
+    const model = createConversionDetailModel({
+      conversionId: "conversion-processing",
+      conversion: processingConversion,
+      timeline: [],
+      loading: false,
+      error: null,
+      showStartedBanner: true,
+      showBankLinkedBanner: true,
+    });
+
+    expect(model.banners.map((banner) => banner.title)).toEqual([
+      "Conversion started",
+      "Bank linked",
+    ]);
+    expect(model.banners.map((banner) => banner.message)).toEqual([
+      "Your quote was accepted. We’re processing the card value now.",
+      "Your payout account is attached and ready.",
+    ]);
+  });
+
+  it("uses action-needed processing copy when bank linking is required", () => {
+    const model = createConversionDetailModel({
+      conversionId: "conversion-processing",
+      conversion: {
+        ...processingConversion,
+        requiresBank: true,
+        nextAction: "LINK_BANK",
+      },
+      timeline: [],
+      loading: false,
+      error: null,
+      showStartedBanner: false,
+      showBankLinkedBanner: false,
+    });
+
+    expect(model.subtitle).toBe("One step needs your attention before payout can continue.");
+    expect(model.hero?.description).toBe("Link a bank account so Deem can continue payout.");
+    expect(model.actions.primaryLabel).toBe("Link Bank");
   });
 
   it("creates the conversion complete SSOT contract", () => {
