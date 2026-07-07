@@ -25,11 +25,11 @@ describe("CardsScenario 9B6 pixel match", () => {
     expect(source).toContain("model.empty.actionLabel");
   });
 
-  it("keeps conversion cards model-driven and accessible", () => {
-    expect(source).toContain("SavedCard");
-    expect(source).toContain("card.convertActionLabel");
-    expect(source).toContain("card.convertActionDisabled");
-    expect(source).toContain('onAction("convertCard", card)');
+  it("keeps landing cards model-driven and accessible", () => {
+    expect(source).toContain("SavedCardFace");
+    expect(source).toContain("CardsLandingStack");
+    expect(source).toContain("SelectedCardSummary");
+    expect(source).toContain("accessibilityLabel={`${card.networkLabel} ending in ${card.last4}`}");
     expect(source).toContain('onAction("addCard")');
   });
 });
