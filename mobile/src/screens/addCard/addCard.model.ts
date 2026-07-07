@@ -62,7 +62,7 @@ export function getAddCardLoadingLabel(stage: AddCardStage) {
   if (stage === "creating") return "Saving card…";
   if (stage === "checking") return "Checking balance…";
 
-  return "Working…";
+  return "Preparing card…";
 }
 
 export function createAddCardModel({
@@ -76,13 +76,14 @@ export function createAddCardModel({
   const cleanedLast4 = normalizeLast4(last4);
   const hasBrand = brand.trim().length > 0;
   const hasValidLast4 = cleanedLast4.length === 4;
+  const canSubmit = entryMode === "scan" ? !loading : hasBrand && hasValidLast4 && !loading;
 
   return {
     title: "Add Card",
     subtitle:
       entryMode === "scan"
-        ? "Scan your gift card to capture the details."
-        : "Enter card details to check the available balance.",
+        ? "Scan a gift card to start a secure balance check."
+        : "Enter the card brand and last 4 digits to check its available balance.",
     type,
     brand,
     last4,
@@ -96,46 +97,46 @@ export function createAddCardModel({
       : entryMode === "scan"
         ? "Scan Card"
         : "Check Balance",
-    scanLabel: "Scan Card",
+    scanLabel: "Scan",
     manualLabel: "Manual Entry",
     helperText:
       entryMode === "scan"
-        ? "Position the card inside the frame. Make sure the card number and balance area are visible."
-        : "Enter the card brand and last 4 digits manually.",
-    scanTitle: "Position your card",
-    scanDescription: "Align the card within the reticle to capture details.",
-    typeTitle: "Card Type",
-    detailsTitle: "Card Details",
-    balanceTitle: "Balance Check",
-    balanceValue: "Balance will appear after verification.",
+        ? "Position the full card inside the reticle. Keep the card number and balance area visible."
+        : "We use these details to verify the card before showing a quote.",
+    scanTitle: "Scan your gift card",
+    scanDescription: "Align the card within the reticle to capture its details.",
+    typeTitle: "Card type",
+    detailsTitle: "Enter card details",
+    balanceTitle: "Balance check",
+    balanceValue: "Your available balance will appear after verification.",
     typeOptions: [
       {
         value: "OPEN_LOOP",
         label: "Prepaid",
-        description: "Visa, Mastercard, Amex, and similar prepaid cards.",
+        description: "Visa, Mastercard, Amex, and similar cards.",
       },
       {
         value: "STORE",
-        label: "Gift Card",
-        description: "Retailer-specific cards like Amazon, Target, or Best Buy.",
+        label: "Retailer",
+        description: "Amazon, Target, Best Buy, and other store cards.",
       },
     ],
     fields: [
       {
         key: "brand",
-        label: "Card Brand",
+        label: "Card brand",
         placeholder: "Visa, Amazon, Target",
         value: brand,
       },
       {
         key: "last4",
-        label: "Last 4 Digits",
+        label: "Last 4 digits",
         placeholder: "1234",
         value: last4,
       },
       {
         key: "balance",
-        label: "Balance",
+        label: "Available balance",
         placeholder: "$0.00",
         value: "",
       },
@@ -143,7 +144,7 @@ export function createAddCardModel({
     validation: {
       hasBrand,
       hasValidLast4,
-      canSubmit: hasBrand && hasValidLast4 && !loading,
+      canSubmit,
     },
   };
 }
