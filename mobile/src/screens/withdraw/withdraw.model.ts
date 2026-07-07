@@ -35,6 +35,7 @@ export type WithdrawModel = {
     value: string;
     placeholder: string;
     helper: string;
+    validationMessage: string | null;
   };
   shortcuts: WithdrawShortcut[];
   destination: {
@@ -52,6 +53,7 @@ export type WithdrawModel = {
     reviewLabel: string;
     backLabel: string;
     canReview: boolean;
+    disabledReason: string | null;
   };
   state: {
     loading: boolean;
@@ -91,6 +93,34 @@ function parseUsd(value: string) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function getAmountValidationMessage({
+  usdAmount,
+  estimatedXrp,
+  xrpAvailable,
+}: {
+  usdAmount: number;
+  estimatedXrp: number;
+  xrpAvailable: number;
+}) {
+  if (usdAmount <= 0) return "Enter an amount to continue.";
+  if (estimatedXrp > xrpAvailable) return "Amount exceeds your available XRP balance.";
+
+  return null;
+}
+
+function getReviewDisabledReason({
+  validationMessage,
+  loading,
+}: {
+  validationMessage: string | null;
+  loading: boolean;
+}) {
+  if (loading) return "Preparing your withdrawal review.";
+  if (validationMessage) return validationMessage;
+
+  return null;
+}
+
 export function createWithdrawModel({
   balance,
   amountUsd,
@@ -102,6 +132,12 @@ export function createWithdrawModel({
   const usdAvailable = xrpAvailable * 2.63;
   const usdAmount = parseUsd(amountUsd);
   const estimatedXrp = usdAmount > 0 ? usdAmount / 2.63 : 0;
+  const validationMessage = getAmountValidationMessage({
+    usdAmount,
+    estimatedXrp,
+    xrpAvailable,
+  });
+  const canReview = !validationMessage && !loading;
 
   return {
     title: "Withdraw",
@@ -117,6 +153,7 @@ export function createWithdrawModel({
       value: amountUsd,
       placeholder: "50.00",
       helper: "Enter the USD amount you want deposited to your bank.",
+      validationMessage,
     },
     shortcuts: [
       {
@@ -167,7 +204,8 @@ export function createWithdrawModel({
     actions: {
       reviewLabel: loading ? "Preparing Review…" : "Review Withdrawal",
       backLabel: "Back",
-      canReview: usdAmount > 0 && estimatedXrp <= xrpAvailable && !loading,
+      canReview,
+      disabledReason: getReviewDisabledReason({ validationMessage, loading }),
     },
     state: {
       loading,
