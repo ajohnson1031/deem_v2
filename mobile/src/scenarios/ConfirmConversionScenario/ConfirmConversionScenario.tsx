@@ -1,6 +1,6 @@
 import { ActivityIndicator } from "react-native";
 
-import { Button, Inline, Stack, Surface, Text } from "@/src/design";
+import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
 
 import type { ConfirmConversionScenarioProps } from "./ConfirmConversionScenario.types";
 
@@ -68,9 +68,12 @@ export function ConfirmConversionScenario({
             borderColor: "rgba(224, 242, 254, 0.12)",
           }}
         >
-          <Text variant="label" align="center" style={{ color: "#FFFFFF" }}>
-            {model.hero.etaLabel}
-          </Text>
+          <Inline align="center" justify="space-between" gap="md">
+            <Text variant="label" style={{ color: "#FFFFFF" }}>
+              {model.hero.etaLabel}
+            </Text>
+            <Badge tone="neutral">Estimated</Badge>
+          </Inline>
         </Surface>
       </Surface>
 
@@ -92,6 +95,17 @@ export function ConfirmConversionScenario({
         </Stack>
       </Surface>
 
+      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="xs">
+        <Inline align="center" justify="space-between" gap="md">
+          <Text variant="title">{model.hero.warningTitle}</Text>
+          <Badge tone="warning">Review</Badge>
+        </Inline>
+
+        <Text variant="bodySmall" color="secondary">
+          {model.hero.warningDescription}
+        </Text>
+      </Surface>
+
       {model.state.error ? (
         <Surface variant="secondary" padding="md" radius="xl" border="default">
           <Text variant="bodySmall" color="error">
@@ -107,7 +121,7 @@ export function ConfirmConversionScenario({
       {model.state.loading ? (
         <Inline align="center" justify="center" gap="sm">
           <ActivityIndicator />
-          <Text variant="label">Starting conversion…</Text>
+          <Text variant="label">Starting Conversion…</Text>
         </Inline>
       ) : null}
     </Stack>
