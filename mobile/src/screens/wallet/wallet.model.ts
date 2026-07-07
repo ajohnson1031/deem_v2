@@ -14,6 +14,8 @@ export type WalletLinkedAccount = {
   id: string;
   name: string;
   masked: string;
+  statusLabel: string;
+  actionLabel: string;
   primary?: boolean;
 };
 
@@ -40,6 +42,7 @@ export type WalletModel = {
   };
   actions: WalletAction[];
   linkedAccountsTitle: string;
+  linkedAccountsDescription: string;
   linkedAccounts: WalletLinkedAccount[];
   xrpTitle: string;
   xrpRows: WalletBalanceRow[];
@@ -204,17 +207,22 @@ export function createWalletModel({
     },
     actions: createWalletActions({ fundedBalance, refreshing }),
     linkedAccountsTitle: "Linked Accounts",
+    linkedAccountsDescription: "Bank accounts used for withdrawals and payout routing.",
     linkedAccounts: [
       {
         id: "checking",
         name: "Chase Checking",
         masked: "Primary payout •••• 4321",
+        statusLabel: "Primary",
+        actionLabel: "Default payout account",
         primary: true,
       },
       {
         id: "wells",
         name: "Wells Fargo",
         masked: "Backup payout •••• 9876",
+        statusLabel: "Backup",
+        actionLabel: "Backup payout account",
       },
     ],
     xrpTitle: "XRP",
