@@ -53,6 +53,7 @@ export type WalletModel = {
     error?: string | null;
     hasWallet: boolean;
     hasFundedBalance: boolean;
+    showWallet: boolean;
   };
 };
 
@@ -237,6 +238,7 @@ export function createWalletModel({
       error,
       hasWallet,
       hasFundedBalance: fundedBalance,
+      showWallet: true,
     },
   };
 }

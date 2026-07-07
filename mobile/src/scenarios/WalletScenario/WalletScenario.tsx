@@ -36,6 +36,45 @@ function VisibilityButton({ label, onPress }: { label: string; onPress: () => vo
   );
 }
 
+function WalletActionCard({ action, onPress }: { action: WalletAction; onPress: () => void }) {
+  return (
+    <Surface
+      variant={action.emphasized ? "elevated" : "secondary"}
+      padding="md"
+      radius="lg"
+      border="default"
+      style={{
+        flexGrow: 1,
+        flexBasis: "28%",
+        opacity: action.disabled ? 0.58 : 1,
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={action.label}
+        accessibilityHint={action.description}
+        accessibilityState={{ disabled: Boolean(action.disabled) }}
+        disabled={action.disabled}
+        onPress={action.disabled ? undefined : onPress}
+      >
+        <Stack gap="xs" style={{ minHeight: 78, alignItems: "center", justifyContent: "center" }}>
+          <Text variant="title" align="center">
+            {actionGlyph(action)}
+          </Text>
+
+          <Text variant="label" align="center">
+            {action.label}
+          </Text>
+
+          <Text variant="bodySmall" color="secondary" align="center">
+            {action.description}
+          </Text>
+        </Stack>
+      </Pressable>
+    </Surface>
+  );
+}
+
 export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioProps) {
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
@@ -59,7 +98,7 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
             Loading wallet…
           </Text>
         </Surface>
-      ) : model.state.hasWallet ? (
+      ) : model.state.showWallet ? (
         <>
           <Surface
             variant="elevated"
@@ -84,6 +123,9 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
                 <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
                   {model.hero.fiatValue}
                 </Text>
+                <Text variant="bodySmall" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
+                  {model.hero.trendLabel}
+                </Text>
               </Stack>
 
               <Text variant="bodySmall" align="right" style={{ color: "#14B8A6" }}>
@@ -94,18 +136,11 @@ export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioPro
 
           <Inline gap="md" wrap>
             {model.actions.map((action) => (
-              <Surface
+              <WalletActionCard
                 key={action.key}
-                variant="secondary"
-                padding="md"
-                radius="lg"
-                border="default"
-                style={{ flexGrow: 1, flexBasis: "28%" }}
-              >
-                <Button variant="secondary" onPress={() => onAction(action.key)}>
-                  {actionGlyph(action)} {action.label}
-                </Button>
-              </Surface>
+                action={action}
+                onPress={() => onAction(action.key)}
+              />
             ))}
           </Inline>
 
