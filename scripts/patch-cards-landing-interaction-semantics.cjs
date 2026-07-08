@@ -4,7 +4,8 @@ const path = require("node:path");
 const filePath = path.join(process.cwd(), "mobile/src/scenarios/CardsScenario/CardsScenario.tsx");
 let source = fs.readFileSync(filePath, "utf8");
 
-const loosePattern = /<CardsLandingStack\s+cards=\{model\.inventory\}\s+selectedCard=\{selectedCard\}\s+onSelectCard=\{\(card\) => \{\s*configureCardsLandingTransition\(\);\s*setSelectedCardId\(card\.id\);\s*\}\}\s+\/>/m;
+const loosePattern =
+  /<CardsLandingStack\s+cards=\{model\.inventory\}\s+selectedCard=\{selectedCard\}\s+onSelectCard=\{\(card\) => \{\s*configureCardsLandingTransition\(\);\s*setSelectedCardId\(card\.id\);\s*\}\}\s+\/>/m;
 
 const replacement = `<CardsLandingStack
               cards={model.inventory}
@@ -22,7 +23,9 @@ const replacement = `<CardsLandingStack
             />`;
 
 if (!loosePattern.test(source)) {
-  throw new Error("Expected CardsLandingStack onSelectCard block not found. Apply after 9B6.10.8.4.");
+  throw new Error(
+    "Expected CardsLandingStack onSelectCard block not found. Apply after 9B6.10.8.4.",
+  );
 }
 
 source = source.replace(loosePattern, replacement);
