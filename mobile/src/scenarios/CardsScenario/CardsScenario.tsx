@@ -26,12 +26,12 @@ import type { CardInventoryItem } from "@/src/screens/cards";
 import type { CardsScenarioProps } from "./CardsScenario.types";
 
 const addButtonSize = 44;
-const activeActionSize = 44;
+const activeActionSize = 42;
 const stackCardHeight = 228;
 const stackCardOverlap = 60;
 const stackHeight = stackCardHeight + stackCardOverlap * 3;
-const activeCardHeight = 236;
-const summaryButtonRadius = 8;
+const activeCardHeight = 224;
+const summaryButtonRadius = 10;
 
 const cardsInk = "#0F172A";
 const cardsMuted = "#64748B";
@@ -950,7 +950,7 @@ function CardActivityRow({ item, isLast }: { item: CardActivityItem; isLast: boo
       justify="space-between"
       gap="md"
       style={{
-        paddingVertical: 11,
+        paddingVertical: 10,
         borderBottomWidth: isLast ? 0 : 1,
         borderBottomColor: "rgba(226,232,240,0.82)",
       }}
@@ -1036,8 +1036,8 @@ function ActiveCardView({
   onConvert: () => void;
 }) {
   return (
-    <Stack gap="lg" style={{ flex: 1 }}>
-      <Inline align="center" justify="space-between">
+    <Stack gap="lg" style={{ flex: 1, paddingBottom: 18 }}>
+      <Inline align="center" justify="space-between" style={{ marginBottom: 2 }}>
         <HeaderActionButton label="Close card details" onPress={onClose}>
           <X size={22} strokeWidth={2.25} color={cardsMuted} />
         </HeaderActionButton>
@@ -1047,7 +1047,7 @@ function ActiveCardView({
         </HeaderActionButton>
       </Inline>
 
-      <Stack gap="md">
+      <Stack gap="md" style={{ paddingBottom: 22 }}>
         <View
           style={{
             height: activeCardHeight,
@@ -1074,7 +1074,7 @@ function ActiveCardView({
           disabled={!card.canConvert}
           onPress={card.canConvert ? onConvert : undefined}
           style={({ pressed }) => ({
-            minHeight: 50,
+            minHeight: 48,
             borderRadius: summaryButtonRadius,
             alignItems: "center",
             justifyContent: "center",
@@ -1086,6 +1086,8 @@ function ActiveCardView({
             Convert Balance
           </Text>
         </Pressable>
+
+        <View style={{ height: 4 }} />
 
         <CardActivityPanel />
       </Stack>
