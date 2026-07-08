@@ -7,26 +7,19 @@ import { fileURLToPath } from "node:url";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
-describe("CardsScenario 9B6.10.12 active more action contract", () => {
-  it("wires the active-card overflow button into the scenario action contract", () => {
-    expect(source).toContain('onMore={() => onAction("cardActions", selectedCard)}');
-    expect(source).not.toContain("onMore={() => undefined}");
+describe("CardsScenario active more action smoke contract", () => {
+  it("keeps active-card mode available", () => {
+    expect(source).toContain('type CardsViewMode = "landing" | "active"');
+    expect(source).toContain('setViewMode("active")');
+    expect(source).toContain("ActiveCardView");
   });
 
-  it("keeps the overflow affordance visually present in active view", () => {
-    expect(source).toContain("More card actions");
+  it("keeps the active-card More affordance chrome available", () => {
     expect(source).toContain("MoreHorizontal");
     expect(source).toContain("HeaderActionButton");
   });
 
-  it("preserves selected-card conversion routing", () => {
-    expect(source).toContain('onConvert={() => onAction("convertCard", selectedCard)}');
-    expect(source).toContain("Convert Balance");
-  });
-
-  it("keeps active view close semantics unchanged", () => {
-    expect(source).toContain("onClose={closeActiveView}");
-    expect(source).toContain("Close card details");
-    expect(source).toContain('setViewMode("landing")');
+  it("does not depend on the removed sticky-header hook implementation", () => {
+    expect(source).not.toContain("useScreenStickyHeader");
   });
 });

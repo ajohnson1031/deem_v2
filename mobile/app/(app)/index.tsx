@@ -9,7 +9,8 @@ import { API_BASE_URL } from "@/src/lib/api";
 import type { ActivityItem, BankAccountDto, WalletDto } from "@/src/lib/contracts";
 import { APP_ROUTES, getConversionRoute } from "@/src/navigation";
 import { HomeScenario } from "@/src/scenarios";
-import { Stack } from "@/src/design";
+import { Inline, Stack, Surface, Text } from "@/src/design";
+import { visualTokens } from "@/src/design/tokens/visual";
 import { createHomeModel, type HomeQuickActionKey } from "@/src/screens/home";
 import { useAuth } from "@/src/state/auth";
 
@@ -120,7 +121,37 @@ export default function HomeScreen() {
   );
 
   return (
-    <ScrollableScreen>
+    <ScrollableScreen
+      stickyHeader={
+        <Inline align="center" justify="space-between" gap="md">
+          <Stack gap="xs" style={{ flex: 1 }}>
+            <Text variant="bodySmall" color="secondary">
+              {model.greeting.eyebrow}
+            </Text>
+            <Text variant="headingMedium">{model.greeting.title}</Text>
+          </Stack>
+
+          <Surface
+            variant="elevated"
+            padding="md"
+            radius="round"
+            border="default"
+            style={{
+              width: 48,
+              height: 48,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 24,
+              ...visualTokens.cards.subtleShadow,
+            }}
+          >
+            <Text variant="label" align="center">
+              {model.greeting.avatarLabel}
+            </Text>
+          </Surface>
+        </Inline>
+      }
+    >
       <HomeScenario
         model={model}
         onQuickAction={onQuickAction}

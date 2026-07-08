@@ -9,46 +9,36 @@ function readSource(path: string) {
   return readFileSync(resolve(root, path), "utf8");
 }
 
-describe("9B6.10.13 sticky screen headers foundation", () => {
-  it("adds fixed sticky-header infrastructure to ScrollableScreen", () => {
+describe("9B6.10.16 sticky header prop runtime fix", () => {
+  it("uses a prop-based sticky header instead of context/effect JSX shuttling", () => {
     const source = readSource("src/layout/ScrollableScreen.tsx");
 
-    expect(source).toContain("ScreenStickyHeaderContext");
-    expect(source).toContain("useScreenStickyHeader");
-    expect(source).toContain('position: "absolute"');
-    expect(source).toContain("stickyHeaderHeight + visualTokens.screen.sectionGap");
+    expect(source).toContain("stickyHeader?: ReactNode");
+    expect(source).toContain("{stickyHeader}");
+    expect(source).toContain("stickyOffset");
+    expect(source).not.toContain("createContext");
+    expect(source).not.toContain("useContext");
+    expect(source).not.toContain("setStickyHeader");
+    expect(source).not.toContain("useScreenStickyHeader");
   });
 
-  it("moves primary screen headers into the sticky header layer", () => {
-    for (const file of [
+  it("keeps sticky header layout shell-owned", () => {
+    const source = readSource("src/layout/ScrollableScreen.tsx");
+
+    expect(source).toContain('position: "absolute"');
+    expect(source).toContain("zIndex: 20");
+    expect(source).toContain("paddingTop: visualTokens.screen.paddingTop");
+  });
+
+  it("does not import unstable sticky hooks from scenarios", () => {
+    for (const scenario of [
       "src/scenarios/HomeScenario/HomeScenario.tsx",
       "src/scenarios/CardsScenario/CardsScenario.tsx",
       "src/scenarios/WalletScenario/WalletScenario.tsx",
       "src/scenarios/ActivityScenario/ActivityScenario.tsx",
       "src/scenarios/ProfileScenario/ProfileScenario.tsx",
     ]) {
-      const source = readSource(file);
-
-      expect(source).toContain('import { useScreenStickyHeader } from "@/src/layout";');
-      expect(source).toContain("useScreenStickyHeader(");
-      expect(source).toContain("paddingTop: 0");
+      expect(readSource(scenario)).not.toContain("useScreenStickyHeader");
     }
-  });
-
-  it("keeps Cards active actions available in the sticky layer", () => {
-    const source = readSource("src/scenarios/CardsScenario/CardsScenario.tsx");
-
-    expect(source).toContain('viewMode === "active" && selectedCard');
-    expect(source).toContain("Close card details");
-    expect(source).toContain("More card actions");
-    expect(source).toContain('onAction("cardActions", selectedCard)');
-  });
-
-  it("keeps Activity filters sticky with the Activity title", () => {
-    const source = readSource("src/scenarios/ActivityScenario/ActivityScenario.tsx");
-
-    expect(source).toContain("<FilterChip key={filter.key}");
-    expect(source).toContain("useScreenStickyHeader(");
-    expect(source).toContain("{model.filters.map((filter) => (");
   });
 });
