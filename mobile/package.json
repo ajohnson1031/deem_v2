@@ -21,7 +21,9 @@
     "flow:qa": "node scripts/flow-qa.mjs",
     "ssot:qa": "node scripts/ssot-qa.mjs",
     "test:report:diagnostic": "vitest run --config vitest.config.ts --reporter=default --reporter=junit --outputFile.junit=reports/vitest/junit.xml || true",
-    "test:coverage:diagnostic": "vitest run --config vitest.config.ts --coverage || true"
+    "test:coverage:diagnostic": "vitest run --config vitest.config.ts --coverage || true",
+    "test:summary": "node scripts/vitest-summary.cjs",
+    "test:summary:diagnostic": "node scripts/vitest-summary.cjs || true"
   },
   "dependencies": {
     "@babel/core": "^7.26.0",
