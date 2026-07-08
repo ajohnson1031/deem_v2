@@ -10,22 +10,37 @@ const replacements = [
   ["const activeActionSize = 44;", "const activeActionSize = 42;"],
 
   // Active metadata should breathe a bit less than lg but more than md.
-  ['<Stack gap="lg" style={{ flex: 1 }}>', '<Stack gap="lg" style={{ flex: 1, paddingBottom: 18 }}>'],
+  [
+    '<Stack gap="lg" style={{ flex: 1 }}>',
+    '<Stack gap="lg" style={{ flex: 1, paddingBottom: 18 }}>',
+  ],
 
   // Move action row away from card just enough.
-  ['<Inline align="center" justify="space-between">', '<Inline align="center" justify="space-between" style={{ marginBottom: 2 }}>'],
+  [
+    '<Inline align="center" justify="space-between">',
+    '<Inline align="center" justify="space-between" style={{ marginBottom: 2 }}>',
+  ],
 
   // Add explicit active content rhythm and bottom breathing room.
-  ['<Stack gap="md">\n        <View\n          style={{\n            height: activeCardHeight,', '<Stack gap="md" style={{ paddingBottom: 22 }}>\n        <View\n          style={{\n            height: activeCardHeight,'],
+  [
+    '<Stack gap="md">\n        <View\n          style={{\n            height: activeCardHeight,',
+    '<Stack gap="md" style={{ paddingBottom: 22 }}>\n        <View\n          style={{\n            height: activeCardHeight,',
+  ],
 
   // Convert button should be softer-square and not too tall.
-  ["minHeight: 50,\n            borderRadius: summaryButtonRadius,", "minHeight: 48,\n            borderRadius: summaryButtonRadius,"],
+  [
+    "minHeight: 50,\n            borderRadius: summaryButtonRadius,",
+    "minHeight: 48,\n            borderRadius: summaryButtonRadius,",
+  ],
 
   // Activity panel should sit comfortably below CTA.
-  ['<CardActivityPanel />', '<View style={{ height: 4 }} />\n\n        <CardActivityPanel />'],
+  ["<CardActivityPanel />", "<View style={{ height: 4 }} />\n\n        <CardActivityPanel />"],
 
   // Activity rows need slightly tighter padding so panel isn't oversized.
-  ["paddingVertical: 11,\n        borderBottomWidth:", "paddingVertical: 10,\n        borderBottomWidth:"],
+  [
+    "paddingVertical: 11,\n        borderBottomWidth:",
+    "paddingVertical: 10,\n        borderBottomWidth:",
+  ],
 ];
 
 for (const [from, to] of replacements) {
@@ -44,7 +59,7 @@ if (!source.includes("paddingBottom: 18")) {
   throw new Error("Failed to add active-view bottom breathing room.");
 }
 
-if (!source.includes('<View style={{ height: 4 }} />')) {
+if (!source.includes("<View style={{ height: 4 }} />")) {
   throw new Error("Failed to add CTA-to-activity spacer.");
 }
 
