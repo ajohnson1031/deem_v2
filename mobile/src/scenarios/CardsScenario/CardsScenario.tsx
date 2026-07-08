@@ -1077,6 +1077,18 @@ function CardActivityPanel({ card }: { card: CardInventoryItem }) {
   );
 }
 
+function getActiveConvertButtonLabel(card: CardInventoryItem) {
+  return card.canConvert ? "Convert Balance" : "No Balance to Convert";
+}
+
+function getActiveConvertButtonBackground(card: CardInventoryItem) {
+  return card.canConvert ? cardsTeal : "rgba(148,163,184,0.22)";
+}
+
+function getActiveConvertButtonTextColor(card: CardInventoryItem) {
+  return card.canConvert ? "#FFFFFF" : cardsMuted;
+}
+
 function ActiveCardView({
   card,
   onClose,
@@ -1113,7 +1125,7 @@ function ActiveCardView({
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Convert balance for ${card.networkLabel}`}
+          accessibilityLabel={`${getActiveConvertButtonLabel(card)} for ${card.networkLabel}`}
           disabled={!card.canConvert}
           onPress={card.canConvert ? onConvert : undefined}
           style={({ pressed }) => ({
@@ -1121,12 +1133,16 @@ function ActiveCardView({
             borderRadius: summaryButtonRadius,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: cardsTeal,
-            opacity: !card.canConvert ? 0.54 : pressed ? 0.78 : 1,
+            backgroundColor: getActiveConvertButtonBackground(card),
+            opacity: card.canConvert && pressed ? 0.78 : 1,
           })}
         >
-          <Text variant="label" align="center" style={{ color: "#FFFFFF", ...cardsType.button }}>
-            Convert Balance
+          <Text
+            variant="label"
+            align="center"
+            style={{ color: getActiveConvertButtonTextColor(card), ...cardsType.button }}
+          >
+            {getActiveConvertButtonLabel(card)}
           </Text>
         </Pressable>
 
