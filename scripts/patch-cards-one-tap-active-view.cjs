@@ -42,17 +42,27 @@ if (source.includes(current)) {
   const block = source.slice(startIndex, blockEnd);
 
   if (!block.includes("cards={model.inventory}") || !block.includes("onSelectCard={(card) => {")) {
-    throw new Error("Located CardsLandingStack block does not look like the landing interaction block.");
+    throw new Error(
+      "Located CardsLandingStack block does not look like the landing interaction block.",
+    );
   }
 
   source = source.slice(0, startIndex) + next + source.slice(blockEnd);
 }
 
-if (!source.includes("onSelectCard={(card) => {\n                openActiveView(card);\n              }}")) {
+if (
+  !source.includes(
+    "onSelectCard={(card) => {\n                openActiveView(card);\n              }}",
+  )
+) {
   throw new Error("Failed to set one-tap active view semantics.");
 }
 
-if (source.includes("onSelectCard={(card) => {\n                configureCardsLandingTransition();\n                setSelectedCardId(card.id);\n              }}")) {
+if (
+  source.includes(
+    "onSelectCard={(card) => {\n                configureCardsLandingTransition();\n                setSelectedCardId(card.id);\n              }}",
+  )
+) {
   throw new Error("Old focus-only card tap semantics still present.");
 }
 
