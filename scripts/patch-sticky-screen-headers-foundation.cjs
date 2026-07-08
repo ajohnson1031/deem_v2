@@ -143,7 +143,11 @@ export function ScrollableScreen({ children, contentContainerStyle }: Scrollable
 {
   const rel = "mobile/src/scenarios/HomeScenario/HomeScenario.tsx";
   let source = read(rel);
-  source = ensureImport(source, 'import { useScreenStickyHeader } from "@/src/layout";', 'import { visualTokens } from "@/src/design/tokens/visual";');
+  source = ensureImport(
+    source,
+    'import { useScreenStickyHeader } from "@/src/layout";',
+    'import { visualTokens } from "@/src/design/tokens/visual";',
+  );
   source = source.replace("const homeTopPadding = visualTokens.screen.paddingTop - 6;\n", "");
   source = replaceRequired(
     source,
@@ -238,7 +242,11 @@ export function ScrollableScreen({ children, contentContainerStyle }: Scrollable
 {
   const rel = "mobile/src/scenarios/CardsScenario/CardsScenario.tsx";
   let source = read(rel);
-  source = ensureImport(source, 'import { useScreenStickyHeader } from "@/src/layout";', 'import { visualTokens } from "@/src/design/tokens/visual";');
+  source = ensureImport(
+    source,
+    'import { useScreenStickyHeader } from "@/src/layout";',
+    'import { visualTokens } from "@/src/design/tokens/visual";',
+  );
   source = source.replace("paddingTop: visualTokens.screen.paddingTop,", "paddingTop: 0,");
   source = replaceRequired(
     source,
@@ -317,7 +325,11 @@ export function ScrollableScreen({ children, contentContainerStyle }: Scrollable
 {
   const rel = "mobile/src/scenarios/WalletScenario/WalletScenario.tsx";
   let source = read(rel);
-  source = ensureImport(source, 'import { useScreenStickyHeader } from "@/src/layout";', 'import { visualTokens } from "@/src/design/tokens/visual";');
+  source = ensureImport(
+    source,
+    'import { useScreenStickyHeader } from "@/src/layout";',
+    'import { visualTokens } from "@/src/design/tokens/visual";',
+  );
   source = replaceRequired(
     source,
     `export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioProps) {
@@ -353,7 +365,11 @@ export function ScrollableScreen({ children, contentContainerStyle }: Scrollable
 {
   const rel = "mobile/src/scenarios/ActivityScenario/ActivityScenario.tsx";
   let source = read(rel);
-  source = ensureImport(source, 'import { useScreenStickyHeader } from "@/src/layout";', 'import { visualTokens } from "@/src/design/tokens/visual";');
+  source = ensureImport(
+    source,
+    'import { useScreenStickyHeader } from "@/src/layout";',
+    'import { visualTokens } from "@/src/design/tokens/visual";',
+  );
   source = replaceRequired(
     source,
     `}: ActivityScenarioProps) {
@@ -396,7 +412,11 @@ export function ScrollableScreen({ children, contentContainerStyle }: Scrollable
 {
   const rel = "mobile/src/scenarios/ProfileScenario/ProfileScenario.tsx";
   let source = read(rel);
-  source = ensureImport(source, 'import { useScreenStickyHeader } from "@/src/layout";', 'import { visualTokens } from "@/src/design/tokens/visual";');
+  source = ensureImport(
+    source,
+    'import { useScreenStickyHeader } from "@/src/layout";',
+    'import { visualTokens } from "@/src/design/tokens/visual";',
+  );
   source = replaceRequired(
     source,
     `export function ProfileScenario({ model, onAction }: ProfileScenarioProps) {
