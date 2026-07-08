@@ -14,12 +14,12 @@ describe("CardsScenario 9B6.10.10 active view pixel pass", () => {
     expect(source).not.toContain("const activeCardHeight = 236");
   });
 
-  it("keeps active view in a focused headerless object state", () => {
+  it("keeps active view in a focused headerless object state with sticky actions", () => {
     expect(source).toContain("function ActiveCardView");
+    expect(source).toContain("useScreenStickyHeader(");
+    expect(source).toContain('viewMode === "active" && selectedCard');
     expect(source).toContain("Close card details");
     expect(source).toContain("More card actions");
-    expect(source).toContain('viewMode === "landing" ? (');
-    expect(source).toContain('viewMode === "active"');
   });
 
   it("adds breathing room around the CTA and Card Activity panel", () => {

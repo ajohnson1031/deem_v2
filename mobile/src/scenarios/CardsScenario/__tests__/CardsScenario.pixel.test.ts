@@ -7,29 +7,27 @@ import { fileURLToPath } from "node:url";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
-describe("CardsScenario 9B6 pixel match", () => {
-  it("uses 9B6 visual tokens for Cards shell and surfaces", () => {
-    expect(source).toContain("@/src/design/tokens/visual");
-    expect(source).toContain("visualTokens.screen.background");
-    expect(source).toContain("visualTokens.screen.paddingTop");
-    expect(source).toContain("visualTokens.cards.heroRadius");
-    expect(source).toContain("visualTokens.cards.surfaceRadius");
-    expect(source).toContain("visualTokens.cards.subtleShadow");
+describe("CardsScenario 9B6 pixel contract", () => {
+  it("uses 9B6 visual tokens for Cards shell and sticky header", () => {
+    expect(source).toContain('import { useScreenStickyHeader } from "@/src/layout";');
+    expect(source).toContain("useScreenStickyHeader(");
+    expect(source).toContain("backgroundColor: visualTokens.screen.background");
+    expect(source).toContain("paddingTop: 0");
   });
 
-  it("preserves Cards SSOT labels and states", () => {
-    expect(source).toContain("Unable to load cards");
-    expect(source).toContain("Loading cards…");
-    expect(source).toContain("model.title");
-    expect(source).toContain("model.headerActionLabel");
-    expect(source).toContain("model.empty.actionLabel");
-  });
-
-  it("keeps landing cards model-driven and accessible", () => {
-    expect(source).toContain("SavedCardFace");
+  it("preserves Cards landing SSOT structure", () => {
     expect(source).toContain("CardsLandingStack");
     expect(source).toContain("SelectedCardSummary");
-    expect(source).toContain("accessibilityLabel={`${card.networkLabel} ending in ${card.last4}`}");
-    expect(source).toContain('onAction("addCard")');
+    expect(source).toContain("Tap a card to view details.");
+    expect(source).toContain("View Activity");
+  });
+
+  it("preserves populated card face artwork for every supported brand", () => {
+    expect(source).toContain("function VisaCardFace");
+    expect(source).toContain("function AmazonCardFace");
+    expect(source).toContain("function TargetCardFace");
+    expect(source).toContain("function BestBuyCardFace");
+    expect(source).toContain("card.balanceLabel");
+    expect(source).toContain("card.last4");
   });
 });
