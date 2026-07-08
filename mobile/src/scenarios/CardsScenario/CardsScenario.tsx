@@ -21,6 +21,7 @@ import {
 
 import { Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
+import { useScreenStickyHeader } from "@/src/layout";
 
 import type { CardInventoryItem } from "@/src/screens/cards";
 import type { CardsScenarioProps } from "./CardsScenario.types";
@@ -1089,16 +1090,6 @@ function ActiveCardView({
 }) {
   return (
     <Stack gap="lg" style={{ flex: 1, paddingBottom: 18 }}>
-      <Inline align="center" justify="space-between" style={{ marginBottom: 2 }}>
-        <HeaderActionButton label="Close card details" onPress={onClose}>
-          <X size={22} strokeWidth={2.25} color={cardsMuted} />
-        </HeaderActionButton>
-
-        <HeaderActionButton label="More card actions" onPress={onMore}>
-          <MoreHorizontal size={22} strokeWidth={2.25} color={cardsMuted} />
-        </HeaderActionButton>
-      </Inline>
-
       <Stack gap="md" style={{ paddingBottom: 22 }}>
         <View
           style={{
@@ -1165,25 +1156,41 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
     setViewMode("landing");
   }
 
+  useScreenStickyHeader(
+    viewMode === "active" && selectedCard ? (
+      <Inline align="center" justify="space-between">
+        <HeaderActionButton label="Close card details" onPress={closeActiveView}>
+          <X size={22} strokeWidth={2.25} color={cardsMuted} />
+        </HeaderActionButton>
+
+        <HeaderActionButton
+          label="More card actions"
+          onPress={() => onAction("cardActions", selectedCard)}
+        >
+          <MoreHorizontal size={22} strokeWidth={2.25} color={cardsMuted} />
+        </HeaderActionButton>
+      </Inline>
+    ) : (
+      <Inline align="center" justify="space-between" gap="md">
+        <Text variant="headingMedium" style={{ color: cardsInk, ...cardsType.title }}>
+          {model.title}
+        </Text>
+
+        <AddIconButton label={model.headerActionLabel} onPress={() => onAction("addCard")} />
+      </Inline>
+    ),
+    [model.headerActionLabel, model.title, selectedCard?.id, viewMode],
+  );
+
   return (
     <Stack
       gap="md"
       style={{
         flex: 1,
         backgroundColor: visualTokens.screen.background,
-        paddingTop: visualTokens.screen.paddingTop,
+        paddingTop: 0,
       }}
     >
-      {viewMode === "landing" ? (
-        <Inline align="center" justify="space-between" gap="md">
-          <Text variant="headingMedium" style={{ color: cardsInk, ...cardsType.title }}>
-            {model.title}
-          </Text>
-
-          <AddIconButton label={model.headerActionLabel} onPress={() => onAction("addCard")} />
-        </Inline>
-      ) : null}
-
       {model.state.error ? (
         <Surface
           variant="secondary"

@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable } from "react-native";
 
 import { Badge, Button, EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
+import { useScreenStickyHeader } from "@/src/layout";
 
 import type { WalletAction, WalletBalanceRow, WalletLinkedAccount } from "@/src/screens/wallet";
 import type { WalletScenarioProps } from "./WalletScenario.types";
@@ -166,20 +167,23 @@ function XrpBalanceRow({ row }: { row: WalletBalanceRow }) {
 }
 
 export function WalletScenario({ model, onAction, onAddCard }: WalletScenarioProps) {
+  useScreenStickyHeader(
+    <Inline align="center" justify="space-between" gap="md">
+      <Text variant="headingMedium">{model.title}</Text>
+      <VisibilityButton label={model.visibilityLabel} onPress={() => onAction("refresh")} />
+    </Inline>,
+    [model.title, model.visibilityLabel],
+  );
+
   return (
     <Stack
       gap="lg"
       style={{
         flex: 1,
         backgroundColor: visualTokens.screen.background,
-        paddingTop: visualTokens.screen.paddingTop,
+        paddingTop: 0,
       }}
     >
-      <Inline align="center" justify="space-between" gap="md">
-        <Text variant="headingMedium">{model.title}</Text>
-        <VisibilityButton label={model.visibilityLabel} onPress={() => onAction("refresh")} />
-      </Inline>
-
       {model.state.error ? (
         <Surface
           variant="secondary"
