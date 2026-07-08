@@ -213,6 +213,56 @@ const cardActivityGroups: CardActivityGroup[] = [
   },
 ];
 
+const cardActivityAmountByBrand: Record<string, string> = {
+  visa: "+102.4 XRP",
+  amazon: "+41.2 XRP",
+  target: "+31.6 XRP",
+  "best-buy": "+27.8 XRP",
+  generic: "+18.4 XRP",
+};
+
+function getSelectedCardActivityGroups(card: CardInventoryItem): CardActivityGroup[] {
+  const artKind = getCardArtKind(card);
+  const processorLabel = getMetadataProcessorLabel(card);
+  const conversionAmount = cardActivityAmountByBrand[artKind] ?? cardActivityAmountByBrand.generic;
+
+  return cardActivityGroups.map((group) => ({
+    ...group,
+    items: group.items.map((item) => {
+      if (item.id === "balance-checked") {
+        return {
+          ...item,
+          title: `${processorLabel} balance checked`,
+        };
+      }
+
+      if (item.id === "quote-generated") {
+        return {
+          ...item,
+          title: `${processorLabel} quote generated`,
+        };
+      }
+
+      if (item.id === "conversion-completed") {
+        return {
+          ...item,
+          title: `${processorLabel} conversion completed`,
+          amount: conversionAmount,
+        };
+      }
+
+      if (item.id === "card-added") {
+        return {
+          ...item,
+          title: `${card.networkLabel} added`,
+        };
+      }
+
+      return item;
+    }),
+  }));
+}
+
 function getMetadataProcessorLabel(card: CardInventoryItem) {
   const brand = card.brand.toLowerCase();
 
@@ -985,7 +1035,9 @@ function CardActivityRow({ item, isLast }: { item: CardActivityItem; isLast: boo
   );
 }
 
-function CardActivityPanel() {
+function CardActivityPanel({ card }: { card: CardInventoryItem }) {
+  const groups = getSelectedCardActivityGroups(card);
+
   return (
     <Surface
       variant="elevated"
@@ -1003,7 +1055,7 @@ function CardActivityPanel() {
           Card Activity
         </Text>
 
-        {cardActivityGroups.map((group) => (
+        {groups.map((group) => (
           <Stack key={group.label} gap="xs">
             <Text variant="label" style={{ color: cardsInk, ...cardsType.activitySection }}>
               {group.label}
@@ -1089,7 +1141,7 @@ function ActiveCardView({
 
         <View style={{ height: 4 }} />
 
-        <CardActivityPanel />
+        <CardActivityPanel card={card} />
       </Stack>
     </Stack>
   );
