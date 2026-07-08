@@ -1173,8 +1173,7 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
               cards={model.inventory}
               selectedCard={selectedCard}
               onSelectCard={(card) => {
-                configureCardsLandingTransition();
-                setSelectedCardId(card.id);
+                openActiveView(card);
               }}
             />
             <SelectedCardSummary
