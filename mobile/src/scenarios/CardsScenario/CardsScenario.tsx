@@ -1218,7 +1218,7 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
           <ActiveCardView
             card={selectedCard}
             onClose={closeActiveView}
-            onMore={() => undefined}
+            onMore={() => onAction("cardActions", selectedCard)}
             onConvert={() => onAction("convertCard", selectedCard)}
           />
         ) : (
