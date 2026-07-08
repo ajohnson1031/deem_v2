@@ -7,15 +7,16 @@ import { fileURLToPath } from "node:url";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
-describe("CardsScenario 9B6.10.7 active view foundation", () => {
-  it("adds local Cards view mode for landing and active states", () => {
+describe("CardsScenario active view foundation", () => {
+  it("keeps local Cards view mode for landing and active states", () => {
     expect(source).toContain('type CardsViewMode = "landing" | "active"');
     expect(source).toContain("const [viewMode, setViewMode]");
     expect(source).toContain('setViewMode("active")');
     expect(source).toContain('setViewMode("landing")');
   });
 
-  it("renders active card view with close/more actions in the sticky header layer", () => {
+  it("keeps active actions in the sticky header layer", () => {
+    expect(source).toContain('import { useScreenStickyHeader } from "@/src/layout";');
     expect(source).toContain("useScreenStickyHeader(");
     expect(source).toContain('viewMode === "active" && selectedCard');
     expect(source).toContain("Close card details");
@@ -23,18 +24,16 @@ describe("CardsScenario 9B6.10.7 active view foundation", () => {
     expect(source).toContain('onAction("cardActions", selectedCard)');
   });
 
-  it("renders targeted Card Activity in active-card mode", () => {
-    expect(source).toContain("function CardActivityPanel");
+  it("keeps ActiveCardView focused on selected-card content, not screen chrome", () => {
+    expect(source).toContain("function ActiveCardView");
+    expect(source).toContain("Convert Balance");
     expect(source).toContain("Card Activity");
-    expect(source).toContain("Balance checked");
-    expect(source).toContain("Quote generated");
-    expect(source).toContain("Conversion completed");
+    expect(source).toContain("<CardActivityPanel card={card} />");
   });
 
-  it("keeps active-card actions aligned to SSOT copy", () => {
-    expect(source).toContain("Convert Balance");
-    expect(source).toContain("Available balance");
-    expect(source).toContain("card.balanceLabel");
-    expect(source).toContain('onAction("convertCard", selectedCard)');
+  it("preserves active close and convert contracts", () => {
+    expect(source).toContain("function closeActiveView()");
+    expect(source).toContain('setViewMode("landing")');
+    expect(source).toContain('onConvert={() => onAction("convertCard", selectedCard)}');
   });
 });
