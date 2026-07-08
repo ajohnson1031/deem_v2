@@ -3,7 +3,6 @@ import { ArrowDown, CreditCard, Plus, RefreshCcw, ScanLine } from "lucide-react-
 
 import { Button, ConversionCard, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
-import { useScreenStickyHeader } from "@/src/layout";
 
 import type { HomeQuickAction } from "@/src/screens/home";
 import type { HomeScenarioProps } from "./HomeScenario.types";
@@ -461,43 +460,6 @@ function HomeRecentConversionCard({
 }
 
 export function HomeScenario({ model, onQuickAction, onRefresh }: HomeScenarioProps) {
-  useScreenStickyHeader(
-    <Inline align="center" justify="space-between" gap="md">
-      <Stack gap="xs" style={{ flex: 1 }}>
-        <Text
-          variant="bodySmall"
-          color="secondary"
-          style={{ color: homeMuted, ...homeType.greetingEyebrow }}
-        >
-          {model.greeting.eyebrow}
-        </Text>
-        <Text variant="headingMedium" style={{ color: homeInk, ...homeType.greetingTitle }}>
-          {model.greeting.title}
-        </Text>
-      </Stack>
-
-      <Surface
-        variant="elevated"
-        padding="md"
-        radius="round"
-        border="default"
-        style={{
-          width: avatarSize,
-          height: avatarSize,
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: avatarSize / 2,
-          ...visualTokens.cards.subtleShadow,
-        }}
-      >
-        <Text variant="label" align="center">
-          {model.greeting.avatarLabel}
-        </Text>
-      </Surface>
-    </Inline>,
-    [model.greeting.avatarLabel, model.greeting.eyebrow, model.greeting.title],
-  );
-
   return (
     <Stack
       gap="md"

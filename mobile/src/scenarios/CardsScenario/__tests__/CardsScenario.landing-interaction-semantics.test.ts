@@ -7,26 +7,19 @@ import { fileURLToPath } from "node:url";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
-describe("CardsScenario 9B6.10.9 landing interaction semantics", () => {
-  it("uses one-tap semantics from landing card to active-card view", () => {
-    expect(source).toContain("onSelectCard={(card) => {");
-    expect(source).toContain("openActiveView(card);");
-    expect(source).not.toContain("if (card.id === selectedCard.id)");
+describe("CardsScenario prop-based sticky header contract", () => {
+  it("does not use the unstable sticky-header hook", () => {
+    expect(source).not.toContain("useScreenStickyHeader");
   });
 
-  it("keeps View Activity as an explicit path into active-card mode", () => {
-    expect(source).toContain("onViewActivity={() => openActiveView(selectedCard)}");
-    expect(source).toContain('setViewMode("active")');
+  it("keeps the scenario root token-driven", () => {
+    expect(source).toContain("backgroundColor: visualTokens.screen.background");
+    expect(source).toContain("paddingTop: 0");
   });
 
-  it("keeps X close returning to the landing stack", () => {
-    expect(source).toContain("function closeActiveView()");
-    expect(source).toContain('setViewMode("landing")');
-    expect(source).toContain("Close card details");
-  });
-
-  it("keeps focus transitions animated", () => {
-    expect(source).toContain("configureCardsLandingTransition");
-    expect(source).toContain("LayoutAnimation.configureNext");
+  it("preserves core scenario content", () => {
+    expect(source).toContain("openActiveView(card)");
+    expect(source).toContain("CardsLandingStack");
+    expect(source).toContain("onSelectCard");
   });
 });

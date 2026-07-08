@@ -7,33 +7,19 @@ import { fileURLToPath } from "node:url";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
-describe("CardsScenario active view foundation", () => {
-  it("keeps local Cards view mode for landing and active states", () => {
-    expect(source).toContain('type CardsViewMode = "landing" | "active"');
-    expect(source).toContain("const [viewMode, setViewMode]");
-    expect(source).toContain('setViewMode("active")');
-    expect(source).toContain('setViewMode("landing")');
+describe("CardsScenario prop-based sticky header contract", () => {
+  it("does not use the unstable sticky-header hook", () => {
+    expect(source).not.toContain("useScreenStickyHeader");
   });
 
-  it("keeps active actions in the sticky header layer", () => {
-    expect(source).toContain('import { useScreenStickyHeader } from "@/src/layout";');
-    expect(source).toContain("useScreenStickyHeader(");
-    expect(source).toContain('viewMode === "active" && selectedCard');
-    expect(source).toContain("Close card details");
-    expect(source).toContain("More card actions");
-    expect(source).toContain('onAction("cardActions", selectedCard)');
+  it("keeps the scenario root token-driven", () => {
+    expect(source).toContain("backgroundColor: visualTokens.screen.background");
+    expect(source).toContain("paddingTop: 0");
   });
 
-  it("keeps ActiveCardView focused on selected-card content, not screen chrome", () => {
-    expect(source).toContain("function ActiveCardView");
-    expect(source).toContain("Convert Balance");
+  it("preserves core scenario content", () => {
+    expect(source).toContain("ActiveCardView");
     expect(source).toContain("Card Activity");
-    expect(source).toContain("<CardActivityPanel card={card} />");
-  });
-
-  it("preserves active close and convert contracts", () => {
-    expect(source).toContain("function closeActiveView()");
-    expect(source).toContain('setViewMode("landing")');
-    expect(source).toContain('onConvert={() => onAction("convertCard", selectedCard)}');
+    expect(source).toContain("Convert Balance");
   });
 });

@@ -2,7 +2,6 @@ import { Pressable } from "react-native";
 
 import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
-import { useScreenStickyHeader } from "@/src/layout";
 
 import type { ProfileRow } from "@/src/screens/profile";
 
@@ -92,8 +91,6 @@ function ProfileRowItem({
 }
 
 export function ProfileScenario({ model, onAction }: ProfileScenarioProps) {
-  useScreenStickyHeader(<Text variant="headingMedium">{model.title}</Text>, [model.title]);
-
   return (
     <Stack
       gap="lg"

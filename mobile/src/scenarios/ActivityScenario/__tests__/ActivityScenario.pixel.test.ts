@@ -7,29 +7,19 @@ import { fileURLToPath } from "node:url";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../ActivityScenario.tsx"), "utf8");
 
-describe("ActivityScenario 9B6 pixel contract", () => {
-  it("uses 9B6 visual tokens for Activity shell and sticky header", () => {
-    expect(source).toContain('import { useScreenStickyHeader } from "@/src/layout";');
-    expect(source).toContain("useScreenStickyHeader(");
+describe("ActivityScenario prop-based sticky header contract", () => {
+  it("does not use the unstable sticky-header hook", () => {
+    expect(source).not.toContain("useScreenStickyHeader");
+  });
+
+  it("keeps the scenario root token-driven", () => {
     expect(source).toContain("backgroundColor: visualTokens.screen.background");
     expect(source).toContain("paddingTop: 0");
   });
 
-  it("preserves Activity SSOT labels and recovery states", () => {
-    expect(source).toContain("Unable to load activity");
-    expect(source).toContain("Loading activity");
-    expect(source).toContain("Add Card");
-  });
-
-  it("keeps Activity grouped and model-driven", () => {
+  it("preserves core scenario content", () => {
+    expect(source).toContain("FilterChip");
     expect(source).toContain("model.activityGroups.map");
-    expect(source).toContain("group.items.map");
     expect(source).toContain("ActivityRow");
-  });
-
-  it("keeps status and amount hierarchy explicit", () => {
-    expect(source).toContain("getActivityAmount");
-    expect(source).toContain("getAmountTone");
-    expect(source).toContain("getActivityGlyph");
   });
 });

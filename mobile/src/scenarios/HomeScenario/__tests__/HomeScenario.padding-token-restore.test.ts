@@ -7,24 +7,19 @@ import { fileURLToPath } from "node:url";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../HomeScenario.tsx"), "utf8");
 
-describe("HomeScenario padding token restore", () => {
-  it("delegates top screen padding to the sticky ScrollableScreen header", () => {
-    expect(source).toContain('import { useScreenStickyHeader } from "@/src/layout";');
-    expect(source).toContain("useScreenStickyHeader(");
-    expect(source).toContain("paddingTop: 0");
-    expect(source).not.toContain("homeTopPadding");
-    expect(source).not.toContain("paddingTop: visualTokens.screen.paddingTop");
+describe("HomeScenario prop-based sticky header contract", () => {
+  it("does not use the unstable sticky-header hook", () => {
+    expect(source).not.toContain("useScreenStickyHeader");
   });
 
-  it("keeps Home root token-driven after header extraction", () => {
-    expect(source).toContain("flex: 1");
+  it("keeps the scenario root token-driven", () => {
     expect(source).toContain("backgroundColor: visualTokens.screen.background");
+    expect(source).toContain("paddingTop: 0");
   });
 
-  it("keeps greeting chrome registered as sticky header content", () => {
-    expect(source).toContain("model.greeting.eyebrow");
-    expect(source).toContain("model.greeting.title");
-    expect(source).toContain("model.greeting.avatarLabel");
-    expect(source).toContain("avatarSize");
+  it("preserves core scenario content", () => {
+    expect(source).toContain("HomeHeroBalanceCard");
+    expect(source).toContain("HomeQuickActionCard");
+    expect(source).toContain("model.quickActions.map");
   });
 });

@@ -2,7 +2,6 @@ import { ActivityIndicator, Pressable } from "react-native";
 
 import { EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
-import { useScreenStickyHeader } from "@/src/layout";
 import type { ActivityItem } from "@/src/lib/contracts";
 import type { ActivityFilter } from "@/src/screens/activity";
 
@@ -153,18 +152,6 @@ export function ActivityScenario({
   onSelectFilter,
   onOpenActivity,
 }: ActivityScenarioProps) {
-  useScreenStickyHeader(
-    <Stack gap="md">
-      <Text variant="headingMedium">{model.title}</Text>
-      <Inline gap="sm" wrap>
-        {model.filters.map((filter) => (
-          <FilterChip key={filter.key} filter={filter} onSelectFilter={onSelectFilter} />
-        ))}
-      </Inline>
-    </Stack>,
-    [model.filters, model.title, onSelectFilter],
-  );
-
   return (
     <Stack
       gap="lg"

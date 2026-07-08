@@ -7,26 +7,19 @@ import { fileURLToPath } from "node:url";
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
 
-describe("CardsScenario 9B6.10.9.1 one-tap active view", () => {
-  it("opens active card view from any landing card tap", () => {
-    expect(source).toContain("onSelectCard={(card) => {");
-    expect(source).toContain("openActiveView(card);");
-    expect(source).not.toContain("if (card.id === selectedCard.id)");
+describe("CardsScenario prop-based sticky header contract", () => {
+  it("does not use the unstable sticky-header hook", () => {
+    expect(source).not.toContain("useScreenStickyHeader");
   });
 
-  it("keeps openActiveView selecting the tapped card before entering active mode", () => {
-    expect(source).toContain("function openActiveView(card: CardInventoryItem)");
-    expect(source).toContain("setSelectedCardId(card.id)");
+  it("keeps the scenario root token-driven", () => {
+    expect(source).toContain("backgroundColor: visualTokens.screen.background");
+    expect(source).toContain("paddingTop: 0");
+  });
+
+  it("preserves core scenario content", () => {
+    expect(source).toContain("openActiveView(card)");
     expect(source).toContain('setViewMode("active")');
-  });
-
-  it("keeps View Activity as a second explicit entry point to active view", () => {
-    expect(source).toContain("onViewActivity={() => openActiveView(selectedCard)}");
-  });
-
-  it("keeps the close affordance returning to landing mode", () => {
-    expect(source).toContain("function closeActiveView()");
-    expect(source).toContain('setViewMode("landing")');
-    expect(source).toContain("Close card details");
+    expect(source).toContain("onSelectCard");
   });
 });

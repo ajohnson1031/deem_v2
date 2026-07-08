@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Pressable } from "react-native";
 
 import { getWalletBalance } from "@/src/api";
+import { Inline, Text } from "@/src/design";
 import { ScrollableScreen } from "@/src/layout";
 import type { BalanceResponse } from "@/src/lib/contracts";
 import { APP_ROUTES } from "@/src/navigation";
@@ -102,7 +103,20 @@ export default function WalletScreen() {
   );
 
   return (
-    <ScrollableScreen>
+    <ScrollableScreen
+      stickyHeader={
+        <Inline align="center" justify="space-between" gap="md">
+          <Text variant="headingMedium">{model.title}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={model.visibilityLabel}
+            onPress={() => onAction("refresh")}
+          >
+            <Text variant="label">◎</Text>
+          </Pressable>
+        </Inline>
+      }
+    >
       <WalletScenario
         model={model}
         onAction={onAction}
