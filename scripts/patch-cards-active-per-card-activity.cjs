@@ -137,13 +137,10 @@ source = source.replace(
   `function CardActivityPanel({ card }: { card: CardInventoryItem }) {
   const groups = getSelectedCardActivityGroups(card);
 
-  return (`
+  return (`,
 );
 
-source = source.replace(
-  `{cardActivityGroups.map((group) => (`,
-  `{groups.map((group) => (`
-);
+source = source.replace(`{cardActivityGroups.map((group) => (`, `{groups.map((group) => (`);
 
 source = source.replaceAll("<CardActivityPanel />", "<CardActivityPanel card={card} />");
 
