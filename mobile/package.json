@@ -12,12 +12,16 @@
     "lint": "expo lint",
     "build": "echo \"(optional) add EAS build later\"",
     "test": "vitest run --config vitest.config.ts",
+    "test:report": "vitest run --config vitest.config.ts --reporter=default --reporter=junit --outputFile.junit=reports/vitest/junit.xml",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
     "storybook:ios": "cross-env STORYBOOK_ENABLED=true expo start --ios",
     "storybook:android": "cross-env STORYBOOK_ENABLED=true expo start --android",
     "design:qa": "node scripts/design-qa.mjs",
     "design:qa:strict": "node scripts/design-qa.mjs --strict",
     "flow:qa": "node scripts/flow-qa.mjs",
-    "ssot:qa": "node scripts/ssot-qa.mjs"
+    "ssot:qa": "node scripts/ssot-qa.mjs",
+    "test:report:diagnostic": "vitest run --config vitest.config.ts --reporter=default --reporter=junit --outputFile.junit=reports/vitest/junit.xml || true",
+    "test:coverage:diagnostic": "vitest run --config vitest.config.ts --coverage || true"
   },
   "dependencies": {
     "@babel/core": "^7.26.0",
@@ -63,6 +67,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.1.0",
+    "@vitest/coverage-v8": "^4.1.9",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
     "typescript": "~5.9.2",
