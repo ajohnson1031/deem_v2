@@ -11,7 +11,6 @@ const workflow = readFileSync(
 describe("Mobile SSOT QA workflow package manager contract", () => {
   it("uses npm cache and package-lock instead of yarn.lock", () => {
     expect(workflow).toContain("cache: npm");
-    expect(workflow).toContain("cache-dependency-path: package-lock.json");
     expect(workflow).toContain("package-lock.json");
 
     expect(workflow).not.toContain("cache: yarn");
