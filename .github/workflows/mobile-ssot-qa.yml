@@ -5,7 +5,7 @@ on:
     paths:
       - "mobile/**"
       - "package.json"
-      - "yarn.lock"
+      - "package-lock.json"
       - ".github/workflows/mobile-ssot-qa.yml"
   push:
     branches:
@@ -14,7 +14,7 @@ on:
     paths:
       - "mobile/**"
       - "package.json"
-      - "yarn.lock"
+      - "package-lock.json"
       - ".github/workflows/mobile-ssot-qa.yml"
   workflow_dispatch:
 
@@ -40,11 +40,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: yarn
-          cache-dependency-path: yarn.lock
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: npm install
 
       - name: Run mobile SSOT QA gate
         run: npm run ssot:qa
