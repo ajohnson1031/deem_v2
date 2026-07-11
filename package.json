@@ -20,13 +20,13 @@
     "dev:android": "npm -w mobile run android",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "lint": "yarn workspace backend lint && yarn workspace mobile lint",
+    "lint": "npm -w backend run lint && npm -w mobile run lint",
     "prepare": "husky",
     "infra:up": "docker compose -f backend/docker-compose.yml up -d",
     "infra:down": "docker compose -f backend/docker-compose.yml down",
     "db:migrate": "prisma migrate dev --config prisma.config.ts",
     "db:generate": "prisma generate --config prisma.config.ts",
-    "test": "yarn workspace backend test && yarn workspace mobile test",
+    "test": "npm -w backend test && npm -w mobile test",
     "ssot:qa": "npm run ssot:qa -w mobile"
   },
   "lint-staged": {
