@@ -289,19 +289,9 @@ export function createHomeModel({
         description: "Register a new gift card.",
       },
       {
-        key: "convert",
-        label: "Convert",
-        description: "Start a card-to-XRP conversion.",
-      },
-      {
         key: "withdraw",
         label: "Withdraw",
         description: "Move XRP value to cash.",
-      },
-      {
-        key: "scan",
-        label: "Scan",
-        description: "Scan a card balance.",
       },
     ],
     recentConversion,

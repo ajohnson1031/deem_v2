@@ -28,14 +28,7 @@ const ssotContracts = [
   {
     label: "Home SSOT",
     files: ["src/screens/home/home.model.ts", "src/scenarios/HomeScenario/HomeScenario.tsx"],
-    required: [
-      "Recent Conversion",
-      "Conversion in Progress",
-      "Add Card",
-      "Convert",
-      "Withdraw",
-      "Scan",
-    ],
+    required: ["Latest Conversion", "Conversion in Progress", "Add Card", "Withdraw"],
     forbidden: ["Recent Activity"],
   },
   {

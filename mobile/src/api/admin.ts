@@ -2,15 +2,7 @@ import { apiFetch } from "@/src/lib/api";
 import type { Money } from "@/src/lib/contracts";
 
 export type AdminEventCategory =
-  | "status"
-  | "provider"
-  | "ledger"
-  | "action"
-  | "admin"
-  | "error"
-  | "job"
-  | "step"
-  | "misc";
+  "status" | "provider" | "ledger" | "action" | "admin" | "error" | "job" | "step" | "misc";
 
 export type AdminConversionProviderFilter = "all" | "giftcard" | "crypto" | "payout";
 export type AdminConversionFailureFilter = "all" | "failed_only" | "non_failed";

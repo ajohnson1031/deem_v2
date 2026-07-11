@@ -1,9 +1,5 @@
 export type DemoConversionScenario =
-  | "completed"
-  | "paused_for_bank"
-  | "failed_payout"
-  | "failed_crypto_buy"
-  | "processing";
+  "completed" | "paused_for_bank" | "failed_payout" | "failed_crypto_buy" | "processing";
 
 export type DemoSeedConversion = {
   id: string;

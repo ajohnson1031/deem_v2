@@ -22,15 +22,7 @@ async function addEvent(conversionId: string, type: string, payload: any) {
 }
 
 type AdminEventCategory =
-  | "status"
-  | "provider"
-  | "ledger"
-  | "action"
-  | "admin"
-  | "error"
-  | "job"
-  | "step"
-  | "misc";
+  "status" | "provider" | "ledger" | "action" | "admin" | "error" | "job" | "step" | "misc";
 
 function eventCategory(type: string): AdminEventCategory {
   if (type === "STATUS_CHANGED") return "status";

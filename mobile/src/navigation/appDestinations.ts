@@ -44,7 +44,7 @@ export const PRIMARY_APP_DESTINATIONS = [
     shortLabel: "Activity",
     description: "Track conversions, payouts, and required actions.",
     route: APP_ROUTES.activity,
-    iconName: "activity",
+    iconName: "clock",
     section: "primary",
     visibility: "authenticated",
   },

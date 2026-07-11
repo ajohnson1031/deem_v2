@@ -5,22 +5,53 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(currentDir, "../HomeScenario.tsx"), "utf8");
+const homeSource = readFileSync(resolve(currentDir, "../HomeScenario.tsx"), "utf8");
+const modelSource = readFileSync(
+  resolve(currentDir, "../../../screens/home/home.model.ts"),
+  "utf8",
+);
 
-describe("HomeScenario 9B6.9.4 hero responsive fix", () => {
-  it("keeps the chart edge-to-edge as a contained right-side hero composition", () => {
-    expect(source).toContain("const heroMinHeight = 178");
-    expect(source).toContain('position: "absolute"');
-    expect(source).toContain("right: 0");
-    expect(source).toContain("bottom: 0");
-    expect(source).toContain('width: "50%"');
+describe("HomeScenario current Figma SSoT contract", () => {
+  it("uses the current four-state Figma Home SSoT", () => {
+    expect(homeSource).toContain('const figmaSsotNode = "53:2"');
+    expect(homeSource).toContain(
+      'type HomeRenderState = "default" | "populated" | "loading" | "error"',
+    );
+    expect(homeSource).toContain("getHomeRenderState");
+    expect(homeSource).toContain("LatestConversionSection");
+    expect(homeSource).toContain("ConversionInProgressSection");
+    expect(homeSource).toContain("LoadingSectionCard");
+    expect(homeSource).toContain("ErrorSectionCard");
   });
 
-  it("keeps the balance value in a text-priority stack", () => {
-    expect(source).toContain("HomeHeroBalanceCard");
-    expect(source).toContain("HeroChartElement");
-    expect(source).toContain("model.balance.fiatValue");
-    expect(source).toContain("fontSize: 39");
-    expect(source).toContain("lineHeight: 43");
+  it("uses native mobile readable sizing instead of board-scale typography", () => {
+    expect(homeSource).toContain("sectionLabelSize: Math.round(14 * scale)");
+    expect(homeSource).toContain("heroAmountSize: Math.round(34 * scale)");
+    expect(homeSource).toContain("actionLabelSize: Math.round(13 * scale)");
+    expect(homeSource).toContain("rowTitleSize: Math.round(14 * scale)");
+    expect(homeSource).toContain("contentMaxWidth / 364");
+  });
+
+  it("keeps the compact Figma Home layout and responsive guards", () => {
+    expect(homeSource).toContain("heroHeight: Math.round(138 * scale)");
+    expect(homeSource).toContain("quickActionHeight: Math.round(76 * scale)");
+    expect(homeSource).toContain("sectionCardMinHeight: Math.round(112 * scale)");
+    expect(homeSource).toContain("maxWidth: metrics.contentMaxWidth");
+    expect(homeSource).toContain('alignSelf: "center"');
+    expect(homeSource).toContain("minWidth: 0");
+  });
+
+  it("uses the Figma Home quick actions", () => {
+    expect(modelSource).toContain('key: "addCard"');
+    expect(modelSource).toContain('key: "withdraw"');
+    expect(modelSource).not.toContain('key: "convert"');
+    expect(modelSource).not.toContain('key: "scan"');
+  });
+
+  it("does not revive retired Home visual directions", () => {
+    expect(homeSource).not.toContain("HeroChartElement");
+    expect(homeSource).not.toContain("heroChartBars");
+    expect(homeSource).not.toContain("homeSoftBlue");
+    expect(homeSource).not.toContain("homeSoftTeal");
   });
 });
