@@ -2,12 +2,7 @@ import type { ReactNode } from "react";
 import type { ViewStyle } from "react-native";
 
 export type ConversionCardTone =
-  | "success"
-  | "warning"
-  | "error"
-  | "pending"
-  | "processing"
-  | "neutral";
+  "success" | "warning" | "error" | "pending" | "processing" | "neutral";
 
 export type ConversionCardProps = {
   title: string;

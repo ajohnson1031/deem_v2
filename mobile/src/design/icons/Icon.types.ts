@@ -12,6 +12,7 @@ export type IconName =
   | "chevronDown"
   | "chevronRight"
   | "close"
+  | "clock"
   | "convert"
   | "error"
   | "filter"

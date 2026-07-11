@@ -3,11 +3,7 @@ import type { Prisma } from "@prisma/client";
 export type ProviderName = "giftcard" | "crypto" | "payout" | "kyc";
 
 export type ProviderOperation =
-  | "capture_value"
-  | "buy_xrp"
-  | "sell_xrp"
-  | "ach_payout"
-  | "ensure_verified";
+  "capture_value" | "buy_xrp" | "sell_xrp" | "ach_payout" | "ensure_verified";
 
 export type ProviderSuccessResult<TExtra extends Record<string, unknown> = Record<string, never>> =
   TExtra & {
@@ -21,8 +17,7 @@ export type ProviderFailureResult = {
 };
 
 export type ProviderResult<TExtra extends Record<string, unknown> = Record<string, never>> =
-  | ProviderSuccessResult<TExtra>
-  | ProviderFailureResult;
+  ProviderSuccessResult<TExtra> | ProviderFailureResult;
 
 export type ProviderCallEventInput = {
   provider: ProviderName;

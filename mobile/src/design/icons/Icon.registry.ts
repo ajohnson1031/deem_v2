@@ -43,6 +43,7 @@ export const ICON_REGISTRY: Record<IconName, LucideIconComponent> = {
   chevronDown: ChevronDown,
   chevronRight: ChevronRight,
   close: X,
+  clock: Clock,
   convert: Repeat2,
   error: XCircle,
   filter: SlidersHorizontal,

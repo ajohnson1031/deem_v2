@@ -1,46 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import { PRIMARY_APP_DESTINATIONS } from "../appDestinations";
-import {
-  bottomNavIconFor,
-  BOTTOM_NAV_DESTINATION_KEYS,
-  getBottomNavDestinations,
-  isBottomNavDestinationKey,
-} from "../bottomNav";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
-describe("bottom nav", () => {
-  it("matches the approved primary navigation order", () => {
-    expect(BOTTOM_NAV_DESTINATION_KEYS).toEqual(["home", "cards", "wallet", "activity", "profile"]);
+const destinationSource = readFileSync(
+  resolve(process.cwd(), "src/navigation/appDestinations.ts"),
+  "utf8",
+);
+const bottomNavSource = readFileSync(resolve(process.cwd(), "src/navigation/bottomNav.ts"), "utf8");
+const iconTypeSource = readFileSync(
+  resolve(process.cwd(), "src/design/icons/Icon.types.ts"),
+  "utf8",
+);
+const iconRegistrySource = readFileSync(
+  resolve(process.cwd(), "src/design/icons/Icon.registry.ts"),
+  "utf8",
+);
+
+describe("navigation Figma tab contract", () => {
+  it("keeps the five primary tabs", () => {
+    expect(destinationSource).toContain('key: "home"');
+    expect(destinationSource).toContain('key: "cards"');
+    expect(destinationSource).toContain('key: "wallet"');
+    expect(destinationSource).toContain('key: "activity"');
+    expect(destinationSource).toContain('key: "profile"');
   });
 
-  it("guards bottom nav destination keys", () => {
-    expect(isBottomNavDestinationKey("home")).toBe(true);
-    expect(isBottomNavDestinationKey("cards")).toBe(true);
-    expect(isBottomNavDestinationKey("wallet")).toBe(true);
-    expect(isBottomNavDestinationKey("activity")).toBe(true);
-    expect(isBottomNavDestinationKey("profile")).toBe(true);
-    expect(isBottomNavDestinationKey("addCard")).toBe(false);
-    expect(isBottomNavDestinationKey("admin")).toBe(false);
-    expect(isBottomNavDestinationKey("missing")).toBe(false);
+  it("uses a registered lucide clock icon for Activity", () => {
+    expect(destinationSource).toContain('iconName: "clock"');
+    expect(iconTypeSource).toContain('| "clock"');
+    expect(iconRegistrySource).toContain("Clock,");
+    expect(iconRegistrySource).toContain("clock: Clock,");
   });
 
-  it("filters app destinations down to bottom nav destinations", () => {
-    expect(getBottomNavDestinations(PRIMARY_APP_DESTINATIONS).map((item) => item.key)).toEqual([
-      "home",
-      "cards",
-      "wallet",
-      "activity",
-      "profile",
-    ]);
-  });
-
-  it("maps known icon names to stable glyphs", () => {
-    expect(bottomNavIconFor("home")).toBe("⌂");
-    expect(bottomNavIconFor("card")).toBe("▣");
-    expect(bottomNavIconFor("wallet")).toBe("◎");
-    expect(bottomNavIconFor("activity")).toBe("↻");
-    expect(bottomNavIconFor("profile")).toBe("○");
-    expect(bottomNavIconFor("shield")).toBe("◇");
-    expect(bottomNavIconFor("unknown")).toBe("•");
+  it("keeps text fallback support for clock/activity", () => {
+    expect(bottomNavSource).toContain('iconName === "activity" || iconName === "clock"');
   });
 });

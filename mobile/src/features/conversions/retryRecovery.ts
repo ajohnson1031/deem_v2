@@ -3,12 +3,7 @@ import type { ConversionDto } from "@/src/lib/contracts";
 import retryCopy from "./retryCopy.json";
 
 export type RetryRecoveryKind =
-  | "KYC"
-  | "VALUE_CAPTURE"
-  | "XRP_PURCHASE"
-  | "OFFRAMP"
-  | "PAYOUT"
-  | "UNKNOWN";
+  "KYC" | "VALUE_CAPTURE" | "XRP_PURCHASE" | "OFFRAMP" | "PAYOUT" | "UNKNOWN";
 
 export type RetryRecoveryCopy = {
   kind: RetryRecoveryKind;

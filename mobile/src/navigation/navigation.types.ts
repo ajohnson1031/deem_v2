@@ -19,9 +19,7 @@ export type StaticRoutePath =
   | "/(app)/developer/component-gallery";
 
 export type DynamicRouteName =
-  | "conversionDetail"
-  | "adminConversionDetail"
-  | "adminConversionEvents";
+  "conversionDetail" | "adminConversionDetail" | "adminConversionEvents";
 
 export type AppRouteKey =
   | "auth"

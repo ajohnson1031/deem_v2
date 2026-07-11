@@ -56,12 +56,13 @@ export function AppTabBar({ destinations, activeKey, onSelect, style }: AppTabBa
 
                 <Text
                   variant="caption"
-                  color={selected ? "primary" : "secondary"}
+                  color="secondary"
                   weight={selected ? "800" : "700"}
                   align="center"
                   numberOfLines={1}
                   style={{
                     maxWidth: "100%",
+                    color: selected ? theme.colors.accent.primary : theme.colors.text.secondary,
                   }}
                 >
                   {destination.shortLabel}

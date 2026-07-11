@@ -43,8 +43,7 @@ export function ScrollableScreen({
             backgroundColor,
             paddingTop: visualTokens.screen.paddingTop,
             paddingBottom: 12,
-            borderBottomWidth: 1,
-            borderBottomColor: "rgba(226,232,240,0.72)",
+            borderBottomWidth: 0,
           }}
         >
           {stickyHeader}

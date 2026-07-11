@@ -24,7 +24,7 @@ export function bottomNavIconFor(iconName: string) {
   if (iconName === "home") return "⌂";
   if (iconName === "card") return "▣";
   if (iconName === "shield" || iconName === "security") return "◇";
-  if (iconName === "activity") return "↻";
+  if (iconName === "activity" || iconName === "clock") return "◷";
   if (iconName === "wallet") return "◎";
   if (iconName === "profile") return "○";
 
