@@ -87,8 +87,8 @@ Home must preserve:
 Good morning,
 Aaron
 Total Balance
-Quick Actions: Add Card, Convert, Withdraw, Scan
-Recent Conversion
+Quick Actions: Add Card, Withdraw
+Latest Conversion
 Conversion in Progress
 ```
 
