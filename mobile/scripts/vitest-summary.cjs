@@ -103,12 +103,7 @@ function rawOutputBlock() {
     ].join("\n");
   }
 
-  return [
-    "```txt",
-    combined.slice(-12000),
-    "```",
-    "",
-  ].join("\n");
+  return ["```txt", combined.slice(-12000), "```", ""].join("\n");
 }
 
 function fallbackSummary() {
@@ -129,10 +124,13 @@ if (fs.existsSync(junitPath)) {
   const xml = fs.readFileSync(junitPath, "utf8");
   const { suites, totals } = parseJUnit(xml);
   const failedSuites = suites.filter((suite) => suite.failures + suite.errors > 0);
-  const passedSuites = suites.filter((suite) => suite.failures + suite.errors === 0 && suite.tests > 0);
+  const passedSuites = suites.filter(
+    (suite) => suite.failures + suite.errors === 0 && suite.tests > 0,
+  );
   const failedTests = totals.failures + totals.errors;
   const passedTests = Math.max(totals.tests - failedTests - totals.skipped, 0);
-  const failedBeforeCollection = result.status !== 0 && totals.tests === 0 && failedSuites.length === 0;
+  const failedBeforeCollection =
+    result.status !== 0 && totals.tests === 0 && failedSuites.length === 0;
 
   const lines = [
     "# Vitest Summary",
