@@ -87,8 +87,26 @@ function parseJUnit(xml) {
   return { suites, totals };
 }
 
-function fallbackSummary() {
+function rawOutputBlock() {
   const combined = `${stdout}\n${stderr}`.trim();
+
+  if (!combined) {
+    return [
+      "No raw Vitest output was captured.",
+      "",
+      "Try running:",
+      "",
+      "```bash",
+      "npx vitest run --config vitest.config.ts --reporter=verbose",
+      "```",
+      "",
+    ].join("\n");
+  }
+
+  return ["```txt", combined.slice(-12000), "```", ""].join("\n");
+}
+
+function fallbackSummary() {
   return [
     "# Vitest Summary",
     "",
@@ -96,10 +114,7 @@ function fallbackSummary() {
     "",
     "JUnit XML was not found, so this is the raw Vitest output.",
     "",
-    "```txt",
-    combined.slice(-12000),
-    "```",
-    "",
+    rawOutputBlock(),
   ].join("\n");
 }
 
@@ -109,9 +124,13 @@ if (fs.existsSync(junitPath)) {
   const xml = fs.readFileSync(junitPath, "utf8");
   const { suites, totals } = parseJUnit(xml);
   const failedSuites = suites.filter((suite) => suite.failures + suite.errors > 0);
-  const passedSuites = suites.filter((suite) => suite.failures + suite.errors === 0);
+  const passedSuites = suites.filter(
+    (suite) => suite.failures + suite.errors === 0 && suite.tests > 0,
+  );
   const failedTests = totals.failures + totals.errors;
   const passedTests = Math.max(totals.tests - failedTests - totals.skipped, 0);
+  const failedBeforeCollection =
+    result.status !== 0 && totals.tests === 0 && failedSuites.length === 0;
 
   const lines = [
     "# Vitest Summary",
@@ -134,6 +153,14 @@ if (fs.existsSync(junitPath)) {
     }
 
     lines.push("");
+  } else if (failedBeforeCollection) {
+    lines.push("## Runner failed before collecting tests", "");
+    lines.push(
+      "Vitest exited with a non-zero status, but JUnit reported 0 collected tests. This usually means a transform, import, setup, or config error happened before test execution.",
+      "",
+    );
+    lines.push("## Raw Vitest output", "");
+    lines.push(rawOutputBlock());
   } else {
     lines.push("No failed tests.", "");
   }

@@ -1,25 +1,24 @@
 import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
+const source = readFileSync(
+  resolve(process.cwd(), "src/scenarios/CardsScenario/CardsScenario.tsx"),
+  "utf8",
+);
 
-describe("CardsScenario active more action smoke contract", () => {
-  it("keeps active-card mode available", () => {
-    expect(source).toContain('type CardsViewMode = "landing" | "active"');
-    expect(source).toContain('setViewMode("active")');
-    expect(source).toContain("ActiveCardView");
+describe("CardsScenario active-more-action-contract", () => {
+  it("keeps active-card header actions", () => {
+    expect(source).toContain("function ActiveCardsHeader");
+    expect(source).toContain("Close card details");
+    expect(source).toContain("More card actions");
+    expect(source).toContain("Ellipsis");
   });
 
-  it("keeps the active-card More affordance chrome available", () => {
-    expect(source).toContain("MoreHorizontal");
-    expect(source).toContain("HeaderActionButton");
-  });
-
-  it("does not depend on the removed sticky-header hook implementation", () => {
-    expect(source).not.toContain("useScreenStickyHeader");
+  it("keeps the active header buttons accessible", () => {
+    expect(source).toContain("function CircleHeaderButton");
+    expect(source).toContain("accessibilityRole");
+    expect(source).toContain("accessibilityLabel");
   });
 });

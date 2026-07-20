@@ -1,25 +1,24 @@
 import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
+const source = readFileSync(
+  resolve(process.cwd(), "src/scenarios/CardsScenario/CardsScenario.tsx"),
+  "utf8",
+);
 
-describe("CardsScenario prop-based sticky header contract", () => {
-  it("does not use the unstable sticky-header hook", () => {
-    expect(source).not.toContain("useScreenStickyHeader");
+describe("CardsScenario active-conversion-cta-state", () => {
+  it("keeps the active conversion CTA in the active card view", () => {
+    expect(source).toContain("function ActiveCardView");
+    expect(source).toContain('accessibilityLabel="Convert Balance"');
+    expect(source).toContain("Convert Balance");
+    expect(source).toContain("ArrowLeftRight");
   });
 
-  it("keeps the scenario root token-driven", () => {
-    expect(source).toContain("backgroundColor: visualTokens.screen.background");
-    expect(source).toContain("paddingTop: 0");
-  });
-
-  it("preserves core scenario content", () => {
-    expect(source).toContain("getActiveConvertButtonLabel");
-    expect(source).toContain("No Balance to Convert");
-    expect(source).toContain("disabled={!card.canConvert}");
+  it("keeps expired cards unable to convert", () => {
+    expect(source).toContain("function ExpiredCardView");
+    expect(source).toContain("Unavailable");
+    expect(source).toContain("This card has expired and has a");
   });
 });

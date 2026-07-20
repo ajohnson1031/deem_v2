@@ -1,25 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
+const source = readFileSync(
+  resolve(process.cwd(), "src/scenarios/CardsScenario/CardsScenario.tsx"),
+  "utf8",
+);
 
-describe("CardsScenario prop-based sticky header contract", () => {
-  it("does not use the unstable sticky-header hook", () => {
-    expect(source).not.toContain("useScreenStickyHeader");
-  });
-
-  it("keeps the scenario root token-driven", () => {
-    expect(source).toContain("backgroundColor: visualTokens.screen.background");
-    expect(source).toContain("paddingTop: 0");
-  });
-
-  it("preserves core scenario content", () => {
-    expect(source).toContain("openActiveView(card)");
-    expect(source).toContain('setViewMode("active")');
-    expect(source).toContain("onSelectCard");
+describe("CardsScenario one-tap-active-view", () => {
+  it("keeps one-tap active view state transition", () => {
+    expect(source).toContain("function openCard");
+    expect(source).toContain("setSelectedCardId(card.id)");
+    expect(source).toContain("setIsActive(true)");
+    expect(source).toContain('renderState === "active"');
   });
 });

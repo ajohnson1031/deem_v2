@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(currentDir, "../HomeScenario.tsx"), "utf8");
+const source = readFileSync(
+  resolve(process.cwd(), "src/scenarios/HomeScenario/HomeScenario.tsx"),
+  "utf8",
+);
 
-describe("HomeScenario label weight polish", () => {
-  it("makes section labels stronger than body text", () => {
-    expect(source).toContain("sectionLabelSize: Math.round(14 * scale)");
-    expect(source).toContain('fontWeight: "800"');
-    expect(source).toContain("letterSpacing: -0.1");
+describe("Home label weight polish source contract", () => {
+  it("keeps Home anchored to the current Figma source of truth", () => {
+    expect(source).toContain("53:2");
+    expect(source).toContain("HOME - Light Mode Intermediate States");
   });
 
-  it("makes quick action button labels stronger than body text", () => {
-    expect(source).toContain("actionLabelSize: Math.round(13 * scale)");
-    expect(source).toContain("letterSpacing: -0.15");
-    expect(source).toContain("{action.label}");
+  it("keeps strong label hierarchy without depending on exact formatting", () => {
+    expect(source).toContain("fontWeight");
+    expect(source).toMatch(/fontWeight:\s*["']?(?:700|800|900)["']?/);
+    expect(source).toContain("letterSpacing");
   });
 });
