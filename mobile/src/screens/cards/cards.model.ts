@@ -1,8 +1,11 @@
 export type CardsActionKey = "addCard" | "convertCard";
 
+export type CardBrandKey = "visa" | "amazon" | "target" | "best-buy";
+
 export type CardInventoryItem = {
   id: string;
   brand: string;
+  brandKey: CardBrandKey;
   last4: string;
   networkLabel: string;
   balanceLabel: string;
@@ -13,6 +16,8 @@ export type CardInventoryItem = {
   convertActionDisabled: boolean;
   tone: "neutral" | "good" | "warn" | "bad";
   canConvert: boolean;
+  addedLabel: string;
+  expiryLabel: string;
 };
 
 export type CardsModelInput = {
@@ -23,6 +28,8 @@ export type CardsModelInput = {
 };
 
 export type CardsModel = {
+  figmaSsotNode: "84:65";
+  figmaSsotName: "Cards Screen Intermediate States";
   title: string;
   headerActionLabel: string;
   convertLabel: string;
@@ -40,18 +47,6 @@ export type CardsModel = {
   };
 };
 
-function normalizeBrandLabel(brand: string) {
-  if (brand.toUpperCase() === "VISA") return "Visa";
-  if (brand.toUpperCase() === "BEST BUY") return "Best Buy";
-
-  return brand
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
 function createInventory(refreshing: boolean): CardInventoryItem[] {
   const convertActionLabel = refreshing ? "Updating..." : "Convert";
 
@@ -59,59 +54,68 @@ function createInventory(refreshing: boolean): CardInventoryItem[] {
     {
       id: "visa-1234",
       brand: "Visa",
+      brandKey: "visa",
       last4: "1234",
       networkLabel: "Visa Gift Card",
-      balanceLabel: "$125.00",
-      balanceCaption: "Available balance",
+      balanceLabel: "$82.50",
+      balanceCaption: "Balance",
       statusLabel: refreshing ? "Checking balance" : "Ready to convert",
       tone: refreshing ? "neutral" : "good",
       canConvert: true,
       convertActionLabel,
       convertActionDisabled: refreshing,
+      addedLabel: "May 12, 2023",
+      expiryLabel: "May 12, 2024",
     },
     {
       id: "amazon-5678",
       brand: "Amazon",
+      brandKey: "amazon",
       last4: "5678",
       networkLabel: "Amazon Gift Card",
       balanceLabel: "$41.00",
-      balanceCaption: "Available balance",
+      balanceCaption: "Balance",
       statusLabel: refreshing ? "Checking balance" : "Ready to convert",
       tone: refreshing ? "neutral" : "good",
       canConvert: true,
       convertActionLabel,
       convertActionDisabled: refreshing,
+      addedLabel: "May 12, 2023",
+      expiryLabel: "May 12, 2024",
     },
     {
       id: "target-9012",
       brand: "Target",
+      brandKey: "target",
       last4: "9012",
       networkLabel: "Target Gift Card",
       balanceLabel: "$25.00",
-      balanceCaption: "Available balance",
+      balanceCaption: "Balance",
       statusLabel: refreshing ? "Checking balance" : "Ready to convert",
       tone: refreshing ? "neutral" : "good",
       canConvert: true,
       convertActionLabel,
       convertActionDisabled: refreshing,
+      addedLabel: "May 12, 2023",
+      expiryLabel: "May 12, 2024",
     },
     {
       id: "best-buy-3456",
       brand: "Best Buy",
+      brandKey: "best-buy",
       last4: "3456",
       networkLabel: "Best Buy Gift Card",
       balanceLabel: "$0.00",
-      balanceCaption: "No available balance",
+      balanceCaption: "Balance",
       statusLabel: "Expired",
-      statusHelper: "This card can’t be converted.",
+      statusHelper: "This card has expired and has a zero balance.",
       tone: "bad",
       canConvert: false,
       convertActionDisabled: true,
+      addedLabel: "May 12, 2023",
+      expiryLabel: "May 12, 2024",
     },
-  ].map((card) => ({
-    ...card,
-    brand: normalizeBrandLabel(card.brand),
-  }));
+  ];
 }
 
 export function createCardsModel({
@@ -123,14 +127,16 @@ export function createCardsModel({
   const inventory = showEmpty ? [] : createInventory(refreshing);
 
   return {
+    figmaSsotNode: "84:65",
+    figmaSsotName: "Cards Screen Intermediate States",
     title: "My Cards",
     headerActionLabel: "Add card",
     convertLabel: refreshing ? "Updating..." : "Convert",
     inventory,
     empty: {
-      title: "No gift cards yet",
-      description: "Add a Visa, Amazon, Target, or Best Buy gift card to start a conversion.",
-      actionLabel: "Add Card",
+      title: "No Gift Cards in Wallet",
+      description: "Add a gift card to begin converting balances to XRP.",
+      actionLabel: "Add a Gift Card",
     },
     state: {
       loading,

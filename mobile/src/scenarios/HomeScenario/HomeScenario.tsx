@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { ActivityIndicator, Pressable, useWindowDimensions, View } from "react-native";
 import { AlertCircle, ArrowDown, ChevronRight, CreditCard, Plus } from "lucide-react-native";
+import { ActivityIndicator, Pressable, useWindowDimensions, View } from "react-native";
 
 import { Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
@@ -82,7 +82,7 @@ function SectionLabel({ children, metrics }: { children: string; metrics: HomeMe
         color: homeInk,
         fontSize: metrics.sectionLabelSize,
         lineHeight: Math.round(metrics.sectionLabelSize * 1.25),
-        fontWeight: "800",
+        fontWeight: 800,
         letterSpacing: -0.1,
       }}
     >
@@ -205,7 +205,7 @@ function HomeHeroBalanceCard({
               color: "#343434",
               fontSize: metrics.heroLabelSize,
               lineHeight: Math.round(metrics.heroLabelSize * 1.35),
-              fontWeight: "500",
+              fontWeight: 500,
             }}
           >
             {model.balance.label}
@@ -227,7 +227,7 @@ function HomeHeroBalanceCard({
                   color: homeInk,
                   fontSize: metrics.heroAmountSize,
                   lineHeight: Math.round(metrics.heroAmountSize * 1.18),
-                  fontWeight: "650",
+                  fontWeight: 600,
                   letterSpacing: -0.5,
                 }}
               >
@@ -239,7 +239,7 @@ function HomeHeroBalanceCard({
                   color: homeInk,
                   fontSize: metrics.heroCryptoSize,
                   lineHeight: Math.round(metrics.heroCryptoSize * 1.35),
-                  fontWeight: "500",
+                  fontWeight: 500,
                 }}
               >
                 {model.balance.cryptoValue}
@@ -323,7 +323,7 @@ function HomeQuickActionCard({
             color: homeInk,
             fontSize: metrics.actionLabelSize,
             lineHeight: Math.round(metrics.actionLabelSize * 1.25),
-            fontWeight: "800",
+            fontWeight: 800,
             letterSpacing: -0.15,
           }}
         >
@@ -357,7 +357,7 @@ function VisaLogoMark({ metrics }: { metrics: HomeMetrics }) {
           color: "#FFFFFF",
           fontSize: Math.round(11 * metrics.scale),
           lineHeight: Math.round(13 * metrics.scale),
-          fontWeight: "800",
+          fontWeight: 800,
           letterSpacing: 0.2,
         }}
       >
@@ -388,7 +388,7 @@ function AmazonLogoMark({ metrics }: { metrics: HomeMetrics }) {
           color: homeInk,
           fontSize: Math.round(12 * metrics.scale),
           lineHeight: Math.round(14 * metrics.scale),
-          fontWeight: "800",
+          fontWeight: 800,
           letterSpacing: -0.6,
         }}
       >
@@ -433,7 +433,7 @@ function EmptyStateRow({
             color: homeInk,
             fontSize: metrics.rowTitleSize,
             lineHeight: Math.round(metrics.rowTitleSize * 1.32),
-            fontWeight: "700",
+            fontWeight: 700,
           }}
         >
           {title}
@@ -444,7 +444,7 @@ function EmptyStateRow({
           style={{
             fontSize: metrics.rowBodySize,
             lineHeight: Math.round(metrics.rowBodySize * 1.45),
-            fontWeight: "500",
+            fontWeight: 500,
           }}
         >
           {body}
@@ -499,7 +499,7 @@ function LatestConversionCard({
                   color: homeInk,
                   fontSize: metrics.rowTitleSize,
                   lineHeight: Math.round(metrics.rowTitleSize * 1.25),
-                  fontWeight: "650",
+                  fontWeight: 600,
                 }}
               >
                 {model.title}
@@ -511,7 +511,7 @@ function LatestConversionCard({
                   color: homeSuccess,
                   fontSize: metrics.statusSize,
                   lineHeight: Math.round(metrics.statusSize * 1.3),
-                  fontWeight: "600",
+                  fontWeight: 600,
                 }}
               >
                 {model.statusLabel}
@@ -526,7 +526,7 @@ function LatestConversionCard({
                   color: "#777777",
                   fontSize: metrics.rowBodySize,
                   lineHeight: Math.round(metrics.rowBodySize * 1.35),
-                  fontWeight: "500",
+                  fontWeight: 500,
                 }}
               >
                 •••• 1234
@@ -539,7 +539,7 @@ function LatestConversionCard({
                 color: homeInk,
                 fontSize: metrics.rowAmountSize,
                 lineHeight: Math.round(metrics.rowAmountSize * 1.35),
-                fontWeight: "650",
+                fontWeight: 600,
               }}
             >
               {amount}
@@ -551,7 +551,7 @@ function LatestConversionCard({
                 color: "#777777",
                 fontSize: metrics.rowBodySize,
                 lineHeight: Math.round(metrics.rowBodySize * 1.35),
-                fontWeight: "500",
+                fontWeight: 500,
               }}
             >
               {model.timestampLabel ?? "Today, 9:41 AM"}
@@ -589,7 +589,7 @@ function InProgressConversionCard({
                 color: homeInk,
                 fontSize: metrics.rowTitleSize,
                 lineHeight: Math.round(metrics.rowTitleSize * 1.25),
-                fontWeight: "650",
+                fontWeight: 600,
               }}
             >
               {model.title}
@@ -600,7 +600,7 @@ function InProgressConversionCard({
                 color: homeInk,
                 fontSize: metrics.rowBodySize,
                 lineHeight: Math.round(metrics.rowBodySize * 1.35),
-                fontWeight: "500",
+                fontWeight: 500,
               }}
             >
               {model.subtitle ?? "••••5678"}
@@ -615,7 +615,7 @@ function InProgressConversionCard({
               color: homeProcessing,
               fontSize: metrics.statusSize,
               lineHeight: Math.round(metrics.statusSize * 1.3),
-              fontWeight: "600",
+              fontWeight: 600,
             }}
           >
             {model.statusLabel}
@@ -626,7 +626,7 @@ function InProgressConversionCard({
               color: homeProcessing,
               fontSize: metrics.statusSize,
               lineHeight: Math.round(metrics.statusSize * 1.3),
-              fontWeight: "600",
+              fontWeight: 600,
             }}
           >
             {model.timestampLabel ?? "ETA: 3m 12s"}
@@ -692,7 +692,7 @@ function RetryButton({ onPress }: { onPress: () => void }) {
           color: "#FFFFFF",
           fontSize: 18,
           lineHeight: 22,
-          fontWeight: "800",
+          fontWeight: 800,
         }}
       >
         Retry
@@ -723,7 +723,7 @@ function ErrorSectionCard({
                 color: homeInk,
                 fontSize: metrics.rowTitleSize,
                 lineHeight: Math.round(metrics.rowTitleSize * 1.3),
-                fontWeight: "700",
+                fontWeight: 700,
               }}
             >
               {title}
@@ -734,7 +734,7 @@ function ErrorSectionCard({
               style={{
                 fontSize: metrics.rowBodySize,
                 lineHeight: Math.round(metrics.rowBodySize * 1.45),
-                fontWeight: "500",
+                fontWeight: 500,
               }}
             >
               Something went wrong.

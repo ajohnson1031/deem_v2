@@ -1,25 +1,30 @@
 import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
+const source = readFileSync(
+  resolve(process.cwd(), "src/scenarios/CardsScenario/CardsScenario.tsx"),
+  "utf8",
+);
 
-describe("CardsScenario prop-based sticky header contract", () => {
-  it("does not use the unstable sticky-header hook", () => {
-    expect(source).not.toContain("useScreenStickyHeader");
+describe("CardsScenario Figma 84:65 interaction semantics", () => {
+  it("opens card details from the populated card list", () => {
+    expect(source).toContain("function PopulatedCardsView");
+    expect(source).toContain("onSelect");
+    expect(source).toContain("openCard");
+    expect(source).toContain("setIsActive(true)");
   });
 
-  it("keeps the scenario root token-driven", () => {
-    expect(source).toContain("backgroundColor: visualTokens.screen.background");
-    expect(source).toContain("paddingTop: 0");
+  it("keeps Add Card wired as a CTA rather than a tab", () => {
+    expect(source).toContain("function AddCardRow");
+    expect(source).toContain('onAction("addCard")');
+    expect(source).toContain("Add a Gift Card");
   });
 
-  it("preserves core scenario content", () => {
-    expect(source).toContain("openActiveView(card)");
-    expect(source).toContain("CardsLandingStack");
-    expect(source).toContain("onSelectCard");
+  it("keeps active card close behavior explicit", () => {
+    expect(source).toContain("function ActiveCardsHeader");
+    expect(source).toContain("closeCard");
+    expect(source).toContain("setIsActive(false)");
   });
 });

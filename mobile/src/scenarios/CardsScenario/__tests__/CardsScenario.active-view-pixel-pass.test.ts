@@ -1,25 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
+const source = readFileSync(
+  resolve(process.cwd(), "src/scenarios/CardsScenario/CardsScenario.tsx"),
+  "utf8",
+);
 
-describe("CardsScenario prop-based sticky header contract", () => {
-  it("does not use the unstable sticky-header hook", () => {
-    expect(source).not.toContain("useScreenStickyHeader");
-  });
-
-  it("keeps the scenario root token-driven", () => {
-    expect(source).toContain("backgroundColor: visualTokens.screen.background");
-    expect(source).toContain("paddingTop: 0");
-  });
-
-  it("preserves core scenario content", () => {
-    expect(source).toContain("const activeCardHeight = 224");
-    expect(source).toContain("const activeActionSize = 42");
-    expect(source).toContain("minHeight: 48");
+describe("CardsScenario active-view-pixel-pass", () => {
+  it("keeps active view visual details", () => {
+    expect(source).toContain("heroHeight");
+    expect(source).toContain("Recent Activity");
+    expect(source).toContain("View All");
+    expect(source).toContain("Card Details");
   });
 });

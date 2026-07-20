@@ -1,25 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(currentDir, "../CardsScenario.tsx"), "utf8");
+const source = readFileSync(
+  resolve(process.cwd(), "src/scenarios/CardsScenario/CardsScenario.tsx"),
+  "utf8",
+);
 
-describe("CardsScenario prop-based sticky header contract", () => {
-  it("does not use the unstable sticky-header hook", () => {
-    expect(source).not.toContain("useScreenStickyHeader");
-  });
-
-  it("keeps the scenario root token-driven", () => {
-    expect(source).toContain("backgroundColor: visualTokens.screen.background");
-    expect(source).toContain("paddingTop: 0");
-  });
-
-  it("preserves core scenario content", () => {
-    expect(source).toContain("ActiveCardView");
-    expect(source).toContain("Card Activity");
-    expect(source).toContain("Convert Balance");
+describe("CardsScenario active-view-foundation", () => {
+  it("keeps active view sections", () => {
+    expect(source).toContain("function ActiveCardView");
+    expect(source).toContain("ActiveCardsHeader");
+    expect(source).toContain("CardFace");
+    expect(source).toContain("ActivitySection");
+    expect(source).toContain("CardDetails");
   });
 });
