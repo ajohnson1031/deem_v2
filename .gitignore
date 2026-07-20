@@ -86,3 +86,5 @@ pnpm-lock.yaml
 # App examples / local playgrounds
 app-example
 /mocks
+
+/scripts

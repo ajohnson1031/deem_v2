@@ -426,12 +426,26 @@ function AddCardRow({ height, onPress }: { height: number; onPress: () => void }
   );
 }
 
-function CardsHeader({ onAdd }: { onAdd: () => void }) {
+function CardsPageHeader({ onAdd }: { onAdd: () => void }) {
   return (
-    <Inline align="center" justify="space-between">
+    <Inline
+      align="center"
+      justify="space-between"
+      style={{
+        width: "100%",
+        paddingBottom: 2,
+        backgroundColor: visualTokens.screen.background,
+      }}
+    >
       <Text
         variant="headingMedium"
-        style={{ color: ink, fontSize: 28, lineHeight: 34, fontWeight: "800", letterSpacing: -0.4 }}
+        style={{
+          color: ink,
+          fontSize: 28,
+          lineHeight: 34,
+          fontWeight: "800",
+          letterSpacing: -0.4,
+        }}
       >
         My Cards
       </Text>
@@ -449,6 +463,7 @@ function CardsHeader({ onAdd }: { onAdd: () => void }) {
           borderWidth: 1,
           borderColor: "rgba(203,213,225,0.72)",
           opacity: pressed ? 0.7 : 1,
+          ...visualTokens.cards.subtleShadow,
         })}
       >
         <Plus size={22} strokeWidth={2.1} color={ink} />
@@ -460,7 +475,6 @@ function CardsHeader({ onAdd }: { onAdd: () => void }) {
 function EmptyCardsView({ metrics, onAdd }: { metrics: CardsMetrics; onAdd: () => void }) {
   return (
     <Stack gap="md">
-      <CardsHeader onAdd={onAdd} />
       <View
         style={{
           height: metrics.cardHeight,
@@ -499,7 +513,6 @@ function PopulatedCardsView({
 }) {
   return (
     <Stack gap="md">
-      <CardsHeader onAdd={onAdd} />
       <Stack gap="sm">
         {cards.map((card) => (
           <CardFace
@@ -833,6 +846,12 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
     hasCards: model.state.hasCards,
   });
 
+  const showCardsPageHeader =
+    model.state.loading ||
+    Boolean(model.state.error) ||
+    renderState === "empty" ||
+    renderState === "populated";
+
   function openCard(card: CardInventoryItem) {
     setSelectedCardId(card.id);
     setIsActive(true);
@@ -859,6 +878,8 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
       }}
       testID="cards-figma-84-65"
     >
+      {showCardsPageHeader ? <CardsPageHeader onAdd={addCard} /> : null}
+
       {model.state.error ? (
         <Surface
           variant="secondary"
