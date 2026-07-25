@@ -1,6 +1,6 @@
-import type { BalanceResponse, WalletDto } from "@/src/lib/contracts";
+import type { BalanceResponse, BankAccountDto, WalletDto } from "@/src/lib/contracts";
 
-export type WalletActionKey = "deposit" | "withdraw" | "send" | "refresh" | "activity";
+export type WalletActionKey = "withdraw" | "linkAccount" | "refresh" | "activity";
 
 export type WalletAction = {
   key: WalletActionKey;
@@ -14,7 +14,7 @@ export type WalletLinkedAccount = {
   id: string;
   name: string;
   masked: string;
-  institutionKey: "chase" | "wells" | "boa" | "usdc";
+  institutionKey: "chase" | "wells" | "boa";
   statusLabel: string;
   actionLabel: string;
   primary?: boolean;
@@ -35,6 +35,7 @@ export type WalletEmptyState = {
 
 export type WalletModelInput = {
   balance: BalanceResponse | null;
+  bankAccounts?: BankAccountDto[] | null;
   loading: boolean;
   refreshing: boolean;
   error?: string | null;
@@ -58,21 +59,9 @@ export type WalletModel = {
   xrpTitle: string;
   xrpDescription: string;
   xrpRows: WalletBalanceRow[];
-  sendPreview: {
+  accountRequiredAlert: {
     title: string;
-    toLabel: string;
-    toValue: string;
-    amountLabel: string;
-    amountValue: string;
-    amountUsd: string;
-    feeLabel: string;
-    feeValue: string;
-    feeUsd: string;
-    sendLabel: string;
-    sendValue: string;
-    sendUsd: string;
-    ctaLabel: string;
-    arrivalLabel: string;
+    description: string;
   };
   emptyStates: {
     wallet: WalletEmptyState;
@@ -138,7 +127,7 @@ function displayXrpAmount(wallet?: WalletDto | null) {
   const value = normalizeXrp(wallet);
 
   if (typeof value !== "number" || value <= 0) {
-    return "145.28 XRP";
+    return "0.00 XRP";
   }
 
   return `${value.toLocaleString(undefined, {
@@ -151,14 +140,14 @@ function displayUsdEstimate(wallet?: WalletDto | null) {
   const value = normalizeXrp(wallet);
 
   if (typeof value !== "number" || value <= 0) {
-    return "$382.44 USD";
+    return "$0.00 USD";
   }
 
   return `$${(value * 2.63).toFixed(2)} USD`;
 }
 
 function displayAvailableXrp(wallet?: WalletDto | null) {
-  return hasFundedBalance(wallet) ? displayXrpAmount(wallet) : "145.28 XRP";
+  return displayXrpAmount(wallet);
 }
 
 function displayTrendLabel({
@@ -170,7 +159,7 @@ function displayTrendLabel({
 }) {
   if (refreshing) return "Refreshing…";
   if (hasLowBalance(wallet)) return "Low balance";
-  if (!hasFundedBalance(wallet)) return "Estimated balance until your first conversion";
+  if (!hasFundedBalance(wallet)) return "No balance yet";
 
   return "Live XRP balance";
 }
@@ -178,20 +167,16 @@ function displayTrendLabel({
 function createWalletActions({
   fundedBalance,
   lowBalance,
+  hasLinkedAccounts,
   refreshing,
 }: {
   fundedBalance: boolean;
   lowBalance: boolean;
+  hasLinkedAccounts: boolean;
   refreshing: boolean;
 }): WalletAction[] {
   if (refreshing) {
     return [
-      {
-        key: "deposit",
-        label: "Deposit",
-        description: "Balance is updating. Deposits remain available.",
-        emphasized: true,
-      },
       {
         key: "withdraw",
         label: "Withdraw",
@@ -199,69 +184,70 @@ function createWalletActions({
         disabled: true,
       },
       {
-        key: "send",
-        label: "Send",
-        description: "Available after balance refresh completes.",
-        disabled: true,
+        key: "linkAccount",
+        label: "Link Account",
+        description: "Manage the bank accounts used for payouts.",
       },
     ];
   }
 
+  // Withdrawals require a linked bank account — this is a required gate, not a
+  // soft nudge (see App Flow Map: Wallet action decision → "No linked account: Required").
+  const withdrawDisabled = !hasLinkedAccounts || !fundedBalance || lowBalance;
+
   return [
-    {
-      key: "deposit",
-      label: "Deposit",
-      description: fundedBalance
-        ? "Add more value into your Deem wallet."
-        : "Start by adding value through a card conversion.",
-      emphasized: !fundedBalance || lowBalance,
-    },
     {
       key: "withdraw",
       label: "Withdraw",
-      description:
-        fundedBalance && !lowBalance
+      description: !hasLinkedAccounts
+        ? "Link a bank account to enable withdrawals."
+        : fundedBalance && !lowBalance
           ? "Move XRP value to a linked payout account."
           : "Available after your wallet has enough XRP.",
-      disabled: !fundedBalance || lowBalance,
+      disabled: withdrawDisabled,
     },
     {
-      key: "send",
-      label: "Send",
-      description:
-        fundedBalance && !lowBalance
-          ? "Send XRP to another destination."
-          : "Available after your wallet has enough XRP.",
-      disabled: !fundedBalance || lowBalance,
-      emphasized: fundedBalance && !lowBalance,
+      key: "linkAccount",
+      label: "Link Account",
+      description: hasLinkedAccounts
+        ? "Manage the bank accounts used for payouts."
+        : "Required before you can withdraw.",
+      emphasized: !hasLinkedAccounts,
     },
   ];
 }
 
-function createLinkedAccounts(): WalletLinkedAccount[] {
-  return [
-    {
-      id: "chase",
-      institutionKey: "chase",
-      name: "Chase Checking",
-      masked: "•••• 4321",
-      statusLabel: "Primary",
-      actionLabel: "Primary payout account",
-      primary: true,
-    },
-    {
-      id: "wells",
-      institutionKey: "wells",
-      name: "Wells Fargo",
-      masked: "•••• 9876",
-      statusLabel: "Backup",
-      actionLabel: "Backup payout account",
-    },
-  ];
+function inferInstitutionKey(label?: string): WalletLinkedAccount["institutionKey"] {
+  const normalized = (label ?? "").toLowerCase();
+
+  if (normalized.includes("wells")) return "wells";
+  if (normalized.includes("america")) return "boa";
+
+  return "chase";
+}
+
+function createLinkedAccounts(bankAccounts?: BankAccountDto[] | null): WalletLinkedAccount[] {
+  if (!bankAccounts || bankAccounts.length === 0) return [];
+
+  return bankAccounts.map((account) => {
+    const name = account.provider ?? account.displayLabel ?? "Linked account";
+    const primary = Boolean(account.isPrimary);
+
+    return {
+      id: account.id,
+      institutionKey: inferInstitutionKey(name),
+      name,
+      masked: account.masked ?? "",
+      statusLabel: primary ? "Primary" : "Backup",
+      actionLabel: primary ? "Primary payout account" : "Backup payout account",
+      primary,
+    };
+  });
 }
 
 export function createWalletModel({
   balance,
+  bankAccounts,
   loading,
   refreshing,
   error,
@@ -270,7 +256,7 @@ export function createWalletModel({
   const hasWallet = Boolean(wallet?.id);
   const fundedBalance = hasFundedBalance(wallet);
   const lowBalance = hasLowBalance(wallet);
-  const linkedAccounts = createLinkedAccounts();
+  const linkedAccounts = createLinkedAccounts(bankAccounts);
 
   return {
     figmaSsotNode: "127:252",
@@ -283,21 +269,26 @@ export function createWalletModel({
       trendLabel: displayTrendLabel({ wallet, refreshing }),
       lowBalance,
     },
-    actions: createWalletActions({ fundedBalance, lowBalance, refreshing }),
+    actions: createWalletActions({
+      fundedBalance,
+      lowBalance,
+      hasLinkedAccounts: linkedAccounts.length > 0,
+      refreshing,
+    }),
     linkedAccountsTitle: "Linked Accounts",
     linkedAccountsDescription: "Bank accounts used for withdrawals and payout routing.",
     linkedAccounts,
     xrpTitle: "XRP",
     xrpDescription: fundedBalance
       ? "Your live XRP balance and funds currently moving through conversions."
-      : "Estimated XRP display until your first completed conversion posts.",
+      : "Your XRP balance will appear here after your first completed conversion.",
     xrpRows: [
       {
         label: "Available",
         value: displayAvailableXrp(wallet),
         helper: fundedBalance
-          ? "Ready to withdraw, send, or keep in your Deem wallet."
-          : "Estimated display balance until live XRP is posted.",
+          ? "Ready to withdraw or keep in your Deem wallet."
+          : "No XRP yet — complete a conversion to fund your wallet.",
         tone: lowBalance ? "danger" : "default",
       },
       {
@@ -306,33 +297,21 @@ export function createWalletModel({
         helper: "XRP value still moving through active conversions.",
       },
     ],
-    sendPreview: {
-      title: "Send XRP",
-      toLabel: "To",
-      toValue: "Chase Checking •••• 4321",
-      amountLabel: "Amount",
-      amountValue: "25.00 XRP",
-      amountUsd: "$65.97 USD",
-      feeLabel: "Fee",
-      feeValue: "0.10 XRP",
-      feeUsd: "$0.26 USD",
-      sendLabel: "You’ll Send",
-      sendValue: "25.10 XRP",
-      sendUsd: "$66.23 USD",
-      ctaLabel: "Review & Send",
-      arrivalLabel: "Est. Arrival: ~1 minute",
+    accountRequiredAlert: {
+      title: "Link a bank account to withdraw",
+      description:
+        "Withdrawals require a linked bank account. This step is required before you can cash out.",
     },
     emptyStates: {
       wallet: {
         title: "Wallet ready",
-        description:
-          "Complete your first conversion to replace the estimated balance with live XRP.",
+        description: "Complete your first conversion to fund your wallet with live XRP.",
         actionLabel: "Add Card",
       },
       linkedAccounts: {
         title: "No linked accounts",
-        description: "Link a payout account before sending or withdrawing XRP.",
-        actionLabel: "Link Bank",
+        description: "Link a bank account before withdrawing XRP.",
+        actionLabel: "Link Account",
       },
       conversions: {
         title: "No conversions yet",

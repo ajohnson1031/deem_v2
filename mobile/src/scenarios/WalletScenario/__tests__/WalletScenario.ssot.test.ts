@@ -24,7 +24,8 @@ describe("WalletScenario SSOT source contract", () => {
     expect(source).toContain("WalletHero");
     expect(source).toContain("LinkedAccountsSection");
     expect(source).toContain("XrpSection");
-    expect(source).toContain("SendPanel");
+    expect(source).toContain("AccountRequiredAlert");
+    expect(source).not.toContain("SendPanel");
   });
 
   it("does not render the removed balance eye affordance", () => {

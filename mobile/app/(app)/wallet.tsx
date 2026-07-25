@@ -1,12 +1,11 @@
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Pressable } from "react-native";
 
-import { getWalletBalance } from "@/src/api";
-import { Inline, Text } from "@/src/design";
+import { getBankAccounts, getWalletBalance } from "@/src/api";
+import { Text } from "@/src/design";
 import { ScrollableScreen } from "@/src/layout";
-import type { BalanceResponse } from "@/src/lib/contracts";
-import { APP_ROUTES } from "@/src/navigation";
+import type { BalanceResponse, BankAccountDto } from "@/src/lib/contracts";
+import { APP_ROUTES, getBankAccountRoute } from "@/src/navigation";
 import { WalletScenario } from "@/src/scenarios";
 import { createWalletModel, type WalletActionKey } from "@/src/screens/wallet";
 import { useAuth } from "@/src/state/auth";
@@ -16,6 +15,7 @@ export default function WalletScreen() {
   const { token } = useAuth();
 
   const [balance, setBalance] = useState<BalanceResponse | null>(null);
+  const [bankAccounts, setBankAccounts] = useState<BankAccountDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -23,9 +23,21 @@ export default function WalletScreen() {
   const loadWallet = useCallback(async () => {
     if (!token) return;
 
-    const response = await getWalletBalance({ token });
+    const [response, bankResponse] = await Promise.all([
+      getWalletBalance({ token }),
+      // Linked accounts are required to enable Withdraw, but shouldn't block the
+      // wallet balance from loading if this call has a transient failure.
+      getBankAccounts({ token }).catch(() => null),
+    ]);
 
     setBalance(response);
+    setBankAccounts(
+      bankResponse == null
+        ? []
+        : Array.isArray(bankResponse)
+          ? bankResponse
+          : (bankResponse.accounts ?? []),
+    );
     setLoadError(null);
   }, [token]);
 
@@ -55,6 +67,17 @@ export default function WalletScreen() {
     };
   }, [loadWallet, token]);
 
+  // Re-sync whenever this screen regains focus (e.g. returning from Link
+  // Account, Withdraw, or an account detail screen after an unlink) — the
+  // initial-mount effect above only runs once, so without this, actions
+  // taken on other screens wouldn't be reflected here until a manual pull-
+  // to-refresh.
+  useFocusEffect(
+    useCallback(() => {
+      loadWallet().catch(() => undefined);
+    }, [loadWallet]),
+  );
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
 
@@ -78,8 +101,8 @@ export default function WalletScreen() {
       return;
     }
 
-    if (action === "deposit") {
-      router.push(APP_ROUTES.addCard);
+    if (action === "linkAccount") {
+      router.push(APP_ROUTES.linkAccount);
       return;
     }
 
@@ -87,40 +110,27 @@ export default function WalletScreen() {
       router.push(APP_ROUTES.withdraw);
       return;
     }
-
-    Alert.alert("Send coming soon", "The send flow will be connected in a later PR.");
   }
 
   const model = useMemo(
     () =>
       createWalletModel({
         balance,
+        bankAccounts,
         loading,
         refreshing,
         error: loadError,
       }),
-    [balance, loadError, loading, refreshing],
+    [balance, bankAccounts, loadError, loading, refreshing],
   );
 
   return (
-    <ScrollableScreen
-      stickyHeader={
-        <Inline align="center" justify="space-between" gap="md">
-          <Text variant="headingMedium">{model.title}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={model.visibilityLabel}
-            onPress={() => onAction("refresh")}
-          >
-            <Text variant="label">◎</Text>
-          </Pressable>
-        </Inline>
-      }
-    >
+    <ScrollableScreen stickyHeader={<Text variant="headingMedium">{model.title}</Text>}>
       <WalletScenario
         model={model}
         onAction={onAction}
         onAddCard={() => router.push(APP_ROUTES.addCard)}
+        onSelectAccount={(accountId) => router.push(getBankAccountRoute(accountId))}
       />
     </ScrollableScreen>
   );

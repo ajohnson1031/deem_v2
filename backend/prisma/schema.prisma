@@ -82,6 +82,7 @@ model BankAccount {
   provider    String            // e.g. "plaid"
   providerRef String            // provider object id
   last4       String?
+  isPrimary   Boolean           @default(false)
   status      BankAccountStatus @default(ACTIVE)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt

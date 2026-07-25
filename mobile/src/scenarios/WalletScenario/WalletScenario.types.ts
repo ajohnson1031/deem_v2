@@ -5,4 +5,5 @@ export type WalletScenarioProps = {
 
   onAction: (action: WalletActionKey) => void;
   onAddCard: () => void;
+  onSelectAccount: (accountId: string) => void;
 };
