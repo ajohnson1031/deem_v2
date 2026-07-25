@@ -278,7 +278,7 @@ export function createWalletModel({
     linkedAccountsTitle: "Linked Accounts",
     linkedAccountsDescription: "Bank accounts used for withdrawals and payout routing.",
     linkedAccounts,
-    xrpTitle: "XRP",
+    xrpTitle: "XRP Balances",
     xrpDescription: fundedBalance
       ? "Your live XRP balance and funds currently moving through conversions."
       : "Your XRP balance will appear here after your first completed conversion.",

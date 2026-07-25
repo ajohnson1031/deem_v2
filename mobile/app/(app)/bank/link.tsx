@@ -6,7 +6,12 @@ import { completeBankLink, createPayout, startBankLink } from "@/src/api";
 import { ScrollableScreen } from "@/src/layout";
 import { getAppErrorCopy } from "@/src/lib/errors";
 import { BankLinkScenario } from "@/src/scenarios";
-import { createBankLinkModel } from "@/src/screens/bankLink";
+import {
+  BANK_LINK_INSTITUTIONS,
+  createBankLinkModel,
+  type BankLinkFlowStep,
+  type BankLinkLinkedAccount,
+} from "@/src/screens/bankLink";
 import { useAuth } from "@/src/state/auth";
 
 export default function LinkBankScreen() {
@@ -24,7 +29,8 @@ export default function LinkBankScreen() {
   const [linkToken, setLinkToken] = useState<string | null>(null);
   const [loadingStart, setLoadingStart] = useState(false);
   const [loadingComplete, setLoadingComplete] = useState(false);
-  const [completed, setCompleted] = useState(false);
+  const [step, setStep] = useState<BankLinkFlowStep>("consent");
+  const [linkedAccount, setLinkedAccount] = useState<BankLinkLinkedAccount | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,66 +71,56 @@ export default function LinkBankScreen() {
         conversionId: params.conversionId,
         returnToQuote: params.returnToQuote,
         linkToken,
+        step,
         loadingStart,
         loadingComplete,
-        completed,
+        linkedAccount,
       }),
     [
-      completed,
       linkToken,
       loadingComplete,
       loadingStart,
+      linkedAccount,
       params.conversionId,
       params.returnToQuote,
+      step,
     ],
   );
 
-  async function onComplete() {
+  function onContinue() {
+    setStep("select");
+  }
+
+  async function onSelectInstitution(institutionKey: string) {
     if (!token) return;
+
+    const institution = BANK_LINK_INSTITUTIONS.find((item) => item.key === institutionKey);
 
     setLoadingComplete(true);
 
     try {
-      const res = await completeBankLink({ token });
-      const bankId = res.bankAccount.id;
-
-      setCompleted(true);
+      const res = await completeBankLink({
+        token,
+        body: institution ? { provider: institution.name, last4: institution.last4 } : undefined,
+      });
+      const bankAccount = res.bankAccount;
 
       if (params.conversionId) {
         await createPayout({
           token,
           body: {
             conversionId: params.conversionId,
-            bankAccountId: bankId,
+            bankAccountId: bankAccount.id,
           },
         });
-
-        router.replace({
-          pathname: "/(app)/conversions/[id]",
-          params: {
-            id: params.conversionId,
-            bankLinked: "1",
-          },
-        });
-
-        return;
       }
 
-      if (params.returnToQuote === "1") {
-        router.replace({
-          pathname: "/(app)/quote-confirm",
-          params: {
-            giftCardId: params.giftCardId ?? "",
-            prefillCents: params.amountCents ?? "",
-            refreshBanks: "1",
-            bankLinked: "1",
-          },
-        });
-
-        return;
-      }
-
-      router.back();
+      setLinkedAccount({
+        provider: bankAccount.provider ?? institution?.name ?? "Linked account",
+        masked: bankAccount.masked ?? null,
+        isPrimary: Boolean(bankAccount.isPrimary),
+      });
+      setStep("success");
     } catch (e: any) {
       const copy = getAppErrorCopy(e, "Link failed");
       Alert.alert(copy.title, copy.message);
@@ -133,10 +129,46 @@ export default function LinkBankScreen() {
     }
   }
 
+  function onGoToWallet() {
+    if (params.conversionId) {
+      router.replace({
+        pathname: "/(app)/conversions/[id]",
+        params: {
+          id: params.conversionId,
+          bankLinked: "1",
+        },
+      });
+
+      return;
+    }
+
+    if (params.returnToQuote === "1") {
+      router.replace({
+        pathname: "/(app)/quote-confirm",
+        params: {
+          giftCardId: params.giftCardId ?? "",
+          prefillCents: params.amountCents ?? "",
+          refreshBanks: "1",
+          bankLinked: "1",
+        },
+      });
+
+      return;
+    }
+
+    router.back();
+  }
+
   return (
     <View style={{ flex: 1 }}>
       <ScrollableScreen>
-        <BankLinkScenario model={model} onComplete={onComplete} onCancel={() => router.back()} />
+        <BankLinkScenario
+          model={model}
+          onContinue={onContinue}
+          onSelectInstitution={onSelectInstitution}
+          onGoToWallet={onGoToWallet}
+          onCancel={() => router.back()}
+        />
       </ScrollableScreen>
     </View>
   );

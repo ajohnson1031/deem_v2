@@ -148,7 +148,7 @@ const ssotContracts = [
       "src/screens/bankLink/bankLink.model.ts",
       "src/scenarios/BankLinkScenario/BankLinkScenario.tsx",
     ],
-    required: ["Link Bank", "Read-only", "Credentials", "Fast payout", "Connect securely"],
+    required: ["Link Your Bank", "Secure", "Private", "Fast", "Select Bank"],
     forbidden: [],
   },
   {

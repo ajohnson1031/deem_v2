@@ -1,9 +1,49 @@
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import {
+  Building2,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  EyeOff,
+  Lock,
+  Zap,
+} from "lucide-react-native";
 
 import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
-import type { BankLinkBanner, BankLinkStep } from "@/src/screens/bankLink";
+import {
+  BANK_LINK_INSTITUTIONS,
+  type BankLinkBanner,
+  type BankLinkFeature,
+  type BankLinkInstitution,
+} from "@/src/screens/bankLink";
 
 import type { BankLinkScenarioProps } from "./BankLinkScenario.types";
+
+const ink = "#0F172A";
+const secondary = "#64748B";
+const muted = "#94A3B8";
+const teal = "#14B8A6";
+const tealTint = "#E6FAF8";
+const tealStrong = "#079A94";
+const blue = "#1683F6";
+const success = "#22C55E";
+
+const INSTITUTION_COLORS: Record<string, string> = {
+  chase: blue,
+  wells: "#EF1717",
+  boa: "#E52B36",
+  capitalOne: "#2B2B7A",
+};
+
+const FEATURE_ICONS: Record<string, typeof Lock> = {
+  Secure: Lock,
+  Private: EyeOff,
+  Fast: Zap,
+};
+
+function institutionKeyFromProvider(provider: string) {
+  return BANK_LINK_INSTITUTIONS.find((institution) => institution.name === provider)?.key ?? "";
+}
 
 function bannerBadgeTone(tone: BankLinkBanner["tone"]) {
   if (tone === "success") return "success";
@@ -31,108 +71,258 @@ function Banner({ banner }: { banner: BankLinkBanner }) {
   );
 }
 
-function AssuranceRow({ row }: { row: BankLinkStep }) {
+function ScreenHeader({
+  title,
+  onBack,
+  disabled,
+}: {
+  title: string;
+  onBack: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Inline align="center" gap="sm">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        disabled={disabled}
+        onPress={onBack}
+        hitSlop={12}
+        style={{ opacity: disabled ? 0.4 : 1 }}
+      >
+        <ChevronLeft size={22} strokeWidth={2.1} color={ink} />
+      </Pressable>
+      <Text variant="headingMedium">{title}</Text>
+    </Inline>
+  );
+}
+
+function FeatureRow({ feature }: { feature: BankLinkFeature }) {
+  const Icon = FEATURE_ICONS[feature.title] ?? Lock;
+
   return (
     <Inline align="flex-start" gap="md">
-      <Surface variant="elevated" padding="sm" radius="lg" border="default">
-        <Text variant="label">✓</Text>
-      </Surface>
+      <View
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 10,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: tealTint,
+        }}
+      >
+        <Icon size={18} strokeWidth={2.1} color={tealStrong} />
+      </View>
 
       <Stack gap="xs" style={{ flex: 1 }}>
-        <Text variant="label">{row.title}</Text>
+        <Text variant="label">{feature.title}</Text>
         <Text variant="bodySmall" color="secondary">
-          {row.description}
+          {feature.description}
         </Text>
       </Stack>
     </Inline>
   );
 }
 
-export function BankLinkScenario({ model, onComplete, onCancel }: BankLinkScenarioProps) {
+function ConsentStep({
+  model,
+  onContinue,
+  onCancel,
+}: Pick<BankLinkScenarioProps, "model" | "onContinue" | "onCancel">) {
   return (
     <Stack gap="lg" style={{ flex: 1 }}>
-      <Stack gap="xs">
-        <Text variant="headingMedium">{model.title}</Text>
-        <Text color="secondary">{model.subtitle}</Text>
-      </Stack>
+      <ScreenHeader title={model.title} onBack={onCancel} />
+
+      <Text color="secondary">{model.subtitle}</Text>
 
       {model.banners.map((banner) => (
         <Banner key={`${banner.title}-${banner.message}`} banner={banner} />
       ))}
 
-      <Surface
-        variant="elevated"
-        padding="xl"
-        radius="xl"
-        border="default"
+      <Stack gap="sm">
+        {model.features.map((feature) => (
+          <FeatureRow key={feature.title} feature={feature} />
+        ))}
+      </Stack>
+
+      <Button
+        onPress={onContinue}
+        disabled={!model.actions.canContinue}
+        loading={model.state.loadingStart}
+        fullWidth
+      >
+        {model.continueLabel}
+      </Button>
+
+      <Text variant="bodySmall" color="secondary" align="center">
+        Powered by Plaid
+      </Text>
+    </Stack>
+  );
+}
+
+function InstitutionIcon({ institutionKey }: { institutionKey: string }) {
+  return (
+    <View
+      style={{
+        width: 38,
+        height: 38,
+        borderRadius: 19,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: INSTITUTION_COLORS[institutionKey] ?? teal,
+      }}
+    >
+      <Building2 size={18} strokeWidth={2.1} color="#FFFFFF" />
+    </View>
+  );
+}
+
+function InstitutionRow({
+  institution,
+  disabled,
+  onPress,
+}: {
+  institution: BankLinkInstitution;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={institution.name}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({ opacity: disabled ? 0.5 : pressed ? 0.7 : 1 })}
+    >
+      <Inline
+        align="center"
+        justify="space-between"
         gap="md"
         style={{
-          backgroundColor: "#0B1331",
-          borderColor: "rgba(224, 242, 254, 0.16)",
+          minHeight: 60,
+          paddingHorizontal: 4,
+          borderBottomWidth: 1,
+          borderBottomColor: "rgba(226,232,240,0.9)",
         }}
       >
-        <Text variant="bodySmall" align="center" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
-          {model.hero.title}
-        </Text>
+        <Inline align="center" gap="md">
+          <InstitutionIcon institutionKey={institution.key} />
+          <Text variant="label">{institution.name}</Text>
+        </Inline>
+        <ChevronRight size={18} strokeWidth={2.1} color={muted} />
+      </Inline>
+    </Pressable>
+  );
+}
 
-        <Text variant="headingMedium" align="center" style={{ color: "#FFFFFF" }}>
-          {model.hero.value}
-        </Text>
+function SelectStep({
+  model,
+  onSelectInstitution,
+  onCancel,
+}: Pick<BankLinkScenarioProps, "model" | "onSelectInstitution" | "onCancel">) {
+  return (
+    <Stack gap="lg" style={{ flex: 1 }}>
+      <ScreenHeader
+        title={model.select.title}
+        onBack={onCancel}
+        disabled={!model.actions.canSelect}
+      />
 
-        <Text variant="bodySmall" align="center" style={{ color: "rgba(224, 242, 254, 0.72)" }}>
-          {model.hero.helper}
-        </Text>
-      </Surface>
+      <Text color="secondary">{model.select.description}</Text>
 
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="lg">
-        <Stack gap="xs">
-          <Text variant="title">{model.provider.title}</Text>
-          <Text variant="bodySmall" color="secondary">
-            {model.provider.description}
-          </Text>
-        </Stack>
-
-        {model.state.loadingStart ? (
-          <Inline align="center" justify="center" gap="sm">
-            <ActivityIndicator />
-            <Text variant="label">{model.provider.loadingLabel}</Text>
-          </Inline>
-        ) : (
-          <Surface variant="elevated" padding="lg" radius="xl" border="default" gap="xs">
-            <Text variant="label">Secure provider ready</Text>
-            <Text variant="bodySmall" color="secondary">
-              {model.state.hasLinkToken
-                ? "Tap Link Bank to continue."
-                : "Preparing secure bank connection…"}
-            </Text>
-          </Surface>
-        )}
-
-        <Button onPress={onComplete} disabled={!model.actions.canComplete}>
-          {model.provider.buttonLabel}
-        </Button>
-      </Surface>
-
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="md">
-        <Text variant="title">{model.assurances.title}</Text>
-
-        <Stack gap="md">
-          {model.assurances.rows.map((row) => (
-            <AssuranceRow key={row.title} row={row} />
+      {model.state.loadingComplete ? (
+        <Inline align="center" justify="center" gap="sm" style={{ minHeight: 60 }}>
+          <ActivityIndicator />
+          <Text variant="label">{model.select.loadingLabel}</Text>
+        </Inline>
+      ) : (
+        <Stack gap="none">
+          {model.select.institutions.map((institution) => (
+            <InstitutionRow
+              key={institution.key}
+              institution={institution}
+              disabled={!model.actions.canSelect}
+              onPress={() => onSelectInstitution(institution.key)}
+            />
           ))}
         </Stack>
-      </Surface>
+      )}
 
-      <Surface variant="secondary" padding="lg" radius="xl" border="default" gap="sm">
-        <Text variant="title">{model.next.title}</Text>
-        <Text variant="bodySmall" color="secondary">
-          {model.next.description}
+      <Text variant="bodySmall" color="secondary" align="center">
+        Powered by Plaid
+      </Text>
+    </Stack>
+  );
+}
+
+function SuccessStep({
+  model,
+  onGoToWallet,
+}: Pick<BankLinkScenarioProps, "model" | "onGoToWallet">) {
+  const account = model.linkedAccount;
+
+  return (
+    <Stack gap="lg" align="center" style={{ flex: 1 }}>
+      <Stack gap="md" align="center" style={{ paddingTop: 24 }}>
+        <CheckCircle2 size={48} strokeWidth={2} color={success} />
+        <Text variant="headingMedium" align="center">
+          {model.success.title}
         </Text>
-      </Surface>
+        <Text color="secondary" align="center">
+          {model.success.subtitle}
+        </Text>
+      </Stack>
 
-      <Button variant="secondary" onPress={onCancel} disabled={!model.actions.canCancel}>
-        {model.provider.cancelLabel}
+      {account ? (
+        <Surface
+          variant="elevated"
+          padding="lg"
+          radius="xl"
+          border="default"
+          style={{ width: "100%" }}
+        >
+          <Inline align="center" justify="space-between" gap="md">
+            <Inline align="center" gap="md">
+              <InstitutionIcon institutionKey={institutionKeyFromProvider(account.provider)} />
+              <Stack gap="none">
+                <Text variant="label">{account.provider}</Text>
+                {account.masked ? (
+                  <Text variant="bodySmall" color="secondary">
+                    {account.masked}
+                  </Text>
+                ) : null}
+              </Stack>
+            </Inline>
+            {account.isPrimary ? <Badge tone="success">Primary</Badge> : null}
+          </Inline>
+        </Surface>
+      ) : null}
+
+      <Button onPress={onGoToWallet} fullWidth>
+        {model.success.ctaLabel}
       </Button>
     </Stack>
   );
+}
+
+export function BankLinkScenario({
+  model,
+  onContinue,
+  onSelectInstitution,
+  onGoToWallet,
+  onCancel,
+}: BankLinkScenarioProps) {
+  if (model.step === "select") {
+    return (
+      <SelectStep model={model} onSelectInstitution={onSelectInstitution} onCancel={onCancel} />
+    );
+  }
+
+  if (model.step === "success") {
+    return <SuccessStep model={model} onGoToWallet={onGoToWallet} />;
+  }
+
+  return <ConsentStep model={model} onContinue={onContinue} onCancel={onCancel} />;
 }

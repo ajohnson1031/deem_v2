@@ -8,88 +8,85 @@ export type BankLinkBanner = {
   tone: BankLinkBannerTone;
 };
 
-export type BankLinkStep = {
+export type BankLinkFeature = {
   title: string;
   description: string;
+};
+
+export type BankLinkFlowStep = "consent" | "select" | "success";
+
+export type BankLinkInstitution = {
+  key: string;
+  name: string;
+  // Must stay paired with backend/src/modules/bank/routes.ts MOCK_INSTITUTIONS —
+  // sending this provider/last4 pair back to /bank/link/complete makes the
+  // user's tap actually pick the mock institution, instead of only cosmetically
+  // decorating a value the backend rotation would have chosen anyway.
+  last4: string;
+};
+
+export const BANK_LINK_INSTITUTIONS: BankLinkInstitution[] = [
+  { key: "chase", name: "Chase", last4: "4321" },
+  { key: "wells", name: "Wells Fargo", last4: "9876" },
+  { key: "boa", name: "Bank of America", last4: "1111" },
+  { key: "capitalOne", name: "Capital One", last4: "2468" },
+];
+
+export type BankLinkLinkedAccount = {
+  provider: string;
+  masked: string | null;
+  isPrimary: boolean;
 };
 
 export type BankLinkModelInput = {
   conversionId?: string | null;
   returnToQuote?: string | null;
   linkToken?: string | null;
+  step: BankLinkFlowStep;
   loadingStart: boolean;
   loadingComplete: boolean;
-  completed: boolean;
+  linkedAccount?: BankLinkLinkedAccount | null;
 };
 
 export type BankLinkModel = {
   title: string;
   subtitle: string;
   context: "conversion" | "quote" | "default";
-  hero: {
-    title: string;
-    value: string;
-    helper: string;
-  };
-  provider: {
+  step: BankLinkFlowStep;
+  continueLabel: string;
+  features: BankLinkFeature[];
+  select: {
     title: string;
     description: string;
     loadingLabel: string;
-    buttonLabel: string;
-    cancelLabel: string;
+    institutions: BankLinkInstitution[];
   };
-  assurances: {
+  success: {
     title: string;
-    rows: BankLinkStep[];
+    subtitle: string;
+    ctaLabel: string;
   };
-  next: {
-    title: string;
-    description: string;
-  };
+  linkedAccount: BankLinkLinkedAccount | null;
   banners: BankLinkBanner[];
   actions: {
-    canComplete: boolean;
-    canCancel: boolean;
+    canContinue: boolean;
+    canSelect: boolean;
   };
   state: {
     loadingStart: boolean;
     loadingComplete: boolean;
-    completed: boolean;
     hasLinkToken: boolean;
   };
 };
-
-function createHeroCopy(context: BankLinkModel["context"]) {
-  if (context === "conversion") {
-    return {
-      title: "Payout destination",
-      value: "Bank required",
-      helper: "Link a bank to continue this payout.",
-    };
-  }
-
-  if (context === "quote") {
-    return {
-      title: "Ready for payout",
-      value: "Link before converting",
-      helper: "Add a bank now so payout is ready after conversion.",
-    };
-  }
-
-  return {
-    title: "Secure payout setup",
-    value: "Link Bank",
-    helper: "Connect an account for future cashouts.",
-  };
-}
 
 export function createBankLinkModel({
   conversionId,
   returnToQuote,
   linkToken,
+  step,
   loadingStart,
   loadingComplete,
-  completed,
+  linkedAccount,
 }: BankLinkModelInput): BankLinkModel {
   const context = getBankResumeContext({
     conversionId,
@@ -103,14 +100,6 @@ export function createBankLinkModel({
 
   const banners: BankLinkBanner[] = [];
 
-  if (completed) {
-    banners.push({
-      title: copy.successTitle,
-      message: copy.successMessage,
-      tone: "success",
-    });
-  }
-
   if (conversionId) {
     banners.push({
       title: "Payout paused",
@@ -120,50 +109,45 @@ export function createBankLinkModel({
   }
 
   return {
-    title: "Link Bank",
+    title: "Link Your Bank",
     subtitle: copy.subtitle,
     context,
-    hero: createHeroCopy(context),
-    provider: {
-      title: "Connect securely",
-      description:
-        "Deem uses a secure bank-link partner to connect payout accounts without storing your banking password.",
-      loadingLabel: "Preparing secure link…",
-      buttonLabel: loadingComplete ? "Linking bank…" : copy.buttonLabel,
-      cancelLabel: "Cancel",
+    step,
+    continueLabel: copy.buttonLabel,
+    features: [
+      {
+        title: "Secure",
+        description: "Bank-level encryption",
+      },
+      {
+        title: "Private",
+        description: "Read-only access",
+      },
+      {
+        title: "Fast",
+        description: "Takes less than a minute",
+      },
+    ],
+    select: {
+      title: "Select Bank",
+      description: "Choose your bank to finish linking this account.",
+      loadingLabel: "Linking your account…",
+      institutions: BANK_LINK_INSTITUTIONS,
     },
-    assurances: {
-      title: "Why it’s safe",
-      rows: [
-        {
-          title: "Read-only connection",
-          description:
-            "Used to verify payout account details, not to move money without your action.",
-        },
-        {
-          title: "Credentials stay private",
-          description: "Bank login credentials stay with the secure provider.",
-        },
-        {
-          title: "Fast payout setup",
-          description:
-            "Once linked, eligible conversions can continue without pausing for bank details.",
-        },
-      ],
+    success: {
+      title: copy.successTitle,
+      subtitle: copy.successMessage,
+      ctaLabel: copy.continueLabel,
     },
-    next: {
-      title: "What happens next",
-      description: copy.whatHappensNext,
-    },
+    linkedAccount: linkedAccount ?? null,
     banners,
     actions: {
-      canComplete: !loadingStart && !loadingComplete && !completed && Boolean(linkToken),
-      canCancel: !loadingComplete && !completed,
+      canContinue: !loadingStart && Boolean(linkToken),
+      canSelect: !loadingComplete,
     },
     state: {
       loadingStart,
       loadingComplete,
-      completed,
       hasLinkToken: Boolean(linkToken),
     },
   };
