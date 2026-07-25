@@ -23,15 +23,16 @@ type ApiFetchOptions = {
 
 export async function apiFetch<T>(path: string, opts: ApiFetchOptions = {}): Promise<T> {
   const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const hasBody = opts.body !== undefined;
 
   const res = await fetch(url, {
     method: opts.method ?? "GET",
     headers: {
-      "content-type": "application/json",
+      ...(hasBody ? { "content-type": "application/json" } : {}),
       ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}),
       ...(opts.headers ?? {}),
     },
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    body: hasBody ? JSON.stringify(opts.body) : undefined,
   });
 
   const text = await res.text();

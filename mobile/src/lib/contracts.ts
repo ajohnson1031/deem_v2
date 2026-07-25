@@ -64,8 +64,12 @@ export type CreateConversionResponse = {
 
 export type BankAccountDto = {
   id: string;
+  provider?: string;
   displayLabel?: string;
   masked?: string;
+  isPrimary?: boolean;
+  status?: "ACTIVE" | "DISABLED";
+  createdAt?: string;
 };
 
 export type BankAccountsResponse =

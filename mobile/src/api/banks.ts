@@ -16,9 +16,9 @@ export type StartBankLinkInput = {
 export type CompleteBankLinkInput = {
   token: string;
   body?: {
-    publicToken?: string;
-    institutionName?: string;
-    accountMask?: string;
+    provider?: string;
+    providerRef?: string;
+    last4?: string;
   };
 };
 
@@ -30,10 +30,23 @@ export type CreatePayoutInput = {
   };
 };
 
+export type UnlinkBankAccountInput = {
+  token: string;
+  id: string;
+};
+
 export async function getBankAccounts({ token }: GetBankAccountsInput) {
   return apiFetch<BankAccountsResponse>("/bank/accounts", {
     method: "GET",
     token,
+  });
+}
+
+export async function unlinkBankAccount({ token, id }: UnlinkBankAccountInput) {
+  return apiFetch<LinkCompleteResponse>(`/bank/accounts/${id}/unlink`, {
+    method: "POST",
+    token,
+    body: {},
   });
 }
 
@@ -48,12 +61,18 @@ export async function completeBankLink({ token, body }: CompleteBankLinkInput) {
   return apiFetch<LinkCompleteResponse>("/bank/link/complete", {
     method: "POST",
     token,
-    body: {
-      publicToken: "mock-public-token",
-      institutionName: "Mock Bank",
-      accountMask: "1234",
-      ...body,
-    },
+    // No hardcoded provider/last4 here — leaving the body empty lets the
+    // backend rotate through distinct mock institutions per link, instead
+    // of every mock link producing an identical "Mock Bank" record.
+    body: { ...body },
+  });
+}
+
+export async function setPrimaryBankAccount({ token, id }: UnlinkBankAccountInput) {
+  return apiFetch<LinkCompleteResponse>(`/bank/accounts/${id}/primary`, {
+    method: "POST",
+    token,
+    body: {},
   });
 }
 
