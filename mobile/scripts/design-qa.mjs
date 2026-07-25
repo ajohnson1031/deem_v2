@@ -45,9 +45,8 @@ const ssotContracts = [
     ],
     required: [
       "Wallet",
-      "Deposit",
       "Withdraw",
-      "Send",
+      "Link Account",
       "Linked Accounts",
       "Available",
       "In Conversions",
