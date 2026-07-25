@@ -1,6 +1,3 @@
-import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, View, useWindowDimensions } from "react-native";
-import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import {
   AlertTriangle,
   BanknoteArrowDown,
@@ -9,6 +6,9 @@ import {
   Lock,
   WalletCards,
 } from "lucide-react-native";
+import type { ReactNode } from "react";
+import { ActivityIndicator, Pressable, View, useWindowDimensions } from "react-native";
+import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
 import { Button, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
@@ -350,10 +350,8 @@ function Panel({ children }: { children: ReactNode }) {
       variant="elevated"
       padding="none"
       radius="lg"
-      border="default"
+      border="none"
       style={{
-        borderRadius: 10,
-        borderColor: border,
         backgroundColor: surface,
         overflow: "hidden",
         ...visualTokens.cards.subtleShadow,
@@ -416,27 +414,25 @@ function LinkedAccountsSection({
   onSelectAccount: (accountId: string) => void;
 }) {
   return (
-    <Stack gap="sm">
+    <Stack gap="sm" style={{ marginBottom: 8 }}>
       <SectionLabel>{model.linkedAccountsTitle}</SectionLabel>
-      <Panel>
-        {model.state.hasLinkedAccounts ? (
-          <Stack gap="none">
-            {model.linkedAccounts.map((account) => (
-              <LinkedAccountRow
-                key={account.id}
-                account={account}
-                onPress={() => onSelectAccount(account.id)}
-              />
-            ))}
-          </Stack>
-        ) : (
-          <EmptyInlineState
-            title={model.emptyStates.linkedAccounts.title}
-            description={model.emptyStates.linkedAccounts.description}
-            icon={<Link2 size={22} strokeWidth={2.1} color={teal} />}
-          />
-        )}
-      </Panel>
+      {model.state.hasLinkedAccounts ? (
+        <Stack gap="none">
+          {model.linkedAccounts.map((account) => (
+            <LinkedAccountRow
+              key={account.id}
+              account={account}
+              onPress={() => onSelectAccount(account.id)}
+            />
+          ))}
+        </Stack>
+      ) : (
+        <EmptyInlineState
+          title={model.emptyStates.linkedAccounts.title}
+          description={model.emptyStates.linkedAccounts.description}
+          icon={<Link2 size={22} strokeWidth={2.1} color={teal} />}
+        />
+      )}
     </Stack>
   );
 }
@@ -448,7 +444,7 @@ function XrpBalanceRow({ row, isLast }: { row: WalletBalanceRow; isLast: boolean
       justify="space-between"
       gap="md"
       style={{
-        minHeight: 56,
+        minHeight: 42,
         paddingHorizontal: 12,
         borderBottomWidth: isLast ? 0 : 1,
         borderBottomColor: "rgba(226,232,240,0.9)",
@@ -474,7 +470,7 @@ function XrpBalanceRow({ row, isLast }: { row: WalletBalanceRow; isLast: boolean
 
 function XrpSection({ model }: { model: WalletModel }) {
   return (
-    <Stack gap="sm">
+    <Stack gap="xs">
       <SectionLabel>{model.xrpTitle}</SectionLabel>
       <Panel>
         <Stack gap="none">

@@ -10,7 +10,6 @@ export type BankResumeParams = {
 export type BankResumeCopy = {
   title: string;
   subtitle: string;
-  whatHappensNext: string;
   buttonLabel: string;
   successTitle: string;
   successMessage: string;

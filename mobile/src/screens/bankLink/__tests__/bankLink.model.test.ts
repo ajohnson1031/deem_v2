@@ -13,17 +13,11 @@ describe("createBankLinkModel", () => {
       loadingComplete: false,
     });
 
-    expect(model.title).toBe("Link Bank");
+    expect(model.title).toBe("Link Your Bank");
     expect(model.context).toBe("default");
-    expect(model.hero.value).toBe("Link Bank");
-    expect(model.provider.title).toBe("Connect securely");
-    expect(model.assurances.rows.map((row) => row.title)).toEqual([
-      "Read-only connection",
-      "Credentials stay private",
-      "Fast payout setup",
-    ]);
+    expect(model.continueLabel).toBe("Complete link");
+    expect(model.features.map((feature) => feature.title)).toEqual(["Secure", "Private", "Fast"]);
     expect(model.actions.canContinue).toBe(true);
-    expect(model.actions.canCancel).toBe(true);
   });
 
   it("creates conversion resume warning state", () => {
@@ -37,7 +31,7 @@ describe("createBankLinkModel", () => {
     });
 
     expect(model.context).toBe("conversion");
-    expect(model.hero.value).toBe("Bank required");
+    expect(model.continueLabel).toBe("Link bank and resume payout");
     expect(model.banners.find((banner) => banner.title === "Payout paused")).toBeTruthy();
     expect(model.actions.canContinue).toBe(false);
   });

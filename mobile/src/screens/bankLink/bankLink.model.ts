@@ -8,7 +8,7 @@ export type BankLinkBanner = {
   tone: BankLinkBannerTone;
 };
 
-export type BankLinkStep = {
+export type BankLinkFeature = {
   title: string;
   description: string;
 };
@@ -53,26 +53,8 @@ export type BankLinkModel = {
   subtitle: string;
   context: "conversion" | "quote" | "default";
   step: BankLinkFlowStep;
-  hero: {
-    title: string;
-    value: string;
-    helper: string;
-  };
-  provider: {
-    title: string;
-    description: string;
-    loadingLabel: string;
-    buttonLabel: string;
-    cancelLabel: string;
-  };
-  assurances: {
-    title: string;
-    rows: BankLinkStep[];
-  };
-  next: {
-    title: string;
-    description: string;
-  };
+  continueLabel: string;
+  features: BankLinkFeature[];
   select: {
     title: string;
     description: string;
@@ -89,7 +71,6 @@ export type BankLinkModel = {
   actions: {
     canContinue: boolean;
     canSelect: boolean;
-    canCancel: boolean;
   };
   state: {
     loadingStart: boolean;
@@ -97,30 +78,6 @@ export type BankLinkModel = {
     hasLinkToken: boolean;
   };
 };
-
-function createHeroCopy(context: BankLinkModel["context"]) {
-  if (context === "conversion") {
-    return {
-      title: "Payout destination",
-      value: "Bank required",
-      helper: "Link a bank to continue this payout.",
-    };
-  }
-
-  if (context === "quote") {
-    return {
-      title: "Ready for payout",
-      value: "Link before converting",
-      helper: "Add a bank now so payout is ready after conversion.",
-    };
-  }
-
-  return {
-    title: "Secure payout setup",
-    value: "Link Bank",
-    helper: "Connect an account for future cashouts.",
-  };
-}
 
 export function createBankLinkModel({
   conversionId,
@@ -152,42 +109,25 @@ export function createBankLinkModel({
   }
 
   return {
-    title: "Link Bank",
+    title: "Link Your Bank",
     subtitle: copy.subtitle,
     context,
     step,
-    hero: createHeroCopy(context),
-    provider: {
-      title: "Connect securely",
-      description:
-        "Deem uses a secure bank-link partner to connect payout accounts without storing your banking password.",
-      loadingLabel: "Preparing secure link…",
-      buttonLabel: copy.buttonLabel,
-      cancelLabel: "Cancel",
-    },
-    assurances: {
-      title: "Why it’s safe",
-      rows: [
-        {
-          title: "Read-only connection",
-          description:
-            "Used to verify payout account details, not to move money without your action.",
-        },
-        {
-          title: "Credentials stay private",
-          description: "Bank login credentials stay with the secure provider.",
-        },
-        {
-          title: "Fast payout setup",
-          description:
-            "Once linked, eligible conversions can continue without pausing for bank details.",
-        },
-      ],
-    },
-    next: {
-      title: "What happens next",
-      description: copy.whatHappensNext,
-    },
+    continueLabel: copy.buttonLabel,
+    features: [
+      {
+        title: "Secure",
+        description: "Bank-level encryption",
+      },
+      {
+        title: "Private",
+        description: "Read-only access",
+      },
+      {
+        title: "Fast",
+        description: "Takes less than a minute",
+      },
+    ],
     select: {
       title: "Select Bank",
       description: "Choose your bank to finish linking this account.",
@@ -204,7 +144,6 @@ export function createBankLinkModel({
     actions: {
       canContinue: !loadingStart && Boolean(linkToken),
       canSelect: !loadingComplete,
-      canCancel: !loadingComplete,
     },
     state: {
       loadingStart,
