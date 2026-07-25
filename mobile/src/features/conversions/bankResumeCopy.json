@@ -2,18 +2,20 @@
   "conversion": {
     "title": "Resume payout",
     "subtitle": "Link a bank account so this conversion can finish cashing out.",
-    "whatHappensNext": "After linking, we\u2019ll attach this bank account to your paused conversion and resume the payout automatically.",
+    "whatHappensNext": "After linking, we’ll attach this bank account to your paused conversion and resume the payout automatically.",
     "buttonLabel": "Link bank and resume payout",
     "successTitle": "Bank linked and payout resumed",
-    "successMessage": "Your bank account has been attached. We\u2019re taking you back to the conversion status screen."
+    "successMessage": "Your bank account has been attached. We’re taking you back to the conversion status screen.",
+    "continueLabel": "Back to Payout"
   },
   "quote": {
     "title": "Link Bank",
     "subtitle": "Link a bank account so it can be selected as a cashout destination before starting the conversion.",
-    "whatHappensNext": "After linking, we\u2019ll return you to the quote screen and refresh your available bank accounts automatically.",
+    "whatHappensNext": "After linking, we’ll return you to the quote screen and refresh your available bank accounts automatically.",
     "buttonLabel": "Complete link",
     "successTitle": "Bank linked successfully",
-    "successMessage": "Your bank account is ready to use as a cashout destination."
+    "successMessage": "Your bank account is ready to use as a cashout destination.",
+    "continueLabel": "Back to Quote"
   },
   "default": {
     "title": "Link Bank",
@@ -21,6 +23,7 @@
     "whatHappensNext": "After linking, this bank account will be available as a cashout destination in Deem.",
     "buttonLabel": "Complete link",
     "successTitle": "Bank linked successfully",
-    "successMessage": "Your bank account has been linked."
+    "successMessage": "Your bank account has been linked.",
+    "continueLabel": "Go to Wallet"
   }
 }

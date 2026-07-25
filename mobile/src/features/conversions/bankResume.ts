@@ -14,6 +14,7 @@ export type BankResumeCopy = {
   buttonLabel: string;
   successTitle: string;
   successMessage: string;
+  continueLabel: string;
 };
 
 const COPY = bankResumeCopy as Record<BankResumeContext, BankResumeCopy>;

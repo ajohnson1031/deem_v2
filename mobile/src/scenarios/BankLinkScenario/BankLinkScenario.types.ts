@@ -3,6 +3,8 @@ import type { BankLinkModel } from "@/src/screens/bankLink";
 export type BankLinkScenarioProps = {
   model: BankLinkModel;
 
-  onComplete: () => void;
+  onContinue: () => void;
+  onSelectInstitution: (institutionKey: string) => void;
+  onGoToWallet: () => void;
   onCancel: () => void;
 };
