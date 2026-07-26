@@ -16,18 +16,24 @@ const activity: ActivityItem[] = [
     displayStatus: "Completed",
     displaySubtitle: "Recent Visa conversion completed successfully.",
     isTerminal: true,
+    sourceAmount: { cents: 7500, currency: "USD" },
     xrpAmount: 102.4,
-    updatedAt: "Today, 9:41 AM",
+    giftCard: { brand: "Visa", last4: "1234" },
+    updatedAt: "2026-07-25T09:41:00.000Z",
   },
   {
     id: "activity-2",
     conversionId: "conversion-2",
-    status: "PROCESSING",
+    status: "XRP_PURCHASE_PENDING",
     displayStatus: "Processing",
     displaySubtitle: "Amazon card conversion in progress.",
     isTerminal: false,
-    xrpAmount: 41.2,
-    updatedAt: "ETA 12m",
+    processingPercent: 62,
+    estimatedCompletionMinutes: 3,
+    sourceAmount: { cents: 7500, currency: "USD" },
+    xrpAmount: 102.4,
+    giftCard: { brand: "Amazon", last4: "5678" },
+    updatedAt: "2026-07-25T09:41:00.000Z",
   },
 ];
 
@@ -82,6 +88,9 @@ export const Ready: Story = {
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,
+    onSelectConversion: noop,
+    onLinkBank: noop,
+    onOpenWallet: noop,
   },
 };
 
@@ -103,6 +112,9 @@ export const Empty: Story = {
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,
+    onSelectConversion: noop,
+    onLinkBank: noop,
+    onOpenWallet: noop,
   },
 };
 
@@ -124,6 +136,9 @@ export const Loading: Story = {
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,
+    onSelectConversion: noop,
+    onLinkBank: noop,
+    onOpenWallet: noop,
   },
 };
 
@@ -146,6 +161,87 @@ export const Error: Story = {
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,
+    onSelectConversion: noop,
+    onLinkBank: noop,
+    onOpenWallet: noop,
+  },
+};
+
+export const BlockedOnBankLink: Story = {
+  args: {
+    model: createHomeModel({
+      wallet: { id: "wallet-1", xrp: 145.28, xrpDrops: 145280000 },
+      activity: [
+        activity[0],
+        {
+          id: "activity-3",
+          conversionId: "conversion-3",
+          status: "PAYOUT_PENDING",
+          displayStatus: "Waiting for bank account",
+          displaySubtitle: "Link a bank to cash out",
+          nextAction: "LINK_BANK",
+          requiresBank: true,
+          isTerminal: false,
+          sourceAmount: { cents: 2500, currency: "USD" },
+          xrpAmount: 34.1,
+          giftCard: { brand: "Amazon", last4: "3456" },
+          updatedAt: "2026-07-25T09:41:00.000Z",
+        },
+      ],
+      banks: [],
+      token: "token",
+      userId: "aaron",
+      kycStatus: "VERIFIED",
+      apiBaseUrl: "http://localhost:3000",
+      loading: false,
+      signingOut: false,
+    }),
+    activityList: null,
+    onQuickAction: noop,
+    onRefresh: noop,
+    onOpenAdmin: noop,
+    onSignOut: noop,
+    onSelectConversion: noop,
+    onLinkBank: noop,
+    onOpenWallet: noop,
+  },
+};
+
+export const FailedConversion: Story = {
+  args: {
+    model: createHomeModel({
+      wallet: { id: "wallet-1", xrp: 145.28, xrpDrops: 145280000 },
+      activity: [
+        activity[0],
+        {
+          id: "activity-4",
+          conversionId: "conversion-4",
+          status: "FAILED",
+          displayStatus: "Failed",
+          displaySubtitle: "Card balance couldn't be verified",
+          failureReason: "Card balance couldn't be verified",
+          isTerminal: true,
+          sourceAmount: { cents: 6000, currency: "USD" },
+          giftCard: { brand: "Visa", last4: "7788" },
+          updatedAt: "2026-07-25T09:41:00.000Z",
+        },
+      ],
+      banks: [{ id: "bank-1", displayLabel: "Chase Checking" }],
+      token: "token",
+      userId: "aaron",
+      kycStatus: "VERIFIED",
+      apiBaseUrl: "http://localhost:3000",
+      loading: false,
+      signingOut: false,
+    }),
+    activityList: null,
+    onQuickAction: noop,
+    onRefresh: noop,
+    onOpenAdmin: noop,
+    onSignOut: noop,
+    onSelectConversion: noop,
+    onLinkBank: noop,
+    onOpenWallet: noop,
   },
 };
 
@@ -171,5 +267,8 @@ export const VisualQA: Story = {
     onRefresh: noop,
     onOpenAdmin: noop,
     onSignOut: noop,
+    onSelectConversion: noop,
+    onLinkBank: noop,
+    onOpenWallet: noop,
   },
 };

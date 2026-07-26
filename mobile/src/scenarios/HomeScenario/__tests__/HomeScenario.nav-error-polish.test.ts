@@ -14,10 +14,10 @@ describe("HomeScenario navbar/header/error polish", () => {
     expect(homeSource).toContain('alignItems: "flex-start"');
   });
 
-  it("uses one 60px lucide error icon without a wrapper circle", () => {
+  it("frames the error icon in a squarish red-tinted tile matching the provider-mark shape", () => {
     expect(homeSource).toContain("<AlertCircle");
-    expect(homeSource).toContain("size={60}");
-    expect(homeSource).not.toContain("borderColor: homeError");
+    expect(homeSource).toContain('backgroundColor: "#FEF2F2"');
+    expect(homeSource).toContain("borderRadius: 11");
   });
 
   it("keeps the Home content more compact so the error state can fit", () => {

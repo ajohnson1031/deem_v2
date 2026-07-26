@@ -1,12 +1,14 @@
+import { MaterialIcons } from "@expo/vector-icons";
+import { AlertCircle, BanknoteArrowDown, ChevronRight, SquareCheckBig } from "lucide-react-native";
 import type { ReactNode } from "react";
-
-import { AlertCircle, ArrowDown, ChevronRight, CreditCard, Plus } from "lucide-react-native";
 import { ActivityIndicator, Pressable, useWindowDimensions, View } from "react-native";
 
-import { Inline, Stack, Surface, Text } from "@/src/design";
+import { MaskedNumberRow, ProviderMark, StatusPill } from "@/src/features/conversions";
+
+import { HeroBalanceCard, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
 
-import type { HomeQuickAction } from "@/src/screens/home";
+import type { HomeConversionPreview, HomeQuickAction } from "@/src/screens/home";
 import type { HomeScenarioProps } from "./HomeScenario.types";
 
 const figmaSsotNode = "53:2";
@@ -16,10 +18,8 @@ const homeInk = "#0F172A";
 const homeMuted = "#64748B";
 const homeSurface = "#FFFFFF";
 const homeTeal = "#14B8A6";
-const homeSuccess = "#10ABA3";
-const homeProcessing = "#1D81FD";
-const homeError = "#FF3340";
-const homeCardBorder = "rgba(118,118,128,0.12)";
+const homeError = "#EF4444";
+const homeCardBorder = "#E3E6EB";
 const homeSkeleton = "rgba(100,116,139,0.16)";
 const homeSkeletonLight = "rgba(100,116,139,0.09)";
 
@@ -42,6 +42,9 @@ type HomeMetrics = {
   rowBodySize: number;
   rowAmountSize: number;
   statusSize: number;
+  providerMarkSize: number;
+  amountLineSize: number;
+  pillTextSize: number;
 };
 
 function clamp(value: number, min: number, max: number) {
@@ -64,13 +67,16 @@ function useHomeMetrics(): HomeMetrics {
     heroAmountSize: Math.round(34 * scale),
     heroCryptoSize: Math.round(15 * scale),
     quickActionHeight: Math.round(76 * scale),
-    quickActionIconSize: Math.round(30 * scale),
+    quickActionIconSize: Math.round(24 * scale),
     actionLabelSize: Math.round(13 * scale),
     sectionCardMinHeight: Math.round(112 * scale),
     rowTitleSize: Math.round(14 * scale),
     rowBodySize: Math.round(12 * scale),
     rowAmountSize: Math.round(14 * scale),
     statusSize: Math.round(12 * scale),
+    providerMarkSize: Math.round(42 * scale),
+    amountLineSize: Math.round(11.5 * scale),
+    pillTextSize: Math.round(10.5 * scale),
   };
 }
 
@@ -91,65 +97,6 @@ function SectionLabel({ children, metrics }: { children: string; metrics: HomeMe
   );
 }
 
-function FigmaSparkline({
-  muted = false,
-  compact = false,
-  metrics,
-}: {
-  muted?: boolean;
-  compact?: boolean;
-  metrics: HomeMetrics;
-}) {
-  const color = muted ? "rgba(100,116,139,0.20)" : homeTeal;
-  const width = Math.round((compact ? 104 : 124) * metrics.scale);
-  const height = Math.round(60 * metrics.scale);
-
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        width,
-        height,
-        position: "relative",
-      }}
-    >
-      {[
-        { left: 0, top: 42, width: 18, rotate: "-36deg" },
-        { left: 16, top: 32, width: 16, rotate: "22deg" },
-        { left: 29, top: 34, width: 20, rotate: "-44deg" },
-        { left: 44, top: 25, width: 20, rotate: "42deg" },
-        { left: 60, top: 25, width: 24, rotate: "-50deg" },
-        { left: 77, top: 20, width: 20, rotate: "38deg" },
-        { left: 93, top: 14, width: 28, rotate: "-42deg" },
-      ].map((segment, index) => {
-        const left = Math.round(segment.left * metrics.scale);
-        const top = Math.round(segment.top * metrics.scale);
-        const segmentWidth = Math.min(
-          Math.round(segment.width * metrics.scale),
-          Math.max(width - left, 12),
-        );
-
-        return (
-          <View
-            key={`home-figma-sparkline-${index}`}
-            style={{
-              position: "absolute",
-              left,
-              top,
-              width: segmentWidth,
-              height: 2.5,
-              borderRadius: 999,
-              backgroundColor: color,
-              transform: [{ rotate: segment.rotate }],
-            }}
-          />
-        );
-      })}
-    </View>
-  );
-}
-
 function SkeletonLine({ width, height = 8 }: { width: number | `${number}%`; height?: number }) {
   return (
     <View
@@ -167,112 +114,44 @@ function HomeHeroBalanceCard({
   model,
   state,
   metrics,
+  onPress,
 }: {
   model: HomeScenarioProps["model"];
   state: HomeRenderState;
   metrics: HomeMetrics;
+  onPress: () => void;
 }) {
-  const isLoading = state === "loading";
-
   return (
-    <Surface
-      variant="elevated"
-      padding="none"
-      radius="lg"
-      border="default"
-      style={{
-        minHeight: metrics.heroHeight,
-        borderRadius: 6,
-        backgroundColor: homeSurface,
-        borderColor: homeCardBorder,
-        overflow: "hidden",
-      }}
-    >
-      <Inline
-        align="center"
-        justify="space-between"
-        gap={metrics.compact ? "sm" : "md"}
-        style={{
-          minHeight: metrics.heroHeight,
-          paddingHorizontal: Math.round(20 * metrics.scale),
-          paddingVertical: Math.round(16 * metrics.scale),
-        }}
-      >
-        <Stack gap="sm" style={{ flex: 1, minWidth: 0 }}>
-          <Text
-            variant="label"
-            style={{
-              color: "#343434",
-              fontSize: metrics.heroLabelSize,
-              lineHeight: Math.round(metrics.heroLabelSize * 1.35),
-              fontWeight: 500,
-            }}
-          >
-            {model.balance.label}
-          </Text>
-
-          {isLoading ? (
-            <Stack gap="sm" style={{ paddingTop: 6 }}>
-              <SkeletonLine width={metrics.compact ? 118 : 150} height={18} />
-              <SkeletonLine width={metrics.compact ? 84 : 108} height={15} />
-            </Stack>
-          ) : (
-            <>
-              <Text
-                variant="headingMedium"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.82}
-                style={{
-                  color: homeInk,
-                  fontSize: metrics.heroAmountSize,
-                  lineHeight: Math.round(metrics.heroAmountSize * 1.18),
-                  fontWeight: 600,
-                  letterSpacing: -0.5,
-                }}
-              >
-                {model.balance.fiatValue}
-              </Text>
-              <Text
-                variant="label"
-                style={{
-                  color: homeInk,
-                  fontSize: metrics.heroCryptoSize,
-                  lineHeight: Math.round(metrics.heroCryptoSize * 1.35),
-                  fontWeight: 500,
-                }}
-              >
-                {model.balance.cryptoValue}
-              </Text>
-            </>
-          )}
-        </Stack>
-
-        <Inline align="center" gap="xs" style={{ flexShrink: 0 }}>
-          <FigmaSparkline muted={isLoading} compact={metrics.compact} metrics={metrics} />
-          {isLoading ? (
-            <ActivityIndicator size="small" />
-          ) : (
-            <ChevronRight size={Math.round(26 * metrics.scale)} strokeWidth={2.1} color={homeInk} />
-          )}
-        </Inline>
-      </Inline>
-    </Surface>
+    <HeroBalanceCard
+      label={model.balance.label}
+      primaryValue={model.balance.fiatValue}
+      secondaryValue={model.balance.cryptoValue}
+      tone={model.balance.hasFundedBalance ? "up" : "flat"}
+      loading={state === "loading"}
+      minHeight={metrics.heroHeight}
+      labelFontSize={metrics.heroLabelSize}
+      primaryFontSize={metrics.heroAmountSize}
+      secondaryFontSize={metrics.heroCryptoSize}
+      onPress={onPress}
+      accessibilityLabel="Open Wallet"
+    />
   );
 }
 
 function quickActionIcon(action: HomeQuickAction, loading: boolean, metrics: HomeMetrics) {
-  const iconProps = {
-    size: metrics.quickActionIconSize,
-    strokeWidth: 2.25,
-    color: loading ? homeMuted : visualTokens.finance.xrpPositive,
-  };
-
   if (loading) return <ActivityIndicator size="small" />;
-  if (action.key === "addCard") return <Plus {...iconProps} />;
-  if (action.key === "withdraw") return <ArrowDown {...iconProps} />;
 
-  return <CreditCard {...iconProps} />;
+  if (action.key === "addCard") {
+    return <MaterialIcons name="add-card" size={metrics.quickActionIconSize} color={homeTeal} />;
+  }
+
+  if (action.key === "withdraw") {
+    return (
+      <BanknoteArrowDown size={metrics.quickActionIconSize} strokeWidth={2.1} color={homeTeal} />
+    );
+  }
+
+  return <MaterialIcons name="add-card" size={metrics.quickActionIconSize} color={homeTeal} />;
 }
 
 function HomeQuickActionCard({
@@ -296,8 +175,9 @@ function HomeQuickActionCard({
         flex: 1,
         minWidth: 0,
         minHeight: metrics.quickActionHeight,
-        borderRadius: 6,
+        borderRadius: 12,
         borderColor: homeCardBorder,
+        ...visualTokens.cards.subtleShadow,
       }}
     >
       <Pressable
@@ -310,7 +190,7 @@ function HomeQuickActionCard({
           minHeight: metrics.quickActionHeight,
           alignItems: "center",
           justifyContent: "center",
-          gap: Math.round(8 * metrics.scale),
+          gap: Math.round(6 * metrics.scale),
           opacity: pressed ? 0.72 : loading ? 0.58 : 1,
         })}
       >
@@ -334,67 +214,264 @@ function HomeQuickActionCard({
   );
 }
 
-function VisaLogoMark({ metrics }: { metrics: HomeMetrics }) {
-  const size = Math.round(48 * metrics.scale);
-
+function SectionCard({ children }: { children: ReactNode; metrics: HomeMetrics }) {
   return (
     <Surface
-      variant="secondary"
-      padding="none"
-      radius="md"
+      variant="elevated"
+      padding="md"
+      radius="lg"
+      border="default"
       style={{
-        width: size,
-        height: size,
-        borderRadius: 6,
-        backgroundColor: "#1E2A8A",
-        alignItems: "center",
-        justifyContent: "center",
+        borderRadius: 14,
+        borderColor: homeCardBorder,
+        backgroundColor: homeSurface,
+        ...visualTokens.cards.subtleShadow,
       }}
     >
-      <Text
-        variant="label"
-        style={{
-          color: "#FFFFFF",
-          fontSize: Math.round(11 * metrics.scale),
-          lineHeight: Math.round(13 * metrics.scale),
-          fontWeight: 800,
-          letterSpacing: 0.2,
-        }}
-      >
-        VISA
-      </Text>
+      {children}
     </Surface>
   );
 }
 
-function AmazonLogoMark({ metrics }: { metrics: HomeMetrics }) {
+function ConversionAmountLine({
+  amountLabel,
+  metrics,
+}: {
+  amountLabel: string | null;
+  metrics: HomeMetrics;
+}) {
+  if (!amountLabel) return null;
+
   return (
-    <Surface
-      variant="secondary"
-      padding="none"
-      radius="md"
+    <Text
+      variant="label"
+      numberOfLines={1}
+      ellipsizeMode="tail"
       style={{
-        width: Math.round(60 * metrics.scale),
-        height: Math.round(33 * metrics.scale),
-        borderRadius: 6,
-        backgroundColor: "#FFFFFF",
-        alignItems: "center",
-        justifyContent: "center",
+        color: homeMuted,
+        fontSize: metrics.amountLineSize,
+        lineHeight: Math.round(metrics.amountLineSize * 1.3),
+        fontWeight: 600,
+      }}
+    >
+      {amountLabel}
+    </Text>
+  );
+}
+
+function ConversionInlineAction({
+  hint,
+  actionLabel,
+  danger,
+  metrics,
+  onPress,
+}: {
+  hint: string;
+  actionLabel: string;
+  danger?: boolean;
+  metrics: HomeMetrics;
+  onPress: () => void;
+}) {
+  return (
+    <Inline
+      align="center"
+      justify="space-between"
+      gap="sm"
+      style={{
+        marginTop: Math.round(12 * metrics.scale),
+        paddingTop: Math.round(12 * metrics.scale),
+        borderTopWidth: 1,
+        borderTopColor: "#E2E8F0",
       }}
     >
       <Text
         variant="label"
-        style={{
-          color: homeInk,
-          fontSize: Math.round(12 * metrics.scale),
-          lineHeight: Math.round(14 * metrics.scale),
-          fontWeight: 800,
-          letterSpacing: -0.6,
-        }}
+        style={{ color: homeMuted, fontSize: metrics.amountLineSize, fontWeight: 500, flex: 1 }}
       >
-        amazon
+        {hint}
       </Text>
-    </Surface>
+
+      <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} onPress={onPress}>
+        <Text
+          variant="label"
+          style={{
+            color: danger ? homeError : "#079A94",
+            fontSize: metrics.rowBodySize,
+            fontWeight: "800",
+          }}
+        >
+          {actionLabel}
+        </Text>
+      </Pressable>
+    </Inline>
+  );
+}
+
+function ProgressTrack({ percent, metrics }: { percent: number | null; metrics: HomeMetrics }) {
+  const hasPercent = typeof percent === "number";
+  const width = hasPercent ? `${clamp(percent, 0, 100)}%` : "35%";
+
+  return (
+    <View
+      style={{
+        marginTop: Math.round(14 * metrics.scale),
+        height: 6,
+        borderRadius: 999,
+        backgroundColor: "rgba(100,116,139,0.14)",
+        overflow: "hidden",
+      }}
+    >
+      <View
+        style={{
+          height: "100%",
+          width: width as `${number}%`,
+          borderRadius: 999,
+          backgroundColor: hasPercent ? "#2563EB" : "#F59E0B",
+          opacity: hasPercent ? 1 : 0.55,
+        }}
+      />
+    </View>
+  );
+}
+
+function ProgressMeta({
+  percent,
+  etaLabel,
+  metrics,
+}: {
+  percent: number | null;
+  etaLabel: string | null;
+  metrics: HomeMetrics;
+}) {
+  return (
+    <Inline
+      align="center"
+      justify="space-between"
+      style={{ marginTop: Math.round(8 * metrics.scale) }}
+    >
+      <Text
+        variant="label"
+        style={{ color: homeMuted, fontSize: metrics.rowBodySize, fontWeight: 500 }}
+      >
+        {typeof percent === "number" ? `${Math.round(percent)}% complete` : "Processing"}
+      </Text>
+      <Text
+        variant="label"
+        style={{ color: homeMuted, fontSize: metrics.rowBodySize, fontWeight: 500 }}
+      >
+        {etaLabel ?? "—"}
+      </Text>
+    </Inline>
+  );
+}
+
+function ConversionCardLeft({
+  preview,
+  metrics,
+}: {
+  preview: HomeConversionPreview;
+  metrics: HomeMetrics;
+}) {
+  // Matches the mock exactly: the provider mark is only muted while a
+  // conversion is still actively moving or blocked (processing/pending/
+  // action). Completed and failed conversions are both "done" processing —
+  // one successfully, one not — so both render at full opacity.
+  const muted =
+    preview.tone === "processing" || preview.tone === "pending" || preview.tone === "action";
+
+  return (
+    <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
+      <ProviderMark brand={preview.provider} size={metrics.providerMarkSize} muted={muted} />
+
+      <Stack gap="xxs" style={{ flex: 1, minWidth: 0 }}>
+        <MaskedNumberRow last4={preview.last4} />
+        <ConversionAmountLine amountLabel={preview.amountLabel} metrics={metrics} />
+      </Stack>
+    </Inline>
+  );
+}
+
+function LatestConversionCard({
+  preview,
+  metrics,
+  onPress,
+}: {
+  preview: HomeConversionPreview;
+  metrics: HomeMetrics;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="View conversion details"
+      onPress={onPress}
+    >
+      <SectionCard metrics={metrics}>
+        <Inline align="center" justify="space-between" gap="md">
+          <ConversionCardLeft preview={preview} metrics={metrics} />
+          <ChevronRight size={20} strokeWidth={2.1} color={homeMuted} style={{ flexShrink: 0 }} />
+        </Inline>
+      </SectionCard>
+    </Pressable>
+  );
+}
+
+function InProgressConversionCard({
+  preview,
+  metrics,
+  onPress,
+  onLinkBank,
+}: {
+  preview: HomeConversionPreview;
+  metrics: HomeMetrics;
+  onPress: () => void;
+  onLinkBank: () => void;
+}) {
+  const showProgress = preview.tone === "processing" || preview.tone === "pending";
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="View conversion details"
+      onPress={onPress}
+    >
+      <SectionCard metrics={metrics}>
+        <Inline align="flex-start" justify="space-between" gap="md">
+          <ConversionCardLeft preview={preview} metrics={metrics} />
+          <StatusPill
+            label={preview.pillLabel}
+            tone={preview.pillTone}
+            fontSize={metrics.pillTextSize}
+          />
+        </Inline>
+
+        {showProgress ? (
+          <>
+            <ProgressTrack percent={preview.percent} metrics={metrics} />
+            <ProgressMeta percent={preview.percent} etaLabel={preview.etaLabel} metrics={metrics} />
+          </>
+        ) : null}
+
+        {preview.tone === "action" ? (
+          <ConversionInlineAction
+            hint={preview.failureReason ?? "Link a bank account to continue"}
+            actionLabel="Link Account →"
+            metrics={metrics}
+            onPress={onLinkBank}
+          />
+        ) : null}
+
+        {preview.tone === "error" ? (
+          <ConversionInlineAction
+            hint={preview.failureReason ?? "This conversion needs your attention."}
+            actionLabel="Review →"
+            danger
+            metrics={metrics}
+            onPress={onPress}
+          />
+        ) : null}
+      </SectionCard>
+    </Pressable>
   );
 }
 
@@ -407,24 +484,26 @@ function EmptyStateRow({
   body: string;
   metrics: HomeMetrics;
 }) {
-  const iconSize = Math.round(60 * metrics.scale);
+  const tileSize = metrics.providerMarkSize;
 
   return (
-    <Inline align="center" gap="lg" style={{ justifyContent: "center" }}>
-      <Surface
-        variant="secondary"
-        padding="none"
-        radius="round"
-        border="default"
+    <Inline align="center" gap="md">
+      <View
         style={{
-          width: iconSize,
-          height: iconSize,
-          borderRadius: iconSize / 2,
+          width: tileSize,
+          height: tileSize,
+          borderRadius: 11,
+          borderWidth: 1,
           borderStyle: "dashed",
           borderColor: "rgba(100,116,139,0.48)",
-          backgroundColor: homeSurface,
+          backgroundColor: "#F8FAFC",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
         }}
-      />
+      >
+        <SquareCheckBig size={20} strokeWidth={2} color={homeMuted} />
+      </View>
 
       <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
         <Text
@@ -454,217 +533,38 @@ function EmptyStateRow({
   );
 }
 
-function SectionCard({ children, metrics }: { children: ReactNode; metrics: HomeMetrics }) {
-  return (
-    <Surface
-      variant="elevated"
-      padding="md"
-      radius="lg"
-      border="default"
-      style={{
-        borderRadius: 6,
-        borderColor: homeCardBorder,
-        backgroundColor: homeSurface,
-        minHeight: metrics.sectionCardMinHeight,
-      }}
-    >
-      {children}
-    </Surface>
-  );
-}
-
-function LatestConversionCard({
-  model,
-  metrics,
-}: {
-  model: NonNullable<HomeScenarioProps["model"]["recentConversion"]>;
-  metrics: HomeMetrics;
-}) {
-  const amount = model.amountLabel?.includes("→")
-    ? model.amountLabel
-    : `${model.amountLabel ?? "$75.00"} → 102.4 XRP`;
+function LoadingSectionCard({ metrics }: { metrics: HomeMetrics }) {
+  const tileSize = metrics.providerMarkSize;
 
   return (
     <SectionCard metrics={metrics}>
-      <Inline align="flex-start" justify="space-between" gap="lg">
-        <Inline align="flex-start" gap="md" style={{ flex: 1, minWidth: 0 }}>
-          <VisaLogoMark metrics={metrics} />
-
-          <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-            <Inline align="center" justify="space-between" gap="sm">
-              <Text
-                variant="label"
-                numberOfLines={1}
-                style={{
-                  color: homeInk,
-                  fontSize: metrics.rowTitleSize,
-                  lineHeight: Math.round(metrics.rowTitleSize * 1.25),
-                  fontWeight: 600,
-                }}
-              >
-                {model.title}
-              </Text>
-
-              <Text
-                variant="label"
-                style={{
-                  color: homeSuccess,
-                  fontSize: metrics.statusSize,
-                  lineHeight: Math.round(metrics.statusSize * 1.3),
-                  fontWeight: 600,
-                }}
-              >
-                {model.statusLabel}
-              </Text>
-            </Inline>
-
-            <Inline align="center" gap="xs">
-              <CreditCard size={Math.round(14 * metrics.scale)} strokeWidth={2} color="#777777" />
-              <Text
-                variant="label"
-                style={{
-                  color: "#777777",
-                  fontSize: metrics.rowBodySize,
-                  lineHeight: Math.round(metrics.rowBodySize * 1.35),
-                  fontWeight: 500,
-                }}
-              >
-                •••• 1234
-              </Text>
-            </Inline>
-
-            <Text
-              variant="label"
-              style={{
-                color: homeInk,
-                fontSize: metrics.rowAmountSize,
-                lineHeight: Math.round(metrics.rowAmountSize * 1.35),
-                fontWeight: 600,
-              }}
-            >
-              {amount}
-            </Text>
-
-            <Text
-              variant="label"
-              style={{
-                color: "#777777",
-                fontSize: metrics.rowBodySize,
-                lineHeight: Math.round(metrics.rowBodySize * 1.35),
-                fontWeight: 500,
-              }}
-            >
-              {model.timestampLabel ?? "Today, 9:41 AM"}
-            </Text>
-          </Stack>
-        </Inline>
-      </Inline>
-    </SectionCard>
-  );
-}
-
-function InProgressConversionCard({
-  model,
-  metrics,
-}: {
-  model: NonNullable<HomeScenarioProps["model"]["inProgressConversion"]>;
-  metrics: HomeMetrics;
-}) {
-  return (
-    <SectionCard metrics={metrics}>
-      <Inline
-        align="center"
-        justify="space-between"
-        gap="lg"
-        style={{ minHeight: Math.round(72 * metrics.scale) }}
-      >
-        <Inline align="center" gap="lg" style={{ flex: 1, minWidth: 0 }}>
-          <AmazonLogoMark metrics={metrics} />
+      <Inline align="center" justify="space-between" gap="md">
+        <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
+          <View
+            style={{
+              width: tileSize,
+              height: tileSize,
+              borderRadius: 11,
+              backgroundColor: homeSkeletonLight,
+              flexShrink: 0,
+            }}
+          />
 
           <Stack gap="sm" style={{ flex: 1, minWidth: 0 }}>
-            <Text
-              variant="label"
-              numberOfLines={1}
-              style={{
-                color: homeInk,
-                fontSize: metrics.rowTitleSize,
-                lineHeight: Math.round(metrics.rowTitleSize * 1.25),
-                fontWeight: 600,
-              }}
-            >
-              {model.title}
-            </Text>
-            <Text
-              variant="label"
-              style={{
-                color: homeInk,
-                fontSize: metrics.rowBodySize,
-                lineHeight: Math.round(metrics.rowBodySize * 1.35),
-                fontWeight: 500,
-              }}
-            >
-              {model.subtitle ?? "••••5678"}
-            </Text>
+            <SkeletonLine width={90} height={10} />
+            <SkeletonLine width={130} height={10} />
           </Stack>
         </Inline>
 
-        <Stack gap="sm" style={{ alignItems: "flex-end" }}>
-          <Text
-            variant="label"
-            style={{
-              color: homeProcessing,
-              fontSize: metrics.statusSize,
-              lineHeight: Math.round(metrics.statusSize * 1.3),
-              fontWeight: 600,
-            }}
-          >
-            {model.statusLabel}
-          </Text>
-          <Text
-            variant="label"
-            style={{
-              color: homeProcessing,
-              fontSize: metrics.statusSize,
-              lineHeight: Math.round(metrics.statusSize * 1.3),
-              fontWeight: 600,
-            }}
-          >
-            {model.timestampLabel ?? "ETA: 3m 12s"}
-          </Text>
-        </Stack>
-      </Inline>
-    </SectionCard>
-  );
-}
-
-function LoadingSectionCard({
-  type,
-  metrics,
-}: {
-  type: "latest" | "progress";
-  metrics: HomeMetrics;
-}) {
-  return (
-    <SectionCard metrics={metrics}>
-      <Inline align="center" gap="lg" style={{ minHeight: Math.round(72 * metrics.scale) }}>
         <View
           style={{
-            width: Math.round(48 * metrics.scale),
-            height: Math.round(48 * metrics.scale),
-            borderRadius: 8,
+            width: 64,
+            height: 20,
+            borderRadius: 999,
             backgroundColor: homeSkeletonLight,
+            flexShrink: 0,
           }}
         />
-
-        <Stack gap="md" style={{ flex: 1 }}>
-          <Inline justify="space-between" align="center">
-            <SkeletonLine width="46%" height={12} />
-            <SkeletonLine width="20%" height={12} />
-          </Inline>
-          <SkeletonLine width="36%" height={12} />
-          {type === "latest" ? <SkeletonLine width="72%" height={12} /> : null}
-          {type === "latest" ? <SkeletonLine width="62%" height={12} /> : null}
-        </Stack>
       </Inline>
     </SectionCard>
   );
@@ -677,12 +577,14 @@ function RetryButton({ onPress }: { onPress: () => void }) {
       accessibilityLabel="Retry"
       onPress={onPress}
       style={({ pressed }) => ({
-        width: 110,
-        minHeight: 52,
-        borderRadius: 16,
+        marginTop: 10,
+        paddingHorizontal: 16,
+        height: 36,
+        borderRadius: 10,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: visualTokens.finance.xrpPositive,
+        alignSelf: "flex-start",
+        backgroundColor: homeTeal,
         opacity: pressed ? 0.78 : 1,
       })}
     >
@@ -690,8 +592,7 @@ function RetryButton({ onPress }: { onPress: () => void }) {
         variant="label"
         style={{
           color: "#FFFFFF",
-          fontSize: 18,
-          lineHeight: 22,
+          fontSize: 12,
           fontWeight: 800,
         }}
       >
@@ -710,36 +611,48 @@ function ErrorSectionCard({
   metrics: HomeMetrics;
   onRetry: () => void;
 }) {
+  const tileSize = metrics.providerMarkSize;
+
   return (
     <SectionCard metrics={metrics}>
-      <Inline align="flex-start" gap="lg">
-        <AlertCircle size={60} strokeWidth={1.8} color={homeError} style={{ flexShrink: 0 }} />
+      <Inline align="flex-start" gap="md">
+        <View
+          style={{
+            width: tileSize,
+            height: tileSize,
+            borderRadius: 11,
+            backgroundColor: "#FEF2F2",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          <AlertCircle size={20} strokeWidth={2} color={homeError} />
+        </View>
 
-        <Stack gap="md" style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
-          <Stack gap="xs">
-            <Text
-              variant="label"
-              style={{
-                color: homeInk,
-                fontSize: metrics.rowTitleSize,
-                lineHeight: Math.round(metrics.rowTitleSize * 1.3),
-                fontWeight: 700,
-              }}
-            >
-              {title}
-            </Text>
-            <Text
-              variant="bodySmall"
-              color="secondary"
-              style={{
-                fontSize: metrics.rowBodySize,
-                lineHeight: Math.round(metrics.rowBodySize * 1.45),
-                fontWeight: 500,
-              }}
-            >
-              Something went wrong.
-            </Text>
-          </Stack>
+        <Stack gap="xs" style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+          <Text
+            variant="label"
+            style={{
+              color: homeInk,
+              fontSize: metrics.rowTitleSize,
+              lineHeight: Math.round(metrics.rowTitleSize * 1.3),
+              fontWeight: 700,
+            }}
+          >
+            {title}
+          </Text>
+          <Text
+            variant="bodySmall"
+            color="secondary"
+            style={{
+              fontSize: metrics.rowBodySize,
+              lineHeight: Math.round(metrics.rowBodySize * 1.45),
+              fontWeight: 500,
+            }}
+          >
+            Something went wrong.
+          </Text>
 
           <RetryButton onPress={onRetry} />
         </Stack>
@@ -753,15 +666,27 @@ function LatestConversionSection({
   model,
   metrics,
   onRefresh,
+  onSelectConversion,
 }: {
   state: HomeRenderState;
   model: HomeScenarioProps["model"];
   metrics: HomeMetrics;
   onRefresh: () => void;
+  onSelectConversion: (id: string) => void;
 }) {
   return (
     <Stack gap="sm">
-      <SectionLabel metrics={metrics}>Latest Conversion</SectionLabel>
+      <Inline align="center" justify="space-between">
+        <SectionLabel metrics={metrics}>Latest Conversion</SectionLabel>
+        {state === "populated" && model.recentConversion?.timestampLabel ? (
+          <Text
+            variant="label"
+            style={{ color: homeMuted, fontSize: metrics.amountLineSize, fontWeight: 500 }}
+          >
+            {model.recentConversion.timestampLabel}
+          </Text>
+        ) : null}
+      </Inline>
 
       {state === "error" ? (
         <ErrorSectionCard
@@ -770,9 +695,15 @@ function LatestConversionSection({
           onRetry={onRefresh}
         />
       ) : state === "loading" ? (
-        <LoadingSectionCard type="latest" metrics={metrics} />
+        <LoadingSectionCard metrics={metrics} />
       ) : model.recentConversion ? (
-        <LatestConversionCard model={model.recentConversion} metrics={metrics} />
+        <LatestConversionCard
+          preview={model.recentConversion}
+          metrics={metrics}
+          onPress={() => {
+            if (model.recentConversion?.id) onSelectConversion(model.recentConversion.id);
+          }}
+        />
       ) : (
         <SectionCard metrics={metrics}>
           <EmptyStateRow
@@ -791,11 +722,15 @@ function ConversionInProgressSection({
   model,
   metrics,
   onRefresh,
+  onSelectConversion,
+  onLinkBank,
 }: {
   state: HomeRenderState;
   model: HomeScenarioProps["model"];
   metrics: HomeMetrics;
   onRefresh: () => void;
+  onSelectConversion: (id: string) => void;
+  onLinkBank: (id?: string) => void;
 }) {
   return (
     <Stack gap="sm">
@@ -808,9 +743,16 @@ function ConversionInProgressSection({
           onRetry={onRefresh}
         />
       ) : state === "loading" ? (
-        <LoadingSectionCard type="progress" metrics={metrics} />
+        <LoadingSectionCard metrics={metrics} />
       ) : model.inProgressConversion ? (
-        <InProgressConversionCard model={model.inProgressConversion} metrics={metrics} />
+        <InProgressConversionCard
+          preview={model.inProgressConversion}
+          metrics={metrics}
+          onPress={() => {
+            if (model.inProgressConversion?.id) onSelectConversion(model.inProgressConversion.id);
+          }}
+          onLinkBank={() => onLinkBank(model.inProgressConversion?.id)}
+        />
       ) : (
         <SectionCard metrics={metrics}>
           <EmptyStateRow
@@ -832,7 +774,14 @@ function getHomeRenderState(model: HomeScenarioProps["model"]): HomeRenderState 
   return "default";
 }
 
-export function HomeScenario({ model, onQuickAction, onRefresh }: HomeScenarioProps) {
+export function HomeScenario({
+  model,
+  onQuickAction,
+  onRefresh,
+  onSelectConversion,
+  onLinkBank,
+  onOpenWallet,
+}: HomeScenarioProps) {
   const metrics = useHomeMetrics();
   const state = getHomeRenderState(model);
 
@@ -848,7 +797,7 @@ export function HomeScenario({ model, onQuickAction, onRefresh }: HomeScenarioPr
         paddingTop: 0,
       }}
     >
-      <HomeHeroBalanceCard model={model} state={state} metrics={metrics} />
+      <HomeHeroBalanceCard model={model} state={state} metrics={metrics} onPress={onOpenWallet} />
 
       <Stack gap="sm">
         <SectionLabel metrics={metrics}>Quick Actions</SectionLabel>
@@ -871,12 +820,15 @@ export function HomeScenario({ model, onQuickAction, onRefresh }: HomeScenarioPr
         model={model}
         metrics={metrics}
         onRefresh={onRefresh}
+        onSelectConversion={onSelectConversion}
       />
       <ConversionInProgressSection
         state={state}
         model={model}
         metrics={metrics}
         onRefresh={onRefresh}
+        onSelectConversion={onSelectConversion}
+        onLinkBank={onLinkBank}
       />
 
       {state === "loading" ? (

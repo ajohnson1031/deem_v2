@@ -8,9 +8,9 @@ import {
 } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, View, useWindowDimensions } from "react-native";
-import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
-import { Button, Inline, Stack, Surface, Text } from "@/src/design";
+import { Button, HeroBalanceCard, Inline, Stack, Surface, Text } from "@/src/design";
+import type { HeroBalanceCardTone } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
 
 import type {
@@ -70,132 +70,31 @@ function SectionLabel({ children }: { children: string }) {
   );
 }
 
-const SPARK_WIDTH = 134;
-const SPARK_HEIGHT = 70;
-
-type SparkPoint = { x: number; y: number };
-type SparkTone = "up" | "down" | "flat";
-
-function smoothLinePath(points: SparkPoint[]) {
-  if (points.length === 0) return "";
-
-  let d = `M${points[0].x},${points[0].y}`;
-
-  for (let i = 0; i < points.length - 1; i++) {
-    const current = points[i];
-    const next = points[i + 1];
-    const midX = (current.x + next.x) / 2;
-
-    d += ` C${midX},${current.y} ${midX},${next.y} ${next.x},${next.y}`;
-  }
-
-  return d;
-}
-
-const SPARK_POINTS: Record<SparkTone, SparkPoint[]> = {
-  up: [
-    { x: 0, y: 56 },
-    { x: 22, y: 50 },
-    { x: 44, y: 44 },
-    { x: 66, y: 35 },
-    { x: 88, y: 26 },
-    { x: 110, y: 18 },
-    { x: 134, y: 10 },
-  ],
-  down: [
-    { x: 0, y: 22 },
-    { x: 22, y: 28 },
-    { x: 44, y: 24 },
-    { x: 66, y: 34 },
-    { x: 88, y: 40 },
-    { x: 110, y: 36 },
-    { x: 134, y: 46 },
-  ],
-  flat: [
-    { x: 0, y: 40 },
-    { x: 44, y: 40 },
-    { x: 88, y: 40 },
-    { x: 134, y: 40 },
-  ],
-};
-
-function Sparkline({ tone = "up" }: { tone?: SparkTone }) {
-  const points = SPARK_POINTS[tone];
-  const color = tone === "down" ? error : tone === "flat" ? muted : teal;
-  const linePath = smoothLinePath(points);
-  const areaPath = `${linePath} L${SPARK_WIDTH},${SPARK_HEIGHT} L0,${SPARK_HEIGHT} Z`;
-  const gradientId = `wallet-sparkline-${tone}`;
+function WalletHero({
+  model,
+  metrics,
+}: {
+  model: WalletModel;
+  metrics: ReturnType<typeof useWalletMetrics>;
+}) {
+  const tone: HeroBalanceCardTone = !model.state.hasFundedBalance
+    ? "flat"
+    : model.hero.lowBalance
+      ? "down"
+      : "up";
 
   return (
-    <Svg width={SPARK_WIDTH} height={SPARK_HEIGHT} viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}>
-      <Defs>
-        <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={color} stopOpacity={0.22} />
-          <Stop offset="1" stopColor={color} stopOpacity={0} />
-        </LinearGradient>
-      </Defs>
-      <Path d={areaPath} fill={`url(#${gradientId})`} stroke="none" />
-      <Path
-        d={linePath}
-        fill="none"
-        stroke={color}
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function WalletHero({ model }: { model: WalletModel }) {
-  return (
-    <Surface
-      variant="elevated"
-      padding="md"
-      radius="lg"
-      border="default"
-      style={{
-        borderRadius: 10,
-        borderColor: border,
-        backgroundColor: surface,
-        minHeight: 140,
-        ...visualTokens.cards.subtleShadow,
-      }}
-    >
-      <Inline align="center" justify="space-between" gap="md">
-        <Stack gap="sm" style={{ flex: 1 }}>
-          <Text variant="bodySmall" style={{ color: secondary, fontSize: 14, fontWeight: "600" }}>
-            {model.hero.label}
-          </Text>
-          <Inline align="baseline" gap="xs">
-            <Text
-              variant="headingMedium"
-              style={{
-                color: ink,
-                fontSize: 34,
-                lineHeight: 40,
-                fontWeight: "800",
-                letterSpacing: -0.5,
-              }}
-            >
-              {model.hero.cryptoValue.replace(" XRP", "")}
-            </Text>
-            <Text
-              variant="label"
-              style={{ color: secondary, fontSize: 13, fontWeight: "700", marginLeft: 2 }}
-            >
-              XRP
-            </Text>
-          </Inline>
-          <Text variant="bodySmall" style={{ color: secondary, fontSize: 14, fontWeight: "600" }}>
-            {model.hero.fiatValue}
-          </Text>
-        </Stack>
-        <Sparkline
-          tone={!model.state.hasFundedBalance ? "flat" : model.hero.lowBalance ? "down" : "up"}
-        />
-      </Inline>
-    </Surface>
+    <HeroBalanceCard
+      label={model.hero.label}
+      primaryValue={model.hero.cryptoValue.replace(" XRP", "")}
+      primaryUnitSuffix="XRP"
+      secondaryValue={model.hero.fiatValue}
+      tone={tone}
+      minHeight={metrics.heroHeight}
+      labelFontSize={14}
+      primaryFontSize={34}
+      secondaryFontSize={14}
+    />
   );
 }
 
@@ -613,7 +512,7 @@ export function WalletScenario({
         </Surface>
       ) : model.state.showWallet ? (
         <>
-          <WalletHero model={model} />
+          <WalletHero model={model} metrics={metrics} />
           <AccountRequiredAlert model={model} />
           <LowBalanceAlert model={model} />
 

@@ -8,4 +8,5 @@ export type ConversionDetailScenarioProps = {
   onStartAnother: () => void;
   onLinkBank: () => void;
   onViewReceipt: () => void;
+  onContactSupport: () => void;
 };

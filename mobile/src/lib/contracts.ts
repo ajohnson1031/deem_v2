@@ -88,6 +88,19 @@ export type LinkCompleteResponse = {
   masked?: string;
 };
 
+export type ActivityGiftCardDto = {
+  id?: string;
+  brand?: string | null;
+  last4?: string | null;
+  type?: string | null;
+};
+
+export type ActivityBankAccountDto = {
+  id?: string;
+  provider?: string | null;
+  last4?: string | null;
+};
+
 export type ActivityItem = {
   id?: string;
   conversionId?: string;
@@ -113,6 +126,12 @@ export type ActivityItem = {
 
   amount?: { cents?: number; currency?: string };
   xrpAmount?: number | null;
+
+  // Present on every /activity item today (backend/src/modules/activity/routes.ts
+  // summarizeConversion) — not (yet) returned by /conversions/:id or
+  // /conversions/:id/timeline, so the conversion detail screen can't rely on these.
+  giftCard?: ActivityGiftCardDto | null;
+  bankAccount?: ActivityBankAccountDto | null;
 
   title?: string;
   subtitle?: string;
@@ -171,6 +190,12 @@ export type ConversionDto = {
 
   xrpAmount?: number | null;
   failureReason?: string | null;
+
+  // Not currently populated by /conversions/:id or /conversions/:id/timeline —
+  // see the matching note on ActivityItem. Declared here so the detail screen
+  // can consume it once the backend adds it, without assuming it's present now.
+  giftCard?: ActivityGiftCardDto | null;
+  bankAccount?: ActivityBankAccountDto | null;
 };
 
 export type ConversionTimelineResponse = {

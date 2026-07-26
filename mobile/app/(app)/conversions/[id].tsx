@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import { ScrollableScreen } from "@/src/layout";
@@ -57,6 +57,10 @@ export default function ConversionStatusScreen() {
     });
   }
 
+  function contactSupport() {
+    Alert.alert("Coming soon", "Contact Support will be connected in a later PR.");
+  }
+
   return (
     <View style={{ flex: 1 }}>
       <ScrollableScreen>
@@ -72,6 +76,7 @@ export default function ConversionStatusScreen() {
             })
           }
           onViewReceipt={viewReceipt}
+          onContactSupport={contactSupport}
         />
       </ScrollableScreen>
     </View>
