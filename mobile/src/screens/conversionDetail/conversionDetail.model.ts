@@ -49,6 +49,12 @@ export type ConversionDetailSummaryRow = {
   label: string;
   value: string;
   helper?: string;
+  emphasis?: boolean;
+};
+
+export type ConversionDetailProvider = {
+  brand: string | null;
+  last4: string | null;
 };
 
 export type ConversionDetailModelInput = {
@@ -68,17 +74,21 @@ export type ConversionDetailModel = {
   stateCard: ConversionDetailStateCard | null;
   hero: ConversionDetailHero | null;
   complete: ConversionDetailComplete | null;
+  // Not currently populated by the /conversions/:id/timeline backend response
+  // (see the note on ActivityGiftCardDto in lib/contracts.ts) — will be null
+  // in practice until that endpoint starts returning giftCard data. The
+  // ProviderMark renders its generic initial-letter fallback in that case
+  // rather than a fabricated Visa/Amazon mark.
+  provider: ConversionDetailProvider;
+  heroSecondLine: string | null;
+  failureReason: string | null;
   steps: ProgressStep[];
   summaryRows: ConversionDetailSummaryRow[];
-  payoutRows: ConversionDetailSummaryRow[];
-  receiptRows: ConversionDetailSummaryRow[];
   mostRecentEvent: ConversionTimelineItem | null;
   timeline: ConversionTimelineItem[];
   sections: {
     stepsTitle: string;
     summaryTitle: string;
-    payoutTitle: string;
-    receiptTitle: string;
     updatesTitle: string;
   };
   actions: {
@@ -112,16 +122,39 @@ function formatXrp(value?: number | null) {
   })} XRP`;
 }
 
-function eventLabel(event: ConversionTimelineItem | null) {
-  if (!event) return "No updates yet";
+function formatExchangeRate(sourceCents?: number | null, xrpAmount?: number | null) {
+  if (typeof sourceCents !== "number" || typeof xrpAmount !== "number" || xrpAmount <= 0) {
+    return "—";
+  }
 
-  return event.title ?? event.displayLabel ?? event.type ?? event.kind ?? "Latest update";
+  return `1 XRP = $${(sourceCents / 100 / xrpAmount).toFixed(4)}`;
 }
 
-function eventMessage(event: ConversionTimelineItem | null) {
-  if (!event) return "Updates will appear here as processing continues.";
+function formatHeroTimestamp(iso?: string | null) {
+  if (!iso) return null;
 
-  return event.message ?? event.reason ?? event.error ?? event.at ?? "Conversion timeline updated.";
+  const date = new Date(iso);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  const dayLabel = date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const timeLabel = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+
+  return `${dayLabel}, ${timeLabel}`;
+}
+
+function formatHeroAmountLine(conversion: ConversionDto | null | undefined) {
+  const dollarCents = conversion?.sourceAmount?.cents;
+  const dollarLabel = typeof dollarCents === "number" ? `$${(dollarCents / 100).toFixed(2)}` : null;
+
+  const xrpLabel =
+    typeof conversion?.xrpAmount === "number" && conversion.xrpAmount > 0
+      ? `${conversion.xrpAmount.toFixed(1)} XRP`
+      : null;
+
+  if (dollarLabel && xrpLabel) return `${dollarLabel} → ${xrpLabel}`;
+
+  return dollarLabel;
 }
 
 function getProcessingSubtitle({
@@ -278,61 +311,39 @@ export function createConversionDetailModel({
               "View the receipt for transaction ID, date, source, destination, and final amount.",
           }
         : null,
+    provider: {
+      brand: conversion?.giftCard?.brand ?? null,
+      last4: conversion?.giftCard?.last4 ?? null,
+    },
+    heroSecondLine: isComplete
+      ? formatHeroTimestamp(conversion?.updatedAt ?? conversion?.createdAt)
+      : formatHeroAmountLine(conversion),
+    failureReason: conversion?.failureReason ?? null,
     steps,
     summaryRows: [
       {
-        label: "Gift Card Value",
+        label: "You Paid",
         value: formatMoney(conversion?.sourceAmount?.cents, conversion?.sourceAmount?.currency),
       },
       {
-        label: "Fees",
+        label: "Exchange Rate",
+        value: formatExchangeRate(conversion?.sourceAmount?.cents, conversion?.xrpAmount),
+      },
+      {
+        label: "Fee",
         value: formatMoney(conversion?.fees?.cents, conversion?.fees?.currency),
       },
       {
-        label: "Net Amount",
-        value: formatMoney(conversion?.netAmount?.cents, conversion?.netAmount?.currency),
-      },
-      {
-        label: "XRP Received",
+        label: "You Received",
         value: formatXrp(conversion?.xrpAmount),
-      },
-    ],
-    payoutRows: [
-      {
-        label: "Status",
-        value: conversion?.displayStatus ?? headline,
-      },
-      {
-        label: "ETA",
-        value: eta ?? "3–5 minutes",
-      },
-      {
-        label: "Latest Update",
-        value: eventLabel(mostRecentEvent),
-        helper: eventMessage(mostRecentEvent),
-      },
-    ],
-    receiptRows: [
-      {
-        label: "Conversion ID",
-        value: (conversion?.id ?? conversionId) || "—",
-      },
-      {
-        label: "Stage",
-        value: conversion?.currentStage ?? conversion?.status ?? "—",
-      },
-      {
-        label: "Receipt",
-        value: isComplete ? "Available" : "Pending",
+        emphasis: true,
       },
     ],
     mostRecentEvent,
     timeline,
     sections: {
       stepsTitle: "Checklist",
-      summaryTitle: "Conversion Summary",
-      payoutTitle: "Status Details",
-      receiptTitle: "Receipt Details",
+      summaryTitle: "Summary",
       updatesTitle: "Timeline",
     },
     actions: {

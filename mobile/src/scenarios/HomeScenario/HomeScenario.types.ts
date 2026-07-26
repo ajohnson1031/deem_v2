@@ -11,4 +11,7 @@ export type HomeScenarioProps = {
   onRefresh: () => void;
   onOpenAdmin: () => void;
   onSignOut: () => void;
+  onSelectConversion: (conversionId: string) => void;
+  onLinkBank: (conversionId?: string) => void;
+  onOpenWallet: () => void;
 };

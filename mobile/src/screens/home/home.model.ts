@@ -1,5 +1,5 @@
+import type { ConversionPillTone } from "@/src/features/conversions";
 import type { ActivityItem, BankAccountDto, WalletDto } from "@/src/lib/contracts";
-import { formatDateTime } from "@/src/lib/format";
 
 export type HomeQuickActionKey = "addCard" | "convert" | "withdraw" | "scan";
 
@@ -14,13 +14,21 @@ export type HomeSummaryItem = {
   value: string;
 };
 
+export type HomeConversionTone =
+  "success" | "processing" | "pending" | "action" | "error" | "neutral";
+
 export type HomeConversionPreview = {
   id?: string;
-  title: string;
-  subtitle?: string;
-  amountLabel?: string;
-  statusLabel: string;
-  tone: "success" | "warning" | "error" | "pending" | "processing" | "neutral";
+  provider: string | null;
+  last4: string | null;
+  amountLabel: string | null;
+  tone: HomeConversionTone;
+  pillLabel: string;
+  pillTone: ConversionPillTone;
+  percent: number | null;
+  etaLabel: string | null;
+  nextAction?: "LINK_BANK" | null;
+  failureReason?: string | null;
   timestampLabel?: string;
 };
 
@@ -48,8 +56,7 @@ export type HomeModel = {
     label: string;
     fiatValue: string;
     cryptoValue: string;
-    subtitle: string;
-    trendLabel: string;
+    hasFundedBalance: boolean;
   };
   quickActions: HomeQuickAction[];
   recentConversion: HomeConversionPreview | null;
@@ -73,17 +80,11 @@ function hasFundedWallet(wallet: WalletDto | null) {
   return typeof xrp === "number" && xrp > 0;
 }
 
-function formatDrops(wallet: WalletDto | null) {
-  if (!hasFundedWallet(wallet)) return "Ready for your first conversion";
-
-  return `${wallet?.xrpDrops?.toLocaleString() ?? "0"} drops`;
-}
-
 function formatXrpAmount(wallet: WalletDto | null) {
   const rawXrp = normalizeXrp(wallet);
 
   if (typeof rawXrp !== "number" || rawXrp <= 0) {
-    return "14.28 XRP";
+    return "0.00 XRP";
   }
 
   return `${rawXrp.toLocaleString(undefined, {
@@ -96,7 +97,7 @@ function formatUsdFromXrp(wallet: WalletDto | null) {
   const rawXrp = normalizeXrp(wallet);
 
   if (typeof rawXrp !== "number" || rawXrp <= 0) {
-    return "$382.44";
+    return "$0.00";
   }
 
   return `$${(rawXrp * 2.63).toFixed(2)}`;
@@ -141,108 +142,117 @@ function getActivityId(item: ActivityItem) {
   return item.conversionId ?? item.id;
 }
 
-function formatActivityAmount(item: ActivityItem) {
-  if (typeof item.xrpAmount === "number") {
-    return `+${item.xrpAmount.toLocaleString(undefined, {
-      maximumFractionDigits: 6,
-    })} XRP`;
-  }
-
-  if (typeof item.netAmount?.cents === "number") {
-    return `$${(item.netAmount.cents / 100).toFixed(2)}`;
-  }
-
-  if (typeof item.amount?.cents === "number") {
-    return `$${(item.amount.cents / 100).toFixed(2)}`;
-  }
-
-  return undefined;
+function startOfLocalDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-function formatActivityTime(item: ActivityItem) {
-  const value = item.updatedAt ?? item.createdAt;
+function formatSectionTimestamp(iso: string | undefined, now = new Date()) {
+  if (!iso) return null;
 
-  return value ? formatDateTime(value) : undefined;
+  const date = new Date(iso);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  const dayDiff = Math.round(
+    (startOfLocalDay(date).getTime() - startOfLocalDay(now).getTime()) / 86_400_000,
+  );
+
+  const dayLabel =
+    dayDiff === 0
+      ? "Today"
+      : dayDiff === -1
+        ? "Yesterday"
+        : date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+  const timeLabel = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+
+  return `${dayLabel}, ${timeLabel}`;
 }
 
-function getActivityTone(item: ActivityItem): HomeConversionPreview["tone"] {
+function formatConversionAmountLabel(item: ActivityItem) {
+  const dollarCents = item.sourceAmount?.cents ?? item.amount?.cents;
+  const dollarLabel = typeof dollarCents === "number" ? `$${(dollarCents / 100).toFixed(2)}` : null;
+
+  const xrpLabel =
+    typeof item.xrpAmount === "number" && item.xrpAmount > 0
+      ? `${item.xrpAmount.toFixed(1)} XRP`
+      : null;
+
+  if (dollarLabel && xrpLabel) return `${dollarLabel} → ${xrpLabel}`;
+
+  return dollarLabel;
+}
+
+function getConversionTone(item: ActivityItem): HomeConversionTone {
   const status = `${item.displayStatus ?? item.status ?? ""}`.toLowerCase();
 
-  if (status.includes("complete") || status.includes("success")) return "success";
+  // Checked before the generic status-text scan: this is an explicit, unambiguous
+  // signal from the backend, whereas "waiting for bank account" style copy doesn't
+  // contain any of the generic keywords below and would otherwise fall through to
+  // "neutral" and silently disappear from the Home screen.
+  if (item.nextAction === "LINK_BANK") return "action";
+
   if (status.includes("fail") || status.includes("error")) return "error";
+  if (status.includes("complete") || status.includes("success")) return "success";
   if (status.includes("pending")) return "pending";
   if (status.includes("process") || status.includes("convert")) return "processing";
-  if (status.includes("pause") || status.includes("review")) return "warning";
+  if (status.includes("pause") || status.includes("review")) return "pending";
 
   return "neutral";
 }
 
-function titleCaseWords(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[_-]+/g, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+function getPillCopy(tone: HomeConversionTone): { label: string; pillTone: ConversionPillTone } {
+  if (tone === "action") return { label: "Action needed", pillTone: "action" };
+  if (tone === "error") return { label: "Needs attention", pillTone: "attention" };
+  if (tone === "processing") return { label: "Processing", pillTone: "processing" };
+  if (tone === "pending") return { label: "Pending", pillTone: "pending" };
+
+  return { label: "Completed", pillTone: "success" };
 }
 
-function isGenericConversionTitle(title?: string | null) {
-  if (!title) return true;
+function formatEta(item: ActivityItem) {
+  const minutes = item.estimatedCompletionMinutes;
 
-  return ["conversion", "cashout", "cash out", "cash-out"].includes(title.trim().toLowerCase());
+  if (typeof minutes !== "number" || minutes <= 0) return null;
+
+  return `ETA: ${minutes} min`;
 }
 
-function formatActivityTitle(item: ActivityItem, tone: HomeConversionPreview["tone"]) {
-  const rawTitle = item.title ?? item.type;
-
-  if (!isGenericConversionTitle(rawTitle)) {
-    return titleCaseWords(String(rawTitle));
+function getFailureHint(item: ActivityItem, tone: HomeConversionTone) {
+  if (tone === "error") {
+    return item.failureReason ?? "This conversion needs your attention.";
   }
 
-  if (tone === "processing" || tone === "pending") return "Gift Card Processing";
-  if (tone === "success") return "Gift Card Conversion";
-  if (tone === "error") return "Conversion Needs Attention";
+  if (tone === "action") {
+    return "Link a bank account to continue";
+  }
 
-  return "Gift Card Conversion";
+  return null;
 }
 
-function formatActivitySubtitle(item: ActivityItem, tone: HomeConversionPreview["tone"]) {
-  const rawSubtitle = item.displaySubtitle ?? item.subtitle;
-
-  if (!rawSubtitle) {
-    if (tone === "processing" || tone === "pending") return "Conversion in progress";
-    if (tone === "success") return "Conversion complete";
-    if (tone === "error") return "Review this conversion";
-
-    return undefined;
-  }
-
-  const normalized = String(rawSubtitle).trim();
-
-  if (normalized.toLowerCase() === "cashout complete") {
-    return "Cash-out complete";
-  }
-
-  if (normalized.toLowerCase() === "cashout pending") {
-    return "Cash-out pending";
-  }
-
-  return normalized;
-}
-
-function mapActivityPreview(item: ActivityItem): HomeConversionPreview {
-  const tone = getActivityTone(item);
-  const statusLabel = item.displayStatus ?? item.status ?? "Updated";
+function mapConversionPreview(item: ActivityItem, now: Date): HomeConversionPreview {
+  const tone = getConversionTone(item);
+  const { label, pillTone } = getPillCopy(tone);
+  const percent =
+    typeof item.processingPercent === "number"
+      ? item.processingPercent
+      : typeof item.percentComplete === "number"
+        ? item.percentComplete
+        : null;
 
   return {
     id: getActivityId(item),
-    title: formatActivityTitle(item, tone),
-    subtitle: formatActivitySubtitle(item, tone),
-    amountLabel: formatActivityAmount(item),
-    statusLabel,
+    provider: item.giftCard?.brand ?? null,
+    last4: item.giftCard?.last4 ?? null,
+    amountLabel: formatConversionAmountLabel(item),
     tone,
-    timestampLabel: formatActivityTime(item),
+    pillLabel: label,
+    pillTone,
+    percent,
+    etaLabel: formatEta(item),
+    nextAction: item.nextAction ?? null,
+    failureReason: getFailureHint(item, tone),
+    timestampLabel: formatSectionTimestamp(item.updatedAt ?? item.createdAt, now) ?? undefined,
   };
 }
 
@@ -259,10 +269,13 @@ export function createHomeModel({
   signingOut,
   now,
 }: HomeModelInput): HomeModel {
-  const previews = activity.map(mapActivityPreview);
+  const referenceNow = now ?? new Date();
+  const previews = activity.map((item) => mapConversionPreview(item, referenceNow));
 
   const inProgressConversion =
-    previews.find((preview) => ["processing", "pending", "warning"].includes(preview.tone)) ?? null;
+    previews.find((preview) =>
+      ["processing", "pending", "action", "error"].includes(preview.tone),
+    ) ?? null;
 
   const recentConversion =
     previews.find((preview) => preview.tone === "success") ?? previews[0] ?? null;
@@ -279,8 +292,7 @@ export function createHomeModel({
       label: "Total Balance",
       fiatValue: formatUsdFromXrp(wallet),
       cryptoValue: formatXrpAmount(wallet),
-      subtitle: formatDrops(wallet),
-      trendLabel: hasFundedWallet(wallet) ? "XRP balance" : "Estimated starting balance",
+      hasFundedBalance: hasFundedWallet(wallet),
     },
     quickActions: [
       {

@@ -103,6 +103,21 @@ export default function HomeScreen() {
     }
   }
 
+  function onSelectConversion(conversionId: string) {
+    router.push(getConversionRoute(conversionId));
+  }
+
+  function onLinkBank(conversionId?: string) {
+    router.push({
+      pathname: "/(app)/bank/link",
+      params: conversionId ? { conversionId } : {},
+    });
+  }
+
+  function onOpenWallet() {
+    router.push(APP_ROUTES.wallet);
+  }
+
   const model = useMemo(
     () =>
       createHomeModel({
@@ -158,6 +173,9 @@ export default function HomeScreen() {
         onRefresh={onRefresh}
         onOpenAdmin={() => router.push(APP_ROUTES.adminConversionSearch)}
         onSignOut={onSignOut}
+        onSelectConversion={onSelectConversion}
+        onLinkBank={onLinkBank}
+        onOpenWallet={onOpenWallet}
         activityList={
           <Stack gap="md">
             {activity.slice(0, 3).map((item, index) => {

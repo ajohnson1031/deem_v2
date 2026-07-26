@@ -7,12 +7,14 @@ export type {
   WalletCardProps,
 } from "./cards";
 
-export { BalanceHeader, FeeBreakdown } from "./summaries";
+export { BalanceHeader, FeeBreakdown, HeroBalanceCard } from "./summaries";
 export type {
   BalanceHeaderProps,
   FeeBreakdownProps,
   FeeBreakdownRow,
   FeeBreakdownTotal,
+  HeroBalanceCardProps,
+  HeroBalanceCardTone,
 } from "./summaries";
 
 export { StatusTimelineHeader } from "./timelines";
