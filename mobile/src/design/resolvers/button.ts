@@ -65,6 +65,19 @@ export function resolveButton(
         borderWidth: 0,
       };
 
+    // Ghost-style but blue — used for a secondary action that needs its own
+    // identity next to a primary CTA (e.g. "Enter Manually" beside "Scan
+    // Card"), where reusing ghost's teal text would read as a second
+    // primary action rather than a distinct alternative.
+    case "info":
+      return {
+        ...base,
+        backgroundColor: "transparent",
+        textColor: theme.colors.accent.financial,
+        borderColor: "transparent",
+        borderWidth: 0,
+      };
+
     default:
       return {
         ...base,

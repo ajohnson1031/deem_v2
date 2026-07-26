@@ -3,112 +3,202 @@ import { describe, expect, it } from "vitest";
 import { createAddCardModel } from "../addCard.model";
 
 describe("createAddCardModel", () => {
-  it("creates the SSOT scan-mode contract", () => {
+  it("creates the SSOT scan-state contract", () => {
     const model = createAddCardModel({
+      screenState: "scan",
       type: "OPEN_LOOP",
       brand: "",
       last4: "",
       loading: false,
-      stage: "idle",
-      entryMode: "scan",
     });
 
     expect(model.title).toBe("Add Card");
-    expect(model.subtitle).toBe("Scan a gift card to start a secure balance check.");
-    expect(model.entryMode).toBe("scan");
-    expect(model.submitLabel).toBe("Scan Card");
-    expect(model.scanLabel).toBe("Scan");
-    expect(model.manualLabel).toBe("Manual Entry");
-    expect(model.scanTitle).toBe("Scan your gift card");
-    expect(model.scanDescription).toBe("Align the card within the reticle to capture its details.");
-    expect(model.helperText).toBe(
-      "Position the full card inside the reticle. Keep the card number and balance area visible.",
-    );
-    expect(model.balanceTitle).toBe("Balance check");
-    expect(model.balanceStatusLabel).toBe("Ready after verification");
-    expect(model.balanceValue).toBe("Your available balance will appear after verification.");
-    expect(model.validation.canSubmit).toBe(true);
+    expect(model.scan.title).toBe("Scan your card");
+    expect(model.scan.body).toBe("We’ll find the balance and card details automatically.");
+    expect(model.actions.primaryLabel).toBe("Scan Card");
+    expect(model.actions.canSubmitPrimary).toBe(true);
+    expect(model.actions.showSecondary).toBe(true);
+    expect(model.actions.secondaryLabel).toBe("Enter Manually");
   });
 
-  it("creates the manual-entry contract and validates last4", () => {
+  it("creates the scanning-state contract with a cancel action", () => {
     const model = createAddCardModel({
+      screenState: "scanning",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: false,
+    });
+
+    expect(model.scanning.title).toBe("Analyzing card…");
+    expect(model.scanning.body).toBe("Hold steady — this only takes a second.");
+    expect(model.actions.primaryLabel).toBe("Cancel");
+    expect(model.actions.canSubmitPrimary).toBe(true);
+    expect(model.actions.showSecondary).toBe(false);
+  });
+
+  it("creates the detected-state contract from the scanned card", () => {
+    const model = createAddCardModel({
+      screenState: "detected",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: false,
+      detectedCard: { brand: "Visa", last4: "4242" },
+    });
+
+    expect(model.detected.card).toEqual({ brand: "Visa", last4: "4242" });
+    expect(model.detected.badgeLabel).toBe("Card detected");
+    expect(model.actions.primaryLabel).toBe("Continue");
+    expect(model.actions.canSubmitPrimary).toBe(true);
+    expect(model.actions.showSecondary).toBe(false);
+  });
+
+  it("creates the scanFailed-state contract with a retry and manual fallback", () => {
+    const model = createAddCardModel({
+      screenState: "scanFailed",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: false,
+    });
+
+    expect(model.scanFailed.title).toBe("Couldn’t read that card");
+    expect(model.scanFailed.body).toBe(
+      "Try lining it up in better light, or enter the details yourself.",
+    );
+    expect(model.actions.primaryLabel).toBe("Try Again");
+    expect(model.actions.showSecondary).toBe(true);
+  });
+
+  it("uses the provided error message when scanFailed", () => {
+    const model = createAddCardModel({
+      screenState: "scanFailed",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: false,
+      errorMessage: "Network timed out.",
+    });
+
+    expect(model.scanFailed.body).toBe("Network timed out.");
+  });
+
+  it("creates the manual-entry contract with brand + last4 + type fields, and validates last4", () => {
+    const model = createAddCardModel({
+      screenState: "manual",
       type: "STORE",
       brand: "Amazon",
       last4: "12ab34",
       loading: false,
-      stage: "idle",
-      entryMode: "manual",
     });
 
-    expect(model.subtitle).toBe(
-      "Enter the card brand and last 4 digits to check its available balance.",
-    );
-    expect(model.submitLabel).toBe("Check Balance");
     expect(model.cleanedLast4).toBe("1234");
-    expect(model.helperText).toBe(
-      "We use these details to verify the card before showing a quote.",
-    );
-    expect(model.typeTitle).toBe("Card type");
-    expect(model.detailsTitle).toBe("Enter card details");
-    expect(model.fields.map((field) => field.label)).toEqual([
+    expect(model.manual.typeTitle).toBe("Card type");
+    expect(model.manual.typeOptions.map((option) => option.label)).toEqual(["Prepaid", "Retailer"]);
+    expect(model.manual.fields.map((field) => field.label)).toEqual([
       "Card brand",
       "Last 4 digits",
-      "Available balance",
     ]);
-    expect(model.typeOptions.map((option) => option.label)).toEqual(["Prepaid", "Retailer"]);
+    expect(model.manual.fields.map((field) => field.key)).toEqual(["brand", "last4"]);
+    expect(model.validation.hasBrand).toBe(true);
     expect(model.validation.hasValidLast4).toBe(true);
-    expect(model.validation.canSubmit).toBe(true);
+    expect(model.validation.canSubmitManual).toBe(true);
+    expect(model.actions.primaryLabel).toBe("Continue");
+    expect(model.actions.canSubmitPrimary).toBe(true);
+    expect(model.actions.showSecondary).toBe(false);
   });
 
-  it("requires card details only for manual entry", () => {
-    const manual = createAddCardModel({
+  it("requires brand and a valid last4 before manual entry can submit", () => {
+    const empty = createAddCardModel({
+      screenState: "manual",
       type: "STORE",
       brand: "",
       last4: "",
       loading: false,
-      stage: "idle",
-      entryMode: "manual",
     });
 
-    const scan = createAddCardModel({
-      type: "STORE",
-      brand: "",
-      last4: "",
-      loading: false,
-      stage: "idle",
-      entryMode: "scan",
-    });
-
-    expect(manual.validation.canSubmit).toBe(false);
-    expect(scan.validation.canSubmit).toBe(true);
+    expect(empty.validation.hasBrand).toBe(false);
+    expect(empty.validation.hasValidLast4).toBe(false);
+    expect(empty.validation.canSubmitManual).toBe(false);
+    expect(empty.actions.canSubmitPrimary).toBe(false);
   });
 
-  it("uses checking balance card copy while verifying", () => {
+  it("creates the balanceReady-state contract with masked card and formatted value", () => {
     const model = createAddCardModel({
+      screenState: "balanceReady",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: false,
+      detectedCard: { brand: "Visa", last4: "4242" },
+      balanceCents: 12345,
+    });
+
+    expect(model.balanceReady.title).toBe("Available Balance");
+    expect(model.balanceReady.maskedLabel).toBe("Visa •••• 4242");
+    expect(model.balanceReady.valueLabel).toBe("$123.45");
+    expect(model.actions.primaryLabel).toBe("Continue to Quote");
+    expect(model.actions.showSecondary).toBe(false);
+  });
+
+  it("creates the balanceFailed-state contract with a retry and manual fallback", () => {
+    const model = createAddCardModel({
+      screenState: "balanceFailed",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: false,
+    });
+
+    expect(model.balanceFailed.title).toBe("Couldn’t verify this card");
+    expect(model.balanceFailed.body).toBe(
+      "The balance couldn’t be confirmed. Double-check the details, or try a different card.",
+    );
+    expect(model.actions.primaryLabel).toBe("Try Again");
+    expect(model.actions.showSecondary).toBe(true);
+  });
+
+  it("uses checking-balance copy while loading in detected/manual states", () => {
+    const detected = createAddCardModel({
+      screenState: "detected",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: true,
+      detectedCard: { brand: "Visa", last4: "4242" },
+    });
+
+    const manual = createAddCardModel({
+      screenState: "manual",
       type: "STORE",
       brand: "Amazon",
       last4: "1234",
       loading: true,
-      stage: "checking",
-      entryMode: "manual",
     });
 
-    expect(model.loadingLabel).toBe("Checking balance…");
-    expect(model.submitLabel).toBe("Checking balance…");
-    expect(model.balanceStatusLabel).toBe("Checking now");
-    expect(model.balanceValue).toBe("We’re verifying the card and checking available balance.");
+    expect(detected.actions.primaryLabel).toBe("Checking balance…");
+    expect(manual.actions.primaryLabel).toBe("Checking balance…");
   });
 
-  it("uses polished idle loading label", () => {
-    expect(
-      createAddCardModel({
-        type: "STORE",
-        brand: "Amazon",
-        last4: "1234",
-        loading: true,
-        stage: "idle",
-        entryMode: "manual",
-      }).loadingLabel,
-    ).toBe("Preparing card…");
+  it("uses retrying copy while loading in scanFailed/balanceFailed states", () => {
+    const scanFailed = createAddCardModel({
+      screenState: "scanFailed",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: true,
+    });
+
+    const balanceFailed = createAddCardModel({
+      screenState: "balanceFailed",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: true,
+    });
+
+    expect(scanFailed.actions.primaryLabel).toBe("Retrying…");
+    expect(balanceFailed.actions.primaryLabel).toBe("Retrying…");
   });
 });
