@@ -29,6 +29,8 @@ export const Variants: Story = {
       <Button variant="ghost">Ghost</Button>
 
       <Button variant="danger">Danger</Button>
+
+      <Button variant="info">Info</Button>
     </Stack>
   ),
 };

@@ -87,8 +87,8 @@ const ssotContracts = [
       "src/screens/addCard/addCard.model.ts",
       "src/scenarios/AddCardScenario/AddCardScenario.tsx",
     ],
-    required: ["Add Card", "Scan Card", "Manual Entry", "reticle"],
-    forbidden: ["Saved Cards"],
+    required: ["Add Card", "Scan Card", "Enter Manually", "Available Balance"],
+    forbidden: ["Saved Cards", "Manual Entry", "reticle", "1/2", "< Back"],
   },
   {
     label: "Quote SSOT",
