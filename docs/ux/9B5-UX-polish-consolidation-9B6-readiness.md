@@ -69,7 +69,7 @@ The main conversion journey is ready for visual polish:
 6. Conversion Complete
    - Completed terminal state is clearer.
    - Receipt-ready copy is present.
-   - `Conversion Complete`, `Completed`, `117.83 XRP`, `View Receipt`, and `Back to Home` are preserved.
+   - `Conversion Complete`, `Completed`, `117.83 XRP`, `Share Receipt`, and `Back to Home` are preserved.
 
 7. Receipt
    - Receipt details are cleaner.

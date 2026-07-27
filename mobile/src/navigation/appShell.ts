@@ -22,8 +22,6 @@ const BOTTOM_NAV_PATH_PATTERNS: Record<BottomNavDestinationKey, readonly string[
     "/(app)/confirm-conversion",
     "/conversions",
     "/(app)/conversions",
-    "/receipt",
-    "/(app)/receipt",
   ],
   wallet: ["/wallet", "/(app)/wallet", "/withdraw", "/(app)/withdraw"],
   activity: ["/activity", "/(app)/activity"],

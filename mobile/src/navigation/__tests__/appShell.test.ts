@@ -26,7 +26,6 @@ describe("app shell navigation", () => {
     expect(resolveActiveBottomNavKey("/confirm-conversion")).toBe("cards");
     expect(resolveActiveBottomNavKey("/(app)/confirm-conversion")).toBe("cards");
     expect(resolveActiveBottomNavKey("/(app)/conversions/abc123")).toBe("cards");
-    expect(resolveActiveBottomNavKey("/(app)/receipt/abc123")).toBe("cards");
   });
 
   it("resolves wallet routes", () => {

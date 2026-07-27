@@ -11,6 +11,7 @@ export type ProgressStep = {
   title: string;
   subtitle: string;
   state: StepState;
+  time: string | null;
 };
 
 export type EventCard = {
@@ -49,6 +50,33 @@ const PROVIDER_OP_COPY = timelineCopy.provider as Record<
 
 function eventTime(event: ConversionTimelineItem) {
   return event?.at ? formatDateTime(event.at) : "";
+}
+
+function formatStepTime(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+
+  try {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return null;
+
+    return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  } catch {
+    return null;
+  }
+}
+
+function findEventAt(
+  timeline: ConversionTimelineItem[],
+  predicate: (event: ConversionTimelineItem) => boolean,
+): string | null {
+  return timeline.find(predicate)?.at ?? null;
+}
+
+function stepTime(state: StepState, doneAt: string | null | undefined) {
+  if (state === "done") return formatStepTime(doneAt);
+  if (state === "current") return "In progress";
+
+  return null;
 }
 
 function eventRefDetail(event: ConversionTimelineItem, at: string) {
@@ -102,6 +130,10 @@ export function buildProgressSteps(
   const failed = Boolean(conversion?.failureReason) || status === "FAILED";
 
   const quoteConfirmedDone = hasStatus("USER_CONFIRMED") || status !== "" || timeline.length > 0;
+  const quoteConfirmedAt =
+    findEventAt(timeline, (event) => event?.kind === "status" && event?.to === "USER_CONFIRMED") ??
+    timeline[0]?.at ??
+    null;
 
   const valueCapturedDone =
     hasStatus("VALUE_CAPTURED") ||
@@ -114,27 +146,85 @@ export function buildProgressSteps(
       "PAYOUT_PENDING",
       "COMPLETED",
     ].includes(status);
+  const valueCapturedAt = findEventAt(
+    timeline,
+    (event) =>
+      (event?.kind === "status" && event?.to === "VALUE_CAPTURED") ||
+      event?.type === "STEP_DONE_VALUE_CAPTURE",
+  );
 
   const purchaseDone =
     hasStatus("XRP_PURCHASED") ||
     hasEventType("STEP_DONE_XRP_BUY") ||
     ["XRP_PURCHASED", "OFFRAMP_PENDING", "PAYOUT_PENDING", "COMPLETED"].includes(status);
+  const purchaseAt = findEventAt(
+    timeline,
+    (event) =>
+      (event?.kind === "status" && event?.to === "XRP_PURCHASED") ||
+      event?.type === "STEP_DONE_XRP_BUY",
+  );
 
   const offRampDone =
     hasStatus("PAYOUT_PENDING") ||
     hasEventType("STEP_DONE_XRP_SELL") ||
     ["PAYOUT_PENDING", "COMPLETED"].includes(status);
+  const offRampAt = findEventAt(
+    timeline,
+    (event) =>
+      (event?.kind === "status" && event?.to === "PAYOUT_PENDING") ||
+      event?.type === "STEP_DONE_XRP_SELL",
+  );
+
+  const bankAttachedAt = findEventAt(
+    timeline,
+    (event) => event?.type === "BANK_ATTACHED" || event?.kind === "bank",
+  );
 
   const payoutDone = hasEventType("STEP_DONE_PAYOUT") || status === "COMPLETED";
+  const payoutAt =
+    findEventAt(timeline, (event) => event?.type === "STEP_DONE_PAYOUT") ??
+    (status === "COMPLETED" ? (conversion?.updatedAt ?? null) : null);
 
   const completedDone = hasStatus("COMPLETED") || status === "COMPLETED";
+  const completedAt =
+    findEventAt(timeline, (event) => event?.kind === "status" && event?.to === "COMPLETED") ??
+    (status === "COMPLETED" ? (conversion?.updatedAt ?? null) : null);
+  const failedAt =
+    findEventAt(timeline, (event) => event?.kind === "error" || event?.to === "FAILED") ??
+    (failed ? (conversion?.updatedAt ?? null) : null);
+
+  const confirmedState: StepState = quoteConfirmedDone ? "done" : "pending";
+  const captureState: StepState = valueCapturedDone
+    ? "done"
+    : quoteConfirmedDone
+      ? "current"
+      : "pending";
+  const purchaseState: StepState = purchaseDone
+    ? "done"
+    : valueCapturedDone
+      ? "current"
+      : "pending";
+  const offRampState: StepState = offRampDone ? "done" : purchaseDone ? "current" : "pending";
+  const bankState: StepState = hasBankAttached
+    ? "done"
+    : hasReachedWaitingForBank
+      ? "current"
+      : "pending";
+  const payoutState: StepState = payoutDone
+    ? "done"
+    : hasBankAttached && offRampDone
+      ? "current"
+      : "pending";
+  const completeState: StepState =
+    completedDone || failed ? "done" : payoutDone ? "current" : "pending";
 
   const steps: ProgressStep[] = [
     {
       key: "confirmed",
       title: "Conversion confirmed",
       subtitle: "Your quote was accepted and processing has started.",
-      state: quoteConfirmedDone ? "done" : "pending",
+      state: confirmedState,
+      time: stepTime(confirmedState, quoteConfirmedAt),
     },
     {
       key: "capture",
@@ -142,7 +232,8 @@ export function buildProgressSteps(
       subtitle: valueCapturedDone
         ? "The gift card value has been captured."
         : "We’re securing the approved gift card balance.",
-      state: valueCapturedDone ? "done" : quoteConfirmedDone ? "current" : "pending",
+      state: captureState,
+      time: stepTime(captureState, valueCapturedAt),
     },
     {
       key: "purchase",
@@ -150,7 +241,8 @@ export function buildProgressSteps(
       subtitle: purchaseDone
         ? "The XRP purchase step completed."
         : "We’re converting the captured value into XRP.",
-      state: purchaseDone ? "done" : valueCapturedDone ? "current" : "pending",
+      state: purchaseState,
+      time: stepTime(purchaseState, purchaseAt),
     },
     {
       key: "offramp",
@@ -158,7 +250,8 @@ export function buildProgressSteps(
       subtitle: offRampDone
         ? "The XRP cashout conversion completed."
         : "We’re preparing the value for bank payout.",
-      state: offRampDone ? "done" : purchaseDone ? "current" : "pending",
+      state: offRampState,
+      time: stepTime(offRampState, offRampAt),
     },
     {
       key: "bank",
@@ -168,7 +261,8 @@ export function buildProgressSteps(
         : hasReachedWaitingForBank
           ? "We’re waiting for you to link a bank account."
           : "A payout destination may be needed before cashout.",
-      state: hasBankAttached ? "done" : hasReachedWaitingForBank ? "current" : "pending",
+      state: bankState,
+      time: stepTime(bankState, bankAttachedAt),
     },
     {
       key: "payout",
@@ -178,7 +272,8 @@ export function buildProgressSteps(
         : hasBankAttached
           ? "We’re preparing the transfer to your linked bank."
           : "Payout starts after a bank account is attached.",
-      state: payoutDone ? "done" : hasBankAttached && offRampDone ? "current" : "pending",
+      state: payoutState,
+      time: stepTime(payoutState, payoutAt),
     },
     {
       key: "complete",
@@ -188,7 +283,8 @@ export function buildProgressSteps(
         : completedDone
           ? "The conversion flow is finished."
           : "Finalizing the transaction.",
-      state: completedDone || failed ? "done" : payoutDone ? "current" : "pending",
+      state: completeState,
+      time: stepTime(completeState, failed ? failedAt : completedAt),
     },
   ];
 
@@ -200,6 +296,7 @@ export function buildProgressSteps(
           title: "Conversion failed",
           subtitle: conversion?.failureReason ?? "Something went wrong during processing.",
           state: "done" as StepState,
+          time: stepTime("done", failedAt),
         };
       }
 

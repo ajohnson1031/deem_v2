@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, Clock, XCircle } from "lucide-react-native";
+import { Check, ChevronLeft, Clock, Share, XCircle } from "lucide-react-native";
 import { ActivityIndicator, Pressable, View } from "react-native";
 
 import {
@@ -379,9 +379,9 @@ function TimelineStep({
         >
           {step.title}
         </Text>
-        {step.subtitle ? (
+        {step.time ? (
           <Text variant="label" style={{ fontSize: 11, color: secondary, marginTop: 2 }}>
-            {step.subtitle}
+            {step.time}
           </Text>
         ) : null}
       </View>
@@ -432,7 +432,7 @@ export function ConversionDetailScenario({
   onGoHome,
   onStartAnother,
   onLinkBank,
-  onViewReceipt,
+  onShareReceipt,
   onContactSupport,
 }: ConversionDetailScenarioProps) {
   function onPrimaryAction() {
@@ -481,9 +481,15 @@ export function ConversionDetailScenario({
 
           <Timeline title={model.sections.updatesTitle} steps={model.steps} isFailed={false} />
 
-          <Button onPress={onViewReceipt}>View Receipt</Button>
-          <Button variant="secondary" onPress={onGoHome}>
-            {model.actions.secondaryLabel}
+          <Button
+            variant="secondary"
+            onPress={onShareReceipt}
+            disabled={!model.actions.canShareReceipt}
+            loading={model.actions.isSharingReceipt}
+            fullWidth
+            leftAccessory={<Share size={16} strokeWidth={2} color={ink} />}
+          >
+            {model.actions.primaryLabel}
           </Button>
         </>
       ) : model.hero ? (

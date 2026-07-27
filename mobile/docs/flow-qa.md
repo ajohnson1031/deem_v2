@@ -24,13 +24,7 @@ This checklist verifies the current app flow after the 9B4 mock-alignment pass.
   - processing steps
   - grouped updates
 - [ ] Conversion Detail can route to Bank Link if action is needed.
-- [ ] Conversion Detail can route to Receipt when terminal/complete.
-- [ ] Receipt renders:
-  - XRP received hero
-  - conversion details
-  - receipt metadata
-  - timeline summary
-  - share/status/start-another actions.
+- [ ] Conversion Detail can share the receipt directly when terminal/complete (opens the native share sheet with a text summary; no separate Receipt screen).
 
 ## Secondary user paths
 

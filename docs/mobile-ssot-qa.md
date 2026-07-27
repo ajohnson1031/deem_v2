@@ -218,7 +218,7 @@ Complete must preserve:
 Conversion Complete
 Completed
 XRP received
-View Receipt
+Share Receipt
 Back to Home
 ```
 

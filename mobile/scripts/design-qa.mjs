@@ -130,17 +130,8 @@ const ssotContracts = [
       "src/screens/conversionDetail/conversionDetail.model.ts",
       "src/scenarios/ConversionDetailScenario/ConversionDetailScenario.tsx",
     ],
-    required: ["Conversion Complete", "Completed", "View Receipt", "Back to Home"],
+    required: ["Conversion Complete", "Completed", "Share Receipt", "Back to Home"],
     forbidden: [],
-  },
-  {
-    label: "Receipt SSOT",
-    files: [
-      "src/screens/receipt/receipt.model.ts",
-      "src/scenarios/ReceiptScenario/ReceiptScenario.tsx",
-    ],
-    required: ["Receipt", "Completed", "From", "To", "Date", "Transaction ID", "Share Receipt"],
-    forbidden: ["Breakdown", "Destination"],
   },
   {
     label: "Link Bank SSOT",

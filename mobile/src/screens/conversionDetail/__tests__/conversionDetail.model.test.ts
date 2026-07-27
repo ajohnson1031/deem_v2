@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createConversionDetailModel } from "../conversionDetail.model";
+import { createConversionDetailModel, findBankLabelFromTimeline } from "../conversionDetail.model";
 
 const processingConversion = {
   id: "conversion-processing",
@@ -62,7 +62,7 @@ describe("createConversionDetailModel", () => {
     expect(model.complete).toBeNull();
     expect(model.actions.secondaryLabel).toBe("Back to Home");
     expect(model.actions.tertiaryLabel).toBe("Start Another");
-    expect(model.actions.canShowReceipt).toBe(false);
+    expect(model.actions.canShareReceipt).toBe(false);
   });
 
   it("uses calm started and bank-linked banner copy", () => {
@@ -126,10 +126,56 @@ describe("createConversionDetailModel", () => {
     expect(model.complete?.receiptDescription).toBe(
       "View the receipt for transaction ID, date, source, destination, and final amount.",
     );
-    expect(model.actions.primaryLabel).toBe("View Receipt");
+    expect(model.actions.primaryLabel).toBe("Share Receipt");
     expect(model.actions.secondaryLabel).toBe("Back to Home");
-    expect(model.actions.canShowReceipt).toBe(true);
+    expect(model.actions.canShareReceipt).toBe(true);
+    expect(model.actions.isSharingReceipt).toBe(false);
     expect(model.banners).toEqual([]);
+  });
+
+  it("reflects live share status in the complete state's primary action", () => {
+    const sharing = createConversionDetailModel({
+      conversionId: "conversion-complete",
+      conversion: completeConversion,
+      timeline: [],
+      loading: false,
+      error: null,
+      showStartedBanner: false,
+      showBankLinkedBanner: false,
+      receiptShareStatus: "sharing",
+    });
+
+    expect(sharing.actions.primaryLabel).toBe("Preparing Receipt...");
+    expect(sharing.actions.isSharingReceipt).toBe(true);
+    expect(sharing.actions.canShareReceipt).toBe(false);
+
+    const shared = createConversionDetailModel({
+      conversionId: "conversion-complete",
+      conversion: completeConversion,
+      timeline: [],
+      loading: false,
+      error: null,
+      showStartedBanner: false,
+      showBankLinkedBanner: false,
+      receiptShareStatus: "shared",
+    });
+
+    expect(shared.actions.primaryLabel).toBe("Receipt Shared");
+    expect(shared.actions.isSharingReceipt).toBe(false);
+    expect(shared.actions.canShareReceipt).toBe(true);
+
+    const copied = createConversionDetailModel({
+      conversionId: "conversion-complete",
+      conversion: completeConversion,
+      timeline: [],
+      loading: false,
+      error: null,
+      showStartedBanner: false,
+      showBankLinkedBanner: false,
+      receiptShareStatus: "copied",
+    });
+
+    expect(copied.actions.primaryLabel).toBe("Receipt Copied");
   });
 
   it("creates a failed terminal recovery state without showing fake progress", () => {
@@ -154,5 +200,34 @@ describe("createConversionDetailModel", () => {
     expect(model.banners).toEqual([]);
     expect(model.flags.isFailed).toBe(true);
     expect(model.flags.isTerminal).toBe(true);
+  });
+});
+
+describe("findBankLabelFromTimeline", () => {
+  it("returns null when no bank event is present", () => {
+    expect(findBankLabelFromTimeline([])).toBeNull();
+  });
+
+  it("prefers displayLabel, then bankLabel, then a masked fallback", () => {
+    expect(findBankLabelFromTimeline([{ kind: "bank", displayLabel: "Chase •••• 4321" }])).toBe(
+      "Chase •••• 4321",
+    );
+
+    expect(findBankLabelFromTimeline([{ kind: "bank", bankLabel: "Chase Checking" }])).toBe(
+      "Chase Checking",
+    );
+
+    expect(findBankLabelFromTimeline([{ kind: "bank", masked: "4321" }])).toBe("•••• 4321");
+
+    expect(findBankLabelFromTimeline([{ kind: "bank" }])).toBe("Linked bank account");
+  });
+
+  it("uses the most recent bank event when multiple are present", () => {
+    const label = findBankLabelFromTimeline([
+      { kind: "bank", displayLabel: "First Bank" },
+      { kind: "bank", displayLabel: "Second Bank" },
+    ]);
+
+    expect(label).toBe("Second Bank");
   });
 });

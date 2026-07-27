@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { eventToCard } from "../progress";
+import type { ConversionDto, ConversionTimelineItem } from "@/src/lib/contracts";
+
+import { buildProgressSteps, eventToCard } from "../progress";
+
+function timeOf(iso: string) {
+  return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
 
 describe("conversion progress timeline copy", () => {
   it("maps known status events to product copy", () => {
@@ -96,5 +102,51 @@ describe("conversion progress timeline copy", () => {
     expect(card.title).toBe("Conversion failed");
     expect(card.subtitle).toBe("PAYOUT_FAILED");
     expect(card.severity).toBe("bad");
+  });
+});
+
+describe("buildProgressSteps timestamps", () => {
+  it("shows a real timestamp for done steps, 'In progress' for the current step, and nothing for pending steps", () => {
+    const confirmedAt = "2026-06-19T09:41:00.000Z";
+    const capturedAt = "2026-06-19T09:42:00.000Z";
+
+    const conversion: Partial<ConversionDto> = {
+      status: "XRP_PURCHASE_PENDING",
+    };
+
+    const timeline: ConversionTimelineItem[] = [
+      { kind: "status", to: "USER_CONFIRMED", at: confirmedAt },
+      { kind: "status", to: "VALUE_CAPTURED", at: capturedAt },
+    ];
+
+    const steps = buildProgressSteps(conversion as ConversionDto, timeline);
+    const byKey = Object.fromEntries(steps.map((step) => [step.key, step]));
+
+    expect(byKey.confirmed.state).toBe("done");
+    expect(byKey.confirmed.time).toBe(timeOf(confirmedAt));
+
+    expect(byKey.capture.state).toBe("done");
+    expect(byKey.capture.time).toBe(timeOf(capturedAt));
+
+    expect(byKey.purchase.state).toBe("current");
+    expect(byKey.purchase.time).toBe("In progress");
+
+    expect(byKey.offramp.state).toBe("pending");
+    expect(byKey.offramp.time).toBeNull();
+  });
+
+  it("falls back to the conversion's updatedAt for the completed step when no COMPLETED event is present", () => {
+    const updatedAt = "2026-06-19T10:15:00.000Z";
+
+    const conversion: Partial<ConversionDto> = {
+      status: "COMPLETED",
+      updatedAt,
+    };
+
+    const steps = buildProgressSteps(conversion as ConversionDto, []);
+    const complete = steps.find((step) => step.key === "complete");
+
+    expect(complete?.state).toBe("done");
+    expect(complete?.time).toBe(timeOf(updatedAt));
   });
 });
