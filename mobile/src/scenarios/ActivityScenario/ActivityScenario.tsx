@@ -1,13 +1,23 @@
-import { ActivityIndicator, Pressable } from "react-native";
+import { Clock } from "lucide-react-native";
+import { Pressable, View } from "react-native";
 
-import { EmptyState, Inline, Stack, Surface, Text } from "@/src/design";
+import { Button, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
+import { MaskedNumberRow, ProviderMark } from "@/src/features/conversions";
 import type { ActivityItem } from "@/src/lib/contracts";
 import type { ActivityFilter } from "@/src/screens/activity";
 
 import type { ActivityScenarioProps } from "./ActivityScenario.types";
 
-function FilterChip({
+const ink = "#0F172A";
+const muted = "#94A3B8";
+const secondary = "#64748B";
+const divider = "#E2E8F0";
+const surfaceTint = "#F8FAFC";
+const border = "#E3E6EB";
+const green = "#16A34A";
+
+function FilterTab({
   filter,
   onSelectFilter,
 }: {
@@ -20,41 +30,45 @@ function FilterChip({
       accessibilityState={{ selected: filter.selected }}
       onPress={() => onSelectFilter(filter.key)}
       style={({ pressed }) => ({
-        opacity: pressed ? 0.72 : 1,
+        flex: 1,
+        minHeight: 38,
+        borderRadius: 10,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: filter.selected ? ink : surfaceTint,
+        borderWidth: 1,
+        borderColor: filter.selected ? ink : border,
+        opacity: pressed ? 0.8 : 1,
       })}
     >
-      <Surface
-        variant={filter.selected ? "elevated" : "secondary"}
-        padding="sm"
-        radius="xl"
-        border="default"
+      <Text
+        variant="label"
         style={{
-          minHeight: 40,
-          borderRadius: visualTokens.cards.compactRadius,
-          ...(filter.selected ? visualTokens.cards.subtleShadow : null),
+          fontSize: 12,
+          fontWeight: "800",
+          color: filter.selected ? "#FFFFFF" : secondary,
         }}
       >
-        <Inline align="center" gap="xs">
-          <Text variant="bodySmall">{filter.label}</Text>
-          <Text variant="caption" color="secondary">
-            {filter.count}
-          </Text>
-        </Inline>
-      </Surface>
+        {filter.label}
+      </Text>
     </Pressable>
   );
 }
 
-function getActivityTitle(item: ActivityItem) {
-  return item.title ?? item.type ?? "Gift Card";
-}
-
-function getActivitySubtitle(item: ActivityItem) {
-  return item.displaySubtitle ?? item.subtitle ?? item.displayStatus ?? item.status ?? "Updated";
-}
-
-function getActivityTimestamp(item: ActivityItem) {
-  return item.updatedAt ?? item.createdAt ?? "";
+function FilterRow({
+  filters,
+  onSelectFilter,
+}: {
+  filters: ActivityFilter[];
+  onSelectFilter: (filter: ActivityFilter["key"]) => void;
+}) {
+  return (
+    <Inline gap="sm">
+      {filters.map((filter) => (
+        <FilterTab key={filter.key} filter={filter} onSelectFilter={onSelectFilter} />
+      ))}
+    </Inline>
+  );
 }
 
 function getActivityAmount(item: ActivityItem) {
@@ -69,34 +83,24 @@ function getActivityAmount(item: ActivityItem) {
   return item.failureReason ? "0 XRP" : "";
 }
 
-function getAmountTone(item: ActivityItem) {
-  const status = `${item.displayStatus ?? item.status ?? ""}`.toLowerCase();
+function getAmountColor(item: ActivityItem) {
+  const status = `${item.displayStatus ?? ""}`.toLowerCase();
 
-  if (item.failureReason || status.includes("fail") || status.includes("error")) return "error";
-  if (status.includes("pending") || status.includes("process")) return "warning";
+  if (status === "failed") return muted;
+  if (status === "completed") return green;
 
-  return "success";
+  return ink;
 }
 
-function getActivityGlyph(item: ActivityItem) {
-  const tone = getAmountTone(item);
-
-  if (tone === "error") return "!";
-  if (tone === "warning") return "↻";
-
-  return "✓";
-}
-
-function getActivityGlyphColor(item: ActivityItem) {
-  const tone = getAmountTone(item);
-
-  if (tone === "error") return visualTokens.finance.error;
-  if (tone === "warning") return visualTokens.finance.warning;
-
-  return visualTokens.finance.xrpPositive;
-}
-
-function ActivityRow({ item, onPress }: { item: ActivityItem; onPress: () => void }) {
+function ActivityRow({
+  item,
+  isLast,
+  onPress,
+}: {
+  item: ActivityItem;
+  isLast: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -105,53 +109,134 @@ function ActivityRow({ item, onPress }: { item: ActivityItem; onPress: () => voi
         opacity: pressed ? 0.72 : 1,
       })}
     >
-      <Surface
-        variant="elevated"
-        padding="md"
-        radius="lg"
-        border="default"
-        style={{ borderRadius: 18 }}
+      <Inline
+        align="center"
+        gap="md"
+        style={{
+          paddingVertical: 10,
+          borderBottomWidth: isLast ? 0 : 1,
+          borderBottomColor: divider,
+        }}
       >
-        <Inline align="center" justify="space-between" gap="md">
-          <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
-            <Surface variant="secondary" padding="sm" radius="round" border="subtle">
-              <Text variant="label" style={{ color: getActivityGlyphColor(item) }}>
-                {getActivityGlyph(item)}
-              </Text>
-            </Surface>
+        <ProviderMark brand={item.giftCard?.brand} size={40} />
 
-            <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-              <Text variant="label">{getActivityTitle(item)}</Text>
-              <Text variant="bodySmall" color="secondary">
-                {getActivitySubtitle(item)}
-              </Text>
-              <Text variant="caption" color="secondary">
-                {getActivityTimestamp(item)}
-              </Text>
-            </Stack>
-          </Inline>
+        <Stack gap="xxs" style={{ flex: 1, minWidth: 0 }}>
+          <Text
+            variant="label"
+            numberOfLines={1}
+            style={{ color: ink, fontSize: 13.5, fontWeight: "700" }}
+          >
+            Conversion
+          </Text>
+          <MaskedNumberRow last4={item.giftCard?.last4} />
+        </Stack>
 
-          <Stack gap="xs" style={{ alignItems: "flex-end", minWidth: 92 }}>
-            <Text variant="label" color={getAmountTone(item)} align="right">
-              {getActivityAmount(item)}
-            </Text>
-            <Text variant="caption" color="secondary" align="right">
-              {item.displayStatus ?? item.status ?? ""}
-            </Text>
-          </Stack>
-        </Inline>
-      </Surface>
+        <Stack gap="xxs" style={{ alignItems: "flex-end", flexShrink: 0 }}>
+          <Text
+            variant="label"
+            align="right"
+            style={{ color: getAmountColor(item), fontSize: 13.5, fontWeight: "800" }}
+          >
+            {getActivityAmount(item)}
+          </Text>
+          <Text variant="caption" align="right" style={{ color: muted, fontSize: 10.5 }}>
+            {item.updatedAt ?? item.createdAt ?? ""}
+          </Text>
+        </Stack>
+      </Inline>
     </Pressable>
+  );
+}
+
+function SkeletonRow({ titleWidth }: { titleWidth: number }) {
+  return (
+    <Inline align="center" gap="md" style={{ paddingVertical: 10 }}>
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 10,
+          backgroundColor: "rgba(100,116,139,0.12)",
+        }}
+      />
+      <Stack gap="xs" style={{ flex: 1 }}>
+        <View
+          style={{
+            width: titleWidth,
+            height: 9,
+            borderRadius: 999,
+            backgroundColor: "rgba(100,116,139,0.14)",
+          }}
+        />
+        <View
+          style={{
+            width: 70,
+            height: 9,
+            borderRadius: 999,
+            backgroundColor: "rgba(100,116,139,0.14)",
+          }}
+        />
+      </Stack>
+    </Inline>
+  );
+}
+
+function LoadingList() {
+  return (
+    <Stack gap="none">
+      <SkeletonRow titleWidth={110} />
+      <SkeletonRow titleWidth={130} />
+      <SkeletonRow titleWidth={90} />
+    </Stack>
+  );
+}
+
+function EmptyList({ title, description }: { title: string; description: string }) {
+  return (
+    <Stack align="center" style={{ paddingVertical: 60, paddingHorizontal: 20 }}>
+      <View
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 16,
+          backgroundColor: surfaceTint,
+          borderWidth: 2,
+          borderStyle: "dashed",
+          borderColor: border,
+          alignItems: "center",
+          justifyContent: "center",
+          marginBottom: 14,
+        }}
+      >
+        <Clock size={26} strokeWidth={2} color={muted} />
+      </View>
+      <Text
+        variant="label"
+        align="center"
+        style={{ color: ink, fontSize: 14.5, fontWeight: "800" }}
+      >
+        {title}
+      </Text>
+      <Text
+        variant="bodySmall"
+        align="center"
+        style={{ color: secondary, fontSize: 12, marginTop: 6, lineHeight: 17, maxWidth: 230 }}
+      >
+        {description}
+      </Text>
+    </Stack>
   );
 }
 
 export function ActivityScenario({
   model,
   onRefresh,
-  onAddCard,
   onSelectFilter,
   onOpenActivity,
 }: ActivityScenarioProps) {
+  const { totalCount, visibleCount, loading, error } = model.state;
+  const showFilters = !error && (loading || totalCount > 0);
+
   return (
     <Stack
       gap="lg"
@@ -161,7 +246,7 @@ export function ActivityScenario({
         paddingTop: 0,
       }}
     >
-      {model.state.error ? (
+      {error ? (
         <Surface
           variant="secondary"
           padding="lg"
@@ -171,75 +256,50 @@ export function ActivityScenario({
           style={{ borderRadius: visualTokens.cards.surfaceRadius }}
         >
           <Text variant="title">Unable to load activity</Text>
-          <Text color="secondary">{model.state.error}</Text>
-          <Pressable accessibilityRole="button" onPress={onRefresh}>
-            <Text variant="label">Retry</Text>
-          </Pressable>
-        </Surface>
-      ) : null}
-
-      {model.state.loading ? (
-        <Surface
-          variant="secondary"
-          padding="xl"
-          radius="xl"
-          border="default"
-          gap="md"
-          style={{ borderRadius: visualTokens.cards.surfaceRadius }}
-        >
-          <ActivityIndicator />
-          <Text color="secondary" align="center">
-            Loading activity…
-          </Text>
-        </Surface>
-      ) : model.state.visibleCount === 0 ? (
-        <Surface
-          variant="secondary"
-          padding="lg"
-          radius="xl"
-          border="default"
-          style={{ borderRadius: visualTokens.cards.surfaceRadius }}
-        >
-          <EmptyState
-            title={model.empty.title}
-            description={model.empty.description}
-            action={
-              <Pressable accessibilityRole="button" onPress={onAddCard}>
-                <Text variant="label">Add Card</Text>
-              </Pressable>
-            }
-          />
+          <Text color="secondary">{error}</Text>
+          <Button onPress={onRefresh}>Retry</Button>
         </Surface>
       ) : (
-        <Stack gap="lg" style={{ flex: 1 }}>
-          {model.activityGroups.map((group) => (
-            <Stack key={group.label} gap="sm">
-              <Text
-                variant="label"
-                color="secondary"
-                style={{ letterSpacing: visualTokens.typography.sectionLabelLetterSpacing }}
-              >
-                {group.label}
-              </Text>
+        <Stack gap="md">
+          {showFilters ? (
+            <FilterRow filters={model.filters} onSelectFilter={onSelectFilter} />
+          ) : null}
 
-              <Surface
-                variant="secondary"
-                padding="md"
-                radius="xl"
-                border="default"
-                gap="md"
-                style={{ borderRadius: visualTokens.cards.surfaceRadius }}
-              >
-                {group.items.map((item) => (
-                  <ActivityRow
-                    key={String(item.conversionId ?? item.id)}
-                    item={item}
-                    onPress={() => onOpenActivity(item)}
-                  />
-                ))}
-              </Surface>
+          {loading ? (
+            <LoadingList />
+          ) : visibleCount === 0 ? (
+            <EmptyList title={model.empty.title} description={model.empty.description} />
+          ) : (
+            <Stack gap="lg">
+              {model.activityGroups.map((group) => (
+                <Stack key={group.label} gap="sm">
+                  <Text
+                    variant="label"
+                    style={{
+                      color: muted,
+                      fontSize: 12,
+                      fontWeight: "800",
+                      textTransform: "uppercase",
+                      letterSpacing: visualTokens.typography.sectionLabelLetterSpacing,
+                    }}
+                  >
+                    {group.label}
+                  </Text>
+
+                  <Stack gap="none">
+                    {group.items.map((item, index) => (
+                      <ActivityRow
+                        key={String(item.conversionId ?? item.id)}
+                        item={item}
+                        isLast={index === group.items.length - 1}
+                        onPress={() => onOpenActivity(item)}
+                      />
+                    ))}
+                  </Stack>
+                </Stack>
+              ))}
             </Stack>
-          ))}
+          )}
         </Stack>
       )}
     </Stack>

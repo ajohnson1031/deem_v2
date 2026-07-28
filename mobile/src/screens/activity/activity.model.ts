@@ -84,18 +84,13 @@ function titleCaseWords(value: string) {
     .join(" ");
 }
 
-function normalizeActivityTitle(item: ActivityItem) {
-  const rawTitle = `${item.title ?? item.type ?? ""}`.trim();
-  const normalized = rawTitle.toLowerCase();
-
-  if (!rawTitle || normalized === "conversion") return "Gift Card Conversion";
-  if (normalized === "cashout" || normalized === "cash out" || normalized === "cash-out") {
-    return "Cash-out";
-  }
-
-  if (normalized === "egift" || normalized === "e gift") return "eGift Card";
-
-  return titleCaseWords(rawTitle).replace(/\bEgift\b/g, "eGift");
+// Every activity row today is a gift-card conversion (there is no separate
+// Withdrawal record in the backend yet — see activity-screen-mocks.html's own
+// open note on this). The row title is intentionally just "Conversion": the
+// provider mark + masked number already say which card, so a brand-derived
+// title would be redundant.
+function normalizeActivityTitle(_item: ActivityItem) {
+  return "Conversion";
 }
 
 function normalizeActivityStatus(item: ActivityItem) {
@@ -262,11 +257,11 @@ export function createActivityModel({
     visibleActivity,
     activityGroups: groupActivity(visibleActivity),
     empty: {
-      title: selectedFilter === "all" ? "No activity yet" : "No matching activity",
+      title: selectedFilter === "all" ? "No activity yet" : "Nothing here",
       description:
         selectedFilter === "all"
-          ? "Add a gift card to start your first conversion."
-          : "Try a different filter or refresh your activity.",
+          ? "Conversions and withdrawals will show up here as you make them."
+          : "No activity matches this filter.",
     },
     state: {
       loading,
