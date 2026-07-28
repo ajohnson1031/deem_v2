@@ -21,6 +21,8 @@ import { giftCardRoutes } from "./modules/giftcards/routes.js";
 import { limitsRoutes } from "./modules/limits/routes.js";
 import { payoutsRoutes } from "./modules/payouts/routes.js";
 import { quoteRoutes } from "./modules/quotes/routes.js";
+import { ratesRoutes } from "./modules/rates/routes.js";
+import { withdrawalRoutes } from "./modules/withdrawals/routes.js";
 
 const env = getEnv();
 assertRuntimeEnv(env);
@@ -86,6 +88,8 @@ await app.register(balanceRoutes, { prefix: "/balance" });
 await app.register(adminRoutes, { prefix: "/admin" });
 await app.register(adminSearchRoutes, { prefix: "/admin/search" });
 await app.register(payoutsRoutes, { prefix: "/payouts" });
+await app.register(ratesRoutes, { prefix: "/rates" });
+await app.register(withdrawalRoutes, { prefix: "/withdrawals" });
 
 app.get("/health", async () => ({ ok: true }));
 

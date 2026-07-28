@@ -62,7 +62,17 @@ const ssotContracts = [
       "src/screens/activity/activity.model.ts",
       "src/scenarios/ActivityScenario/ActivityScenario.tsx",
     ],
-    required: ["Activity", "All", "Completed", "Pending", "Failed", "Today", "Yesterday"],
+    required: [
+      "Activity",
+      "All",
+      "Completed",
+      "Pending",
+      "Failed",
+      "Today",
+      "Yesterday",
+      "Conversion",
+      "Withdrawal",
+    ],
     forbidden: ["History", "summary"],
   },
   {
@@ -151,16 +161,37 @@ const ssotContracts = [
       "src/screens/withdraw/withdraw.model.ts",
       "src/scenarios/WithdrawScenario/WithdrawScenario.tsx",
     ],
+    // XRP is now the primary editable amount (mock's decision), with USD
+    // shown only as a derived "≈ $..." estimate — so "USD Amount" and
+    // "Available Balance" (capitalized, USD-first framing) no longer appear
+    // as literal copy.
     required: [
       "Withdraw",
-      "Available Balance",
-      "USD Amount",
+      "Available balance",
       "25%",
       "50%",
       "75%",
       "Max",
       "Review Withdrawal",
     ],
+    forbidden: [],
+  },
+  {
+    label: "Confirm Withdrawal SSOT",
+    files: [
+      "src/screens/confirmWithdrawal/confirmWithdrawal.model.ts",
+      "src/scenarios/ConfirmWithdrawalScenario/ConfirmWithdrawalScenario.tsx",
+    ],
+    required: ["Confirm Withdrawal", "Fee", "Destination", "Estimated Arrival"],
+    forbidden: [],
+  },
+  {
+    label: "Withdrawal Detail SSOT",
+    files: [
+      "src/screens/withdrawalDetail/withdrawalDetail.model.ts",
+      "src/scenarios/WithdrawalDetailScenario/WithdrawalDetailScenario.tsx",
+    ],
+    required: ["Back to Wallet", "Try Again"],
     forbidden: [],
   },
   {

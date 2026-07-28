@@ -84,13 +84,11 @@ function titleCaseWords(value: string) {
     .join(" ");
 }
 
-// Every activity row today is a gift-card conversion (there is no separate
-// Withdrawal record in the backend yet — see activity-screen-mocks.html's own
-// open note on this). The row title is intentionally just "Conversion": the
-// provider mark + masked number already say which card, so a brand-derived
-// title would be redundant.
-function normalizeActivityTitle(_item: ActivityItem) {
-  return "Conversion";
+// The row title is intentionally just "Conversion"/"Withdrawal" — the
+// provider/bank mark + masked number already say which account, so a
+// brand-derived title would be redundant.
+function normalizeActivityTitle(item: ActivityItem) {
+  return item.kind === "withdrawal" ? "Withdrawal" : "Conversion";
 }
 
 function normalizeActivityStatus(item: ActivityItem) {

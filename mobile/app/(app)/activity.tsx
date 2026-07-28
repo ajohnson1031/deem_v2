@@ -5,7 +5,7 @@ import { getActivity } from "@/src/api";
 import { Text } from "@/src/design";
 import { ScrollableScreen } from "@/src/layout";
 import type { ActivityItem } from "@/src/lib/contracts";
-import { getConversionRoute } from "@/src/navigation";
+import { getConversionRoute, getWithdrawalRoute } from "@/src/navigation";
 import { ActivityScenario } from "@/src/scenarios";
 import { createActivityModel, type ActivityFilterKey } from "@/src/screens/activity";
 import { useAuth } from "@/src/state/auth";
@@ -82,12 +82,17 @@ export default function ActivityScreen() {
   function onOpenActivity(item: ActivityItem) {
     const targetId = item.conversionId ?? item.id;
 
-    if (targetId) {
-      router.push(getConversionRoute(String(targetId)));
+    if (!targetId) {
+      onRefresh();
       return;
     }
 
-    onRefresh();
+    if (item.kind === "withdrawal") {
+      router.push(getWithdrawalRoute(String(targetId)));
+      return;
+    }
+
+    router.push(getConversionRoute(String(targetId)));
   }
 
   return (

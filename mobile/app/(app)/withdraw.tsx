@@ -1,20 +1,32 @@
-import { useMemo, useState } from "react";
-import { Alert } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { getWalletBalance } from "@/src/api";
+import { getBankAccounts, getRate, getWalletBalance } from "@/src/api";
 import { ScrollableScreen } from "@/src/layout";
-import type { BalanceResponse } from "@/src/lib/contracts";
+import type { BalanceResponse, BankAccountDto } from "@/src/lib/contracts";
+import { APP_ROUTES } from "@/src/navigation";
 import { WithdrawScenario } from "@/src/scenarios";
 import { createWithdrawModel, type WithdrawShortcutKey } from "@/src/screens/withdraw";
 import { useAuth } from "@/src/state/auth";
 
-function amountForShortcut(shortcut: WithdrawShortcutKey, availableUsd = 382.44) {
-  if (shortcut === "25") return (availableUsd * 0.25).toFixed(2);
-  if (shortcut === "50") return (availableUsd * 0.5).toFixed(2);
-  if (shortcut === "75") return (availableUsd * 0.75).toFixed(2);
+function xrpForShortcut(shortcut: WithdrawShortcutKey, xrpAvailable: number) {
+  if (shortcut === "25") return (xrpAvailable * 0.25).toFixed(2);
+  if (shortcut === "50") return (xrpAvailable * 0.5).toFixed(2);
+  if (shortcut === "75") return (xrpAvailable * 0.75).toFixed(2);
 
-  return availableUsd.toFixed(2);
+  return xrpAvailable.toFixed(2);
+}
+
+function normalizeXrpAvailable(balance: BalanceResponse | null) {
+  const wallet = balance?.wallet;
+  if (!wallet) return 0;
+  if (typeof wallet.xrp === "number") return wallet.xrp;
+  if (typeof wallet.xrp === "string") {
+    const parsed = Number(wallet.xrp);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  if (typeof wallet.xrpDrops === "number") return wallet.xrpDrops / 1_000_000;
+  return 0;
 }
 
 export default function WithdrawScreen() {
@@ -22,64 +34,127 @@ export default function WithdrawScreen() {
   const { token } = useAuth();
 
   const [balance, setBalance] = useState<BalanceResponse | null>(null);
-  const [amountUsd, setAmountUsd] = useState("50.00");
+  const [bankAccounts, setBankAccounts] = useState<BankAccountDto[]>([]);
+  const [rate, setRate] = useState<number | null>(null);
+  const [xrpAmount, setXrpAmount] = useState("");
   const [selectedShortcut, setSelectedShortcut] = useState<WithdrawShortcutKey | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [selectedBankAccountId, setSelectedBankAccountId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [checkedAccounts, setCheckedAccounts] = useState(false);
 
-  async function loadBalance() {
-    if (!token || balance) return;
+  const loadWithdrawData = useCallback(async () => {
+    if (!token) return;
 
-    try {
-      const response = await getWalletBalance({ token });
-      setBalance(response);
-    } catch {
-      setBalance(null);
+    const [balanceRes, bankRes, rateRes] = await Promise.all([
+      getWalletBalance({ token }),
+      getBankAccounts({ token }),
+      getRate({ token }),
+    ]);
+
+    const accounts = Array.isArray(bankRes) ? bankRes : (bankRes.accounts ?? []);
+
+    setBalance(balanceRes);
+    setBankAccounts(accounts);
+    setRate(rateRes.xrpUsdRate);
+
+    // No gate/explanation screen — Withdraw branches straight to Link
+    // Account when nothing's linked yet, matching the mock's decision.
+    if (accounts.length === 0) {
+      router.replace({ pathname: APP_ROUTES.linkAccount, params: { returnToWithdraw: "1" } });
+      return;
     }
-  }
 
-  void loadBalance();
+    const xrpAvailable = normalizeXrpAvailable(balanceRes);
+    setXrpAmount(xrpAvailable > 0 ? xrpAvailable.toFixed(2) : "");
+    setSelectedShortcut(xrpAvailable > 0 ? "max" : null);
+  }, [router, token]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function run() {
+      if (!token) return;
+
+      setLoading(true);
+
+      try {
+        await loadWithdrawData();
+      } finally {
+        if (mounted) {
+          setLoading(false);
+          setCheckedAccounts(true);
+        }
+      }
+    }
+
+    run();
+
+    return () => {
+      mounted = false;
+    };
+  }, [loadWithdrawData, token]);
+
+  // Silently re-syncs on refocus (e.g. returning from Link Account) so the
+  // balance and bank account list are never stale — no loading spinner here,
+  // that's only for the very first load.
+  useFocusEffect(
+    useCallback(() => {
+      loadWithdrawData().catch(() => undefined);
+    }, [loadWithdrawData]),
+  );
 
   const model = useMemo(
     () =>
       createWithdrawModel({
         balance,
-        amountUsd,
+        rate,
+        xrpAmount,
         selectedShortcut,
-        loading,
+        bankAccounts,
+        selectedBankAccountId,
+        loading: loading || !checkedAccounts,
         error: null,
       }),
-    [amountUsd, balance, loading, selectedShortcut],
+    [
+      balance,
+      rate,
+      xrpAmount,
+      selectedShortcut,
+      bankAccounts,
+      selectedBankAccountId,
+      loading,
+      checkedAccounts,
+    ],
   );
 
   function onSelectShortcut(shortcut: WithdrawShortcutKey) {
     setSelectedShortcut(shortcut);
-    setAmountUsd(amountForShortcut(shortcut));
+    setXrpAmount(xrpForShortcut(shortcut, normalizeXrpAvailable(balance)));
   }
 
   function onReview() {
-    setLoading(true);
+    if (!model.actions.canReview || !model.selectedBankAccountId) return;
 
-    Alert.alert(
-      "Withdrawal review coming soon",
-      "This will connect to the payout review flow in a later PR.",
-      [
-        {
-          text: "OK",
-          onPress: () => setLoading(false),
-        },
-      ],
-    );
+    router.push({
+      pathname: APP_ROUTES.confirmWithdrawal,
+      params: {
+        xrpAmount: String(model.selectedXrpAmount),
+        bankAccountId: model.selectedBankAccountId,
+      },
+    });
   }
 
   return (
     <ScrollableScreen>
       <WithdrawScenario
         model={model}
+        bankAccounts={bankAccounts}
         onChangeAmount={(value) => {
           setSelectedShortcut(null);
-          setAmountUsd(value);
+          setXrpAmount(value);
         }}
         onSelectShortcut={onSelectShortcut}
+        onSelectBankAccount={setSelectedBankAccountId}
         onReview={onReview}
         onBack={() => router.back()}
       />
