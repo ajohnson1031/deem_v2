@@ -18,7 +18,7 @@ describe("ActivityScenario prop-based sticky header contract", () => {
   });
 
   it("preserves core scenario content", () => {
-    expect(source).toContain("FilterChip");
+    expect(source).toContain("FilterTab");
     expect(source).toContain("model.activityGroups.map");
     expect(source).toContain("ActivityRow");
   });

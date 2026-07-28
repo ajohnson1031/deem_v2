@@ -2,10 +2,10 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { getActivity } from "@/src/api";
-import { Inline, Stack, Text } from "@/src/design";
+import { Text } from "@/src/design";
 import { ScrollableScreen } from "@/src/layout";
 import type { ActivityItem } from "@/src/lib/contracts";
-import { APP_ROUTES, getConversionRoute } from "@/src/navigation";
+import { getConversionRoute } from "@/src/navigation";
 import { ActivityScenario } from "@/src/scenarios";
 import { createActivityModel, type ActivityFilterKey } from "@/src/screens/activity";
 import { useAuth } from "@/src/state/auth";
@@ -91,24 +91,10 @@ export default function ActivityScreen() {
   }
 
   return (
-    <ScrollableScreen
-      stickyHeader={
-        <Stack gap="md">
-          <Text variant="headingMedium">{model.title}</Text>
-          <Inline gap="sm" wrap>
-            {model.filters.map((filter) => (
-              <Text key={filter.key} variant="bodySmall">
-                {filter.label}
-              </Text>
-            ))}
-          </Inline>
-        </Stack>
-      }
-    >
+    <ScrollableScreen stickyHeader={<Text variant="headingMedium">{model.title}</Text>}>
       <ActivityScenario
         model={model}
         onRefresh={onRefresh}
-        onAddCard={() => router.push(APP_ROUTES.addCard)}
         onSelectFilter={setSelectedFilter}
         onOpenActivity={onOpenActivity}
       />

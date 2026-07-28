@@ -134,12 +134,7 @@ describe("createActivityModel", () => {
       "June 20, 2026",
     ]);
     expect(model.activityGroups.map((group) => group.items.length)).toEqual([2, 1, 1]);
-    expect(model.visibleActivity.map((item) => item.title)).toEqual([
-      "Gift Card Conversion",
-      "Gift Card Conversion",
-      "Gift Card Conversion",
-      "Gift Card Conversion",
-    ]);
+    expect(model.visibleActivity.every((item) => item.title === "Conversion")).toBe(true);
     expect(model.visibleActivity.map((item) => item.displaySubtitle)).toEqual([
       "Cash-out complete",
       "Cash-out complete",
@@ -152,7 +147,7 @@ describe("createActivityModel", () => {
     expect(model.visibleActivity.every((item) => !String(item.updatedAt).includes("/"))).toBe(true);
   });
 
-  it("normalizes backend-shaped titles, statuses, subtitles, and failed states", () => {
+  it("normalizes backend-shaped statuses and subtitles, and simplifies every row to a plain Conversion title", () => {
     const model = createActivityModel({
       activity: [
         {
@@ -189,11 +184,7 @@ describe("createActivityModel", () => {
       now: new Date("2026-07-06T12:00:00"),
     });
 
-    expect(model.visibleActivity.map((item) => item.title)).toEqual([
-      "Gift Card Conversion",
-      "Cash-out",
-      "Gift Card Conversion",
-    ]);
+    expect(model.visibleActivity.every((item) => item.title === "Conversion")).toBe(true);
     expect(model.visibleActivity.map((item) => item.displayStatus)).toEqual([
       "Completed",
       "Processing",
@@ -205,5 +196,31 @@ describe("createActivityModel", () => {
       "Provider declined the card.",
     ]);
     expect(model.filters.map((filter) => filter.count)).toEqual([3, 1, 1, 1]);
+  });
+
+  it("distinguishes a truly empty history from a filter matching nothing", () => {
+    const trulyEmpty = createActivityModel({
+      activity: [],
+      selectedFilter: "all",
+      loading: false,
+      refreshing: false,
+      error: null,
+    });
+
+    expect(trulyEmpty.empty.title).toBe("No activity yet");
+    expect(trulyEmpty.state.totalCount).toBe(0);
+
+    const filteredToNothing = createActivityModel({
+      activity: activity.filter((item) => item.id !== "best-buy"),
+      selectedFilter: "failed",
+      loading: false,
+      refreshing: false,
+      error: null,
+      now: new Date("2026-07-06T12:00:00"),
+    });
+
+    expect(filteredToNothing.empty.title).toBe("Nothing here");
+    expect(filteredToNothing.state.totalCount).toBe(3);
+    expect(filteredToNothing.state.visibleCount).toBe(0);
   });
 });

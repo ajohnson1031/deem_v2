@@ -11,7 +11,7 @@ const activity: ActivityItem[] = [
   {
     id: "activity-1",
     conversionId: "conversion-1",
-    title: "Visa Gift Card",
+    giftCard: { brand: "Visa", last4: "1234" },
     status: "COMPLETED",
     displayStatus: "Completed",
     displaySubtitle: "Completed",
@@ -22,7 +22,7 @@ const activity: ActivityItem[] = [
   {
     id: "activity-2",
     conversionId: "conversion-2",
-    title: "Amazon eGift",
+    giftCard: { brand: "Amazon", last4: "5678" },
     status: "XRP_PURCHASE_PENDING",
     displayStatus: "Processing",
     displaySubtitle: "Processing",
@@ -33,7 +33,7 @@ const activity: ActivityItem[] = [
   {
     id: "activity-3",
     conversionId: "conversion-3",
-    title: "Target Gift Card",
+    giftCard: { brand: "Target", last4: "9012" },
     status: "COMPLETED",
     displayStatus: "Completed",
     displaySubtitle: "Completed",
@@ -44,7 +44,7 @@ const activity: ActivityItem[] = [
   {
     id: "activity-4",
     conversionId: "conversion-4",
-    title: "Best Buy Gift Card",
+    giftCard: { brand: "Best Buy", last4: "3456" },
     status: "FAILED",
     displayStatus: "Failed",
     displaySubtitle: "Failed",
@@ -74,7 +74,6 @@ export const Ready: Story = {
       error: null,
     }),
     onRefresh: noop,
-    onAddCard: noop,
     onSelectFilter: noop,
     onOpenActivity: noop,
   },
@@ -90,7 +89,6 @@ export const Pending: Story = {
       error: null,
     }),
     onRefresh: noop,
-    onAddCard: noop,
     onSelectFilter: noop,
     onOpenActivity: noop,
   },
@@ -106,7 +104,21 @@ export const Empty: Story = {
       error: null,
     }),
     onRefresh: noop,
-    onAddCard: noop,
+    onSelectFilter: noop,
+    onOpenActivity: noop,
+  },
+};
+
+export const FilteredEmpty: Story = {
+  args: {
+    model: createActivityModel({
+      activity,
+      selectedFilter: "failed",
+      loading: false,
+      refreshing: false,
+      error: null,
+    }),
+    onRefresh: noop,
     onSelectFilter: noop,
     onOpenActivity: noop,
   },
@@ -122,7 +134,6 @@ export const Loading: Story = {
       error: null,
     }),
     onRefresh: noop,
-    onAddCard: noop,
     onSelectFilter: noop,
     onOpenActivity: noop,
   },
@@ -138,7 +149,6 @@ export const Error: Story = {
       error: "Unable to load activity.",
     }),
     onRefresh: noop,
-    onAddCard: noop,
     onSelectFilter: noop,
     onOpenActivity: noop,
   },
@@ -152,7 +162,7 @@ export const VisualQA: Story = {
         {
           id: "activity-long",
           conversionId: "conversion-long",
-          title: "Long Provider Gift Card Name",
+          giftCard: { brand: "Chase", last4: "7743" },
           status: "FAILED",
           displayStatus: "Failed after provider reconciliation",
           displaySubtitle:
@@ -166,10 +176,9 @@ export const VisualQA: Story = {
       selectedFilter: "all",
       loading: false,
       refreshing: true,
-      error: "Background refresh had a transient issue, but cached activity is still visible.",
+      error: null,
     }),
     onRefresh: noop,
-    onAddCard: noop,
     onSelectFilter: noop,
     onOpenActivity: noop,
   },

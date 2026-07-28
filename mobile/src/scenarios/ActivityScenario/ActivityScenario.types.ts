@@ -5,7 +5,6 @@ export type ActivityScenarioProps = {
   model: ActivityModel;
 
   onRefresh: () => void;
-  onAddCard: () => void;
   onSelectFilter: (filter: ActivityFilterKey) => void;
   onOpenActivity: (item: ActivityItem) => void;
 };
