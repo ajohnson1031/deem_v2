@@ -165,15 +165,7 @@ const ssotContracts = [
     // shown only as a derived "≈ $..." estimate — so "USD Amount" and
     // "Available Balance" (capitalized, USD-first framing) no longer appear
     // as literal copy.
-    required: [
-      "Withdraw",
-      "Available balance",
-      "25%",
-      "50%",
-      "75%",
-      "Max",
-      "Review Withdrawal",
-    ],
+    required: ["Withdraw", "Available balance", "25%", "50%", "75%", "Max", "Review Withdrawal"],
     forbidden: [],
   },
   {
