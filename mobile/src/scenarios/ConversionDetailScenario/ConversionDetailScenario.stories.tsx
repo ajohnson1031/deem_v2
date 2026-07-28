@@ -65,7 +65,7 @@ export const Ready: Story = {
     onGoHome: noop,
     onStartAnother: noop,
     onLinkBank: noop,
-    onViewReceipt: noop,
+    onShareReceipt: noop,
     onContactSupport: noop,
   },
 };
@@ -94,7 +94,7 @@ export const NeedsBank: Story = {
     onGoHome: noop,
     onStartAnother: noop,
     onLinkBank: noop,
-    onViewReceipt: noop,
+    onShareReceipt: noop,
     onContactSupport: noop,
   },
 };
@@ -123,7 +123,7 @@ export const Complete: Story = {
     onGoHome: noop,
     onStartAnother: noop,
     onLinkBank: noop,
-    onViewReceipt: noop,
+    onShareReceipt: noop,
     onContactSupport: noop,
   },
 };
@@ -143,7 +143,7 @@ export const Empty: Story = {
     onGoHome: noop,
     onStartAnother: noop,
     onLinkBank: noop,
-    onViewReceipt: noop,
+    onShareReceipt: noop,
     onContactSupport: noop,
   },
 };
@@ -163,7 +163,7 @@ export const Loading: Story = {
     onGoHome: noop,
     onStartAnother: noop,
     onLinkBank: noop,
-    onViewReceipt: noop,
+    onShareReceipt: noop,
     onContactSupport: noop,
   },
 };
@@ -183,7 +183,7 @@ export const Error: Story = {
     onGoHome: noop,
     onStartAnother: noop,
     onLinkBank: noop,
-    onViewReceipt: noop,
+    onShareReceipt: noop,
     onContactSupport: noop,
   },
 };
@@ -224,7 +224,7 @@ export const VisualQA: Story = {
     onGoHome: noop,
     onStartAnother: noop,
     onLinkBank: noop,
-    onViewReceipt: noop,
+    onShareReceipt: noop,
     onContactSupport: noop,
   },
 };

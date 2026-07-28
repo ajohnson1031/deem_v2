@@ -1,10 +1,12 @@
 import { ActivityIndicator, Pressable, TextInput } from "react-native";
 
 import { Badge, Button, Inline, Stack, Surface, Text, useTheme } from "@/src/design";
+import { usdStringFromCents } from "@/src/features/quotes";
 
 import type {
   QuoteConfirmBankOption,
   QuoteConfirmBanner,
+  QuoteConfirmPercentOption,
   QuoteConfirmSummaryRow,
 } from "@/src/screens/quoteConfirm";
 import type { QuoteConfirmScenarioProps } from "./QuoteConfirmScenario.types";
@@ -35,6 +37,58 @@ function Banner({ banner }: { banner: QuoteConfirmBanner }) {
   );
 }
 
+function PercentPicker({
+  options,
+  disabled,
+  onSelect,
+}: {
+  options: QuoteConfirmPercentOption[];
+  disabled: boolean;
+  onSelect: (cents: number) => void;
+}) {
+  const theme = useTheme();
+
+  if (options.length === 0) return null;
+
+  return (
+    <Inline gap="sm">
+      {options.map((option) => (
+        <Pressable
+          key={option.label}
+          accessibilityRole="button"
+          accessibilityState={{ selected: option.selected, disabled }}
+          disabled={disabled}
+          onPress={() => onSelect(option.cents)}
+          style={({ pressed }) => ({
+            flex: 1,
+            minHeight: 40,
+            borderRadius: theme.radius.md,
+            borderWidth: 1,
+            borderColor: option.selected
+              ? theme.colors.accent.primary
+              : theme.colors.border.default,
+            backgroundColor: option.selected ? theme.colors.accent.primary : "transparent",
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: disabled ? theme.opacity.disabled : pressed ? theme.opacity.pressed : 1,
+          })}
+        >
+          <Text
+            variant="label"
+            style={{
+              fontSize: 12.5,
+              fontWeight: "800",
+              color: option.selected ? theme.colors.text.inverse : theme.colors.text.primary,
+            }}
+          >
+            {option.label}
+          </Text>
+        </Pressable>
+      ))}
+    </Inline>
+  );
+}
+
 function AmountInput({
   label,
   value,
@@ -42,6 +96,7 @@ function AmountInput({
   helperText,
   minLabel,
   maxLabel,
+  percentOptions,
   disabled,
   onChangeAmount,
 }: {
@@ -51,6 +106,7 @@ function AmountInput({
   helperText: string;
   minLabel: string;
   maxLabel: string;
+  percentOptions: QuoteConfirmPercentOption[];
   disabled: boolean;
   onChangeAmount: (value: string) => void;
 }) {
@@ -84,6 +140,12 @@ function AmountInput({
           fontSize: 18,
           fontWeight: "800",
         }}
+      />
+
+      <PercentPicker
+        options={percentOptions}
+        disabled={disabled}
+        onSelect={(cents) => onChangeAmount(usdStringFromCents(cents))}
       />
 
       <Inline align="center" justify="space-between" gap="md">
@@ -245,6 +307,7 @@ export function QuoteConfirmScenario({
         helperText={model.amount.helperText}
         minLabel={model.amount.minLabel}
         maxLabel={model.amount.maxLabel}
+        percentOptions={model.amount.percentOptions}
         disabled={disabled}
         onChangeAmount={onChangeAmount}
       />

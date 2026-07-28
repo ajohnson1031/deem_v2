@@ -15,7 +15,6 @@ const requiredFiles = [
   "app/(app)/quote-confirm.tsx",
   "app/(app)/confirm-conversion.tsx",
   "app/(app)/conversions/[id].tsx",
-  "app/(app)/receipt/[id].tsx",
   "app/(app)/bank/link.tsx",
   "app/(app)/admin/conversions/index.tsx",
   "app/(app)/admin/conversions/search.tsx",
@@ -114,7 +113,6 @@ if (exists("src/navigation/appShell.ts")) {
         "/(app)/quote-confirm",
         "/(app)/confirm-conversion",
         "/(app)/conversions",
-        "/(app)/receipt",
       ],
     },
     {
@@ -199,7 +197,6 @@ const scrollableRoutes = [
   "app/(app)/quote-confirm.tsx",
   "app/(app)/confirm-conversion.tsx",
   "app/(app)/conversions/[id].tsx",
-  "app/(app)/receipt/[id].tsx",
   "app/(app)/bank/link.tsx",
   "app/(app)/admin/conversions/index.tsx",
   "app/(app)/admin/conversions/search.tsx",
@@ -243,13 +240,8 @@ const flowChecks = [
   },
   {
     file: "app/(app)/conversions/[id].tsx",
-    contains: ["/(app)/receipt/[id]", "/(app)/bank/link"],
-    label: "Conversion Detail can route to Receipt and Link Bank",
-  },
-  {
-    file: "app/(app)/receipt/[id].tsx",
-    contains: ["/(app)/conversions/[id]", "/(app)/add-card"],
-    label: "Receipt can route back to status and start another conversion",
+    contains: ["shareReceiptText", "/(app)/bank/link"],
+    label: "Conversion Detail can share the receipt and route to Link Bank",
   },
   {
     file: "app/(app)/profile.tsx",

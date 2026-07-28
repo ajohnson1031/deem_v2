@@ -6,6 +6,13 @@ import { CardsScenario } from "./CardsScenario";
 
 const noop = () => undefined;
 
+const SAMPLE_CARDS = [
+  { id: "gc_visa", brand: "Visa", last4: "1234", balanceCents: 8250 },
+  { id: "gc_amazon", brand: "Amazon", last4: "5678", balanceCents: 4100 },
+  { id: "gc_target", brand: "Target", last4: "9012", balanceCents: 2500 },
+  { id: "gc_bestbuy", brand: "Best Buy", last4: "3456", balanceCents: 0 },
+];
+
 const meta = {
   title: "Scenarios/Cards",
   component: CardsScenario,
@@ -17,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Ready: Story = {
   args: {
-    model: createCardsModel(),
+    model: createCardsModel({ giftCards: SAMPLE_CARDS }),
     onAction: noop,
     onRefresh: noop,
   },
@@ -25,14 +32,7 @@ export const Ready: Story = {
 
 export const Empty: Story = {
   args: {
-    model: {
-      ...createCardsModel(),
-      inventory: [],
-      state: {
-        ...createCardsModel().state,
-        hasCards: false,
-      },
-    },
+    model: createCardsModel({ giftCards: [] }),
     onAction: noop,
     onRefresh: noop,
   },
@@ -40,7 +40,7 @@ export const Empty: Story = {
 
 export const Loading: Story = {
   args: {
-    model: createCardsModel({ loading: true }),
+    model: createCardsModel({ giftCards: SAMPLE_CARDS, loading: true }),
     onAction: noop,
     onRefresh: noop,
   },
@@ -56,7 +56,7 @@ export const Error: Story = {
 
 export const Refreshing: Story = {
   args: {
-    model: createCardsModel({ refreshing: true }),
+    model: createCardsModel({ giftCards: SAMPLE_CARDS, refreshing: true }),
     onAction: noop,
     onRefresh: noop,
   },
@@ -64,7 +64,7 @@ export const Refreshing: Story = {
 
 export const VisualQA: Story = {
   args: {
-    model: createCardsModel(),
+    model: createCardsModel({ giftCards: SAMPLE_CARDS }),
     onAction: noop,
     onRefresh: noop,
   },

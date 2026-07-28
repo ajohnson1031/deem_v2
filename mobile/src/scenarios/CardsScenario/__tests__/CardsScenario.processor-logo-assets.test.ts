@@ -10,9 +10,16 @@ const source = readFileSync(
   "utf8",
 );
 
+const FOUR_BRAND_CARDS = [
+  { id: "gc_1", brand: "Visa", last4: "1234", balanceCents: 8250 },
+  { id: "gc_2", brand: "Amazon", last4: "5678", balanceCents: 4100 },
+  { id: "gc_3", brand: "Target", last4: "9012", balanceCents: 2500 },
+  { id: "gc_4", brand: "Best Buy", last4: "3456", balanceCents: 0 },
+];
+
 describe("CardsScenario brand rendering contract", () => {
-  it("keeps the four mock brands in the Cards model", () => {
-    const model = createCardsModel();
+  it("maps known brand names to their dedicated brandKey", () => {
+    const model = createCardsModel({ giftCards: FOUR_BRAND_CARDS });
 
     expect(model.inventory.map((card) => card.brandKey)).toEqual([
       "visa",
@@ -29,6 +36,15 @@ describe("CardsScenario brand rendering contract", () => {
     ]);
   });
 
+  it("falls back unrecognized brands to a generic brandKey", () => {
+    const model = createCardsModel({
+      giftCards: [{ id: "gc_5", brand: "Chase", last4: "7743", balanceCents: 5000 }],
+    });
+
+    expect(model.inventory[0]?.brandKey).toBe("generic");
+    expect(model.inventory[0]?.brand).toBe("Chase");
+  });
+
   it("keeps brand-specific card-face rendering in source", () => {
     expect(source).toContain("function BrandLogo");
     expect(source).toContain('brand === "visa"');
@@ -38,13 +54,14 @@ describe("CardsScenario brand rendering contract", () => {
     expect(source).toContain("BUY");
   });
 
-  it("keeps expired / zero-balance Best Buy behavior explicit", () => {
-    const bestBuy = createCardsModel().inventory.find((card) => card.brandKey === "best-buy");
+  it("keeps zero-balance behavior explicit for any brand", () => {
+    const bestBuy = createCardsModel({ giftCards: FOUR_BRAND_CARDS }).inventory.find(
+      (card) => card.brandKey === "best-buy",
+    );
 
     expect(bestBuy?.canConvert).toBe(false);
-    expect(bestBuy?.statusLabel).toBe("Expired");
+    expect(bestBuy?.statusLabel).toBe("Fully converted");
     expect(bestBuy?.balanceLabel).toBe("$0.00");
-    expect(source).toContain("Unavailable");
-    expect(source).toContain("This card has expired and has a");
+    expect(source).toContain('card.canConvert ? "Remove" : "Remove Card"');
   });
 });

@@ -15,14 +15,21 @@ export type BalanceResponse = {
 
 export type GiftCardDto = {
   id: string;
+  type?: "OPEN_LOOP" | "STORE";
   brand?: string | null;
   last4?: string | null;
+  status?: "ACTIVE" | "DISABLED";
   balanceUsd?: number;
-  balanceCents?: number;
+  balanceCents?: number | null;
+  createdAt?: string;
 };
 
 export type GiftCardCreateResponse = {
   giftCard: GiftCardDto;
+};
+
+export type GiftCardListResponse = {
+  giftCards: GiftCardDto[];
 };
 
 export type GiftCardBalanceResponse = {

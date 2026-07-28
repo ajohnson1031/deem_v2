@@ -8,6 +8,19 @@ import {
 } from "@/src/features/conversions/progressMetrics";
 import type { ConversionDto, ConversionTimelineItem } from "@/src/lib/contracts";
 
+export type ReceiptShareStatus = "idle" | "sharing" | "shared" | "copied";
+
+export function findBankLabelFromTimeline(timeline: ConversionTimelineItem[]) {
+  const bankEvent = [...timeline].reverse().find((event) => event?.kind === "bank");
+
+  if (!bankEvent) return null;
+  if (bankEvent.displayLabel) return bankEvent.displayLabel;
+  if (bankEvent.bankLabel) return bankEvent.bankLabel;
+  if (bankEvent.masked) return `•••• ${bankEvent.masked}`;
+
+  return "Linked bank account";
+}
+
 export type ConversionDetailBannerTone = "success" | "warning" | "error" | "info";
 
 export type ConversionDetailBanner = {
@@ -65,6 +78,7 @@ export type ConversionDetailModelInput = {
   error?: string | null;
   showStartedBanner: boolean;
   showBankLinkedBanner: boolean;
+  receiptShareStatus?: ReceiptShareStatus;
 };
 
 export type ConversionDetailModel = {
@@ -95,7 +109,8 @@ export type ConversionDetailModel = {
     primaryLabel: string;
     secondaryLabel: string;
     tertiaryLabel: string;
-    canShowReceipt: boolean;
+    canShareReceipt: boolean;
+    isSharingReceipt: boolean;
     canLinkBank: boolean;
   };
   flags: {
@@ -186,6 +201,14 @@ function getHeroDescription({
   return "Deem is moving your conversion through the secure processing steps.";
 }
 
+function getShareLabel(receiptShareStatus: ReceiptShareStatus) {
+  if (receiptShareStatus === "sharing") return "Preparing Receipt...";
+  if (receiptShareStatus === "shared") return "Receipt Shared";
+  if (receiptShareStatus === "copied") return "Receipt Copied";
+
+  return "Share Receipt";
+}
+
 function getFailureMessage(conversion: ConversionDto | null | undefined) {
   return (
     conversion?.failureReason ??
@@ -202,6 +225,7 @@ export function createConversionDetailModel({
   error,
   showStartedBanner,
   showBankLinkedBanner,
+  receiptShareStatus = "idle",
 }: ConversionDetailModelInput): ConversionDetailModel {
   const steps = buildProgressSteps(conversion, timeline);
   const mostRecentEvent = timeline.length ? timeline[timeline.length - 1] : null;
@@ -347,10 +371,15 @@ export function createConversionDetailModel({
       updatesTitle: "Timeline",
     },
     actions: {
-      primaryLabel: isComplete ? "View Receipt" : requiresAction ? "Link Bank" : "Refresh",
+      primaryLabel: isComplete
+        ? getShareLabel(receiptShareStatus)
+        : requiresAction
+          ? "Link Bank"
+          : "Refresh",
       secondaryLabel: "Back to Home",
       tertiaryLabel: "Start Another",
-      canShowReceipt: !loading && isComplete,
+      canShareReceipt: !loading && isComplete && receiptShareStatus !== "sharing",
+      isSharingReceipt: receiptShareStatus === "sharing",
       canLinkBank: requiresAction,
     },
     flags: {

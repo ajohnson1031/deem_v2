@@ -17,6 +17,8 @@ const baseHandlers = {
   onRetry: noop,
   onGoToQuote: noop,
   onBack: noop,
+  onViewLinkedCard: noop,
+  onTryDifferentCard: noop,
 };
 
 const meta = {
@@ -143,6 +145,20 @@ export const BalanceFailed: Story = {
       brand: "",
       last4: "",
       loading: false,
+    }),
+    ...baseHandlers,
+  },
+};
+
+export const AlreadyLinked: Story = {
+  args: {
+    model: createAddCardModel({
+      screenState: "alreadyLinked",
+      type: "OPEN_LOOP",
+      brand: "Visa",
+      last4: "1234",
+      loading: false,
+      detectedCard: { brand: "Visa", last4: "1234" },
     }),
     ...baseHandlers,
   },

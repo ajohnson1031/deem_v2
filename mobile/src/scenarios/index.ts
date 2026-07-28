@@ -9,6 +9,5 @@ export * from "./HomeScenario";
 export * from "./ProfileScenario";
 export * from "./QuoteConfirmScenario";
 export * from "./QuoteScenario";
-export * from "./ReceiptScenario";
 export * from "./WalletScenario";
 export * from "./WithdrawScenario";

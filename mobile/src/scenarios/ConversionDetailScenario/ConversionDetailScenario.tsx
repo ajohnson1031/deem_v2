@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, Clock, XCircle } from "lucide-react-native";
+import { Check, ChevronLeft, Clock, Lock, Share, XCircle } from "lucide-react-native";
 import { ActivityIndicator, Pressable, View } from "react-native";
 
 import {
@@ -25,6 +25,8 @@ const secondary = "#64748B";
 const muted = "#94A3B8";
 const border = "#E3E6EB";
 const divider = "#E2E8F0";
+const amber = "#B45309";
+const amberTint = "#FFF7ED";
 
 function bannerBadgeTone(tone: ConversionDetailBanner["tone"]) {
   if (tone === "success") return "success";
@@ -141,23 +143,49 @@ function ProgressMeta({ percent, eta }: { percent: number; eta: string | null })
   );
 }
 
-function InlineLinkBankAction({ onLinkBank }: { onLinkBank: () => void }) {
+function BlockedCard({ onLinkBank, onGoHome }: { onLinkBank: () => void; onGoHome: () => void }) {
   return (
-    <Inline
-      align="center"
-      justify="space-between"
-      gap="sm"
-      style={{ paddingTop: 12, borderTopWidth: 1, borderTopColor: divider }}
+    <Surface
+      variant="elevated"
+      padding="lg"
+      radius="lg"
+      border="none"
+      style={{ borderRadius: 14, alignItems: "center", ...visualTokens.cards.subtleShadow }}
     >
-      <Text variant="label" style={{ color: secondary, fontSize: 11.5, fontWeight: 500, flex: 1 }}>
+      <View
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 16,
+          backgroundColor: amberTint,
+          alignItems: "center",
+          justifyContent: "center",
+          marginBottom: 16,
+        }}
+      >
+        <Lock size={26} strokeWidth={2} color={amber} />
+      </View>
+
+      <Text variant="label" align="center" style={{ fontSize: 17, fontWeight: "800", color: ink }}>
         Link a bank account to continue
       </Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Link Account" onPress={onLinkBank}>
-        <Text variant="label" style={{ color: "#079A94", fontSize: 12, fontWeight: "800" }}>
-          Link Account →
-        </Text>
-      </Pressable>
-    </Inline>
+
+      <Text
+        variant="label"
+        align="center"
+        style={{ fontSize: 13, color: secondary, lineHeight: 19.5, marginTop: 6 }}
+      >
+        This conversion is on hold — your card’s value has been captured, it just needs somewhere to
+        go. Link a bank account and it’ll pick up right where it left off.
+      </Text>
+
+      <Button onPress={onLinkBank} fullWidth style={{ marginTop: 18 }}>
+        Link Account
+      </Button>
+      <Button variant="secondary" onPress={onGoHome} fullWidth style={{ marginTop: 10 }}>
+        Back to Home
+      </Button>
+    </Surface>
   );
 }
 
@@ -379,9 +407,9 @@ function TimelineStep({
         >
           {step.title}
         </Text>
-        {step.subtitle ? (
+        {step.time ? (
           <Text variant="label" style={{ fontSize: 11, color: secondary, marginTop: 2 }}>
-            {step.subtitle}
+            {step.time}
           </Text>
         ) : null}
       </View>
@@ -432,7 +460,7 @@ export function ConversionDetailScenario({
   onGoHome,
   onStartAnother,
   onLinkBank,
-  onViewReceipt,
+  onShareReceipt,
   onContactSupport,
 }: ConversionDetailScenarioProps) {
   function onPrimaryAction() {
@@ -481,9 +509,15 @@ export function ConversionDetailScenario({
 
           <Timeline title={model.sections.updatesTitle} steps={model.steps} isFailed={false} />
 
-          <Button onPress={onViewReceipt}>View Receipt</Button>
-          <Button variant="secondary" onPress={onGoHome}>
-            {model.actions.secondaryLabel}
+          <Button
+            variant="secondary"
+            onPress={onShareReceipt}
+            disabled={!model.actions.canShareReceipt}
+            loading={model.actions.isSharingReceipt}
+            fullWidth
+            leftAccessory={<Share size={16} strokeWidth={2} color={ink} />}
+          >
+            {model.actions.primaryLabel}
           </Button>
         </>
       ) : model.hero ? (
@@ -498,33 +532,37 @@ export function ConversionDetailScenario({
               <DetailHero model={model} />
 
               {model.hero.requiresAction ? (
-                <InlineLinkBankAction onLinkBank={onLinkBank} />
+                <BlockedCard onLinkBank={onLinkBank} onGoHome={onGoHome} />
               ) : (
                 <>
                   <ProgressBar percent={model.hero.percent} />
                   <ProgressMeta percent={model.hero.percent} eta={model.hero.eta} />
                 </>
               )}
+
+              <Timeline
+                title={model.sections.updatesTitle}
+                steps={model.steps}
+                isFailed={model.flags.isFailed}
+              />
+
+              {model.hero.requiresAction ? null : (
+                <>
+                  <Button onPress={onPrimaryAction}>{model.actions.primaryLabel}</Button>
+
+                  <Inline gap="md" wrap>
+                    <Button variant="secondary" onPress={onGoHome} style={{ flexGrow: 1 }}>
+                      {model.actions.secondaryLabel}
+                    </Button>
+
+                    <Button variant="secondary" onPress={onStartAnother} style={{ flexGrow: 1 }}>
+                      {model.actions.tertiaryLabel}
+                    </Button>
+                  </Inline>
+                </>
+              )}
             </>
           )}
-
-          <Timeline
-            title={model.sections.updatesTitle}
-            steps={model.steps}
-            isFailed={model.flags.isFailed}
-          />
-
-          <Button onPress={onPrimaryAction}>{model.actions.primaryLabel}</Button>
-
-          <Inline gap="md" wrap>
-            <Button variant="secondary" onPress={onGoHome} style={{ flexGrow: 1 }}>
-              {model.actions.secondaryLabel}
-            </Button>
-
-            <Button variant="secondary" onPress={onStartAnother} style={{ flexGrow: 1 }}>
-              {model.actions.tertiaryLabel}
-            </Button>
-          </Inline>
         </>
       ) : null}
     </Stack>

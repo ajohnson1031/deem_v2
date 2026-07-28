@@ -11,7 +11,7 @@ It allows users to:
 - convert gift card balances into XRP
 - link a bank account
 - monitor conversion progress
-- view receipts
+- share receipts
 
 The mobile app is built with **Expo Router** and **React Native**.
 
@@ -78,7 +78,7 @@ Typical user flow:
 7. Confirm conversion
 8. Monitor conversion progress
 9. Link bank if required
-10. View receipt
+10. Share receipt
 11. Return home
 
 ---

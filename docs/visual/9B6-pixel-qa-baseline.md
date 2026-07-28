@@ -222,7 +222,7 @@ Use this status vocabulary:
 | ----------- | -------------------------------------- | ------ |
 | Success     | Checkmark success treatment            | TBD    |
 | Amount      | `117.83 XRP` dominant                  | TBD    |
-| CTAs        | View Receipt, Back to Home             | TBD    |
+| CTAs        | Share Receipt, Back to Home            | TBD    |
 | Visual tone | Positive but financial, not cartoonish | TBD    |
 
 ## Receipt checklist

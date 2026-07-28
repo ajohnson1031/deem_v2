@@ -1,15 +1,21 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Alert, View } from "react-native";
 
+import { shareReceiptText } from "@/src/features/conversions";
 import { useConversionTimeline } from "@/src/hooks/useConversionTimeline";
 import { ScrollableScreen } from "@/src/layout";
 import { ConversionDetailScenario } from "@/src/scenarios";
-import { createConversionDetailModel } from "@/src/screens/conversionDetail";
+import {
+  createConversionDetailModel,
+  findBankLabelFromTimeline,
+  type ReceiptShareStatus,
+} from "@/src/screens/conversionDetail";
 import { useAuth } from "@/src/state/auth";
 
 export default function ConversionStatusScreen() {
   const router = useRouter();
+  const [receiptShareStatus, setReceiptShareStatus] = useState<ReceiptShareStatus>("idle");
 
   const params = useLocalSearchParams<{
     id?: string;
@@ -40,21 +46,49 @@ export default function ConversionStatusScreen() {
         error,
         showStartedBanner: params.started === "1",
         showBankLinkedBanner: params.bankLinked === "1",
+        receiptShareStatus,
       }),
-    [conversion, conversionId, error, loading, params.bankLinked, params.started, timeline],
+    [
+      conversion,
+      conversionId,
+      error,
+      loading,
+      params.bankLinked,
+      params.started,
+      receiptShareStatus,
+      timeline,
+    ],
   );
 
   function goHome() {
     router.replace("/(app)");
   }
 
-  function viewReceipt() {
-    router.replace({
-      pathname: "/(app)/receipt/[id]",
-      params: {
-        id: conversion?.id ?? conversionId,
-      },
-    });
+  async function shareReceipt() {
+    if (receiptShareStatus === "sharing") return;
+
+    setReceiptShareStatus("sharing");
+
+    try {
+      const result = await shareReceiptText({
+        conversion,
+        bankLabel: findBankLabelFromTimeline(timeline),
+      });
+
+      if (result.status === "dismissed") {
+        setReceiptShareStatus("idle");
+        return;
+      }
+
+      setReceiptShareStatus(result.status);
+
+      setTimeout(() => {
+        setReceiptShareStatus("idle");
+      }, 2500);
+    } catch (e: any) {
+      setReceiptShareStatus("idle");
+      Alert.alert("Share failed", e?.message ?? "Unable to share receipt.");
+    }
   }
 
   function contactSupport() {
@@ -75,7 +109,7 @@ export default function ConversionStatusScreen() {
               params: { conversionId },
             })
           }
-          onViewReceipt={viewReceipt}
+          onShareReceipt={shareReceipt}
           onContactSupport={contactSupport}
         />
       </ScrollableScreen>

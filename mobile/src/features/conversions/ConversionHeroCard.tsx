@@ -4,9 +4,9 @@ import { PrimaryButton, SectionCard } from "@/src/components/ui";
 import type { ConversionDto } from "@/src/lib/contracts";
 import { formatUsd, prettifyStatus } from "@/src/lib/format";
 
+import type { ProgressTone } from "./progressMetrics";
 import { getRetryRecoveryCopy } from "./retryRecovery";
 import { StatusVisual } from "./StatusVisual";
-import type { ProgressTone } from "./progressMetrics";
 
 function getVisualTone(tone: ProgressTone) {
   if (tone === "good") return "good";
@@ -159,7 +159,7 @@ export function ConversionHeroCard({
       ) : null}
 
       {canViewReceipt ? (
-        <PrimaryButton label="View receipt" onPress={onViewReceipt} style={{ marginTop: 12 }} />
+        <PrimaryButton label="Share receipt" onPress={onViewReceipt} style={{ marginTop: 12 }} />
       ) : null}
 
       <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>

@@ -8,7 +8,14 @@ export type AddCardType = "OPEN_LOOP" | "STORE";
 // during that simulated scan / the real balance check, not a fabricated
 // random failure.
 export type AddCardScreenState =
-  "scan" | "scanning" | "detected" | "scanFailed" | "manual" | "balanceReady" | "balanceFailed";
+  | "scan"
+  | "scanning"
+  | "detected"
+  | "scanFailed"
+  | "manual"
+  | "balanceReady"
+  | "balanceFailed"
+  | "alreadyLinked";
 
 export type AddCardTypeOption = {
   value: AddCardType;
@@ -80,6 +87,10 @@ export type AddCardModel = {
     title: string;
     body: string;
   };
+  alreadyLinked: {
+    title: string;
+    body: string;
+  };
 
   actions: {
     primaryLabel: string;
@@ -121,8 +132,15 @@ function getPrimaryLabel(screenState: AddCardScreenState, loading: boolean) {
   if (screenState === "manual") return "Continue";
   if (screenState === "balanceReady") return "Continue to Quote";
   if (screenState === "balanceFailed") return "Try Again";
+  if (screenState === "alreadyLinked") return "View Card";
 
   return "Continue";
+}
+
+function getSecondaryLabel(screenState: AddCardScreenState) {
+  if (screenState === "alreadyLinked") return "Try Different Card";
+
+  return "Enter Manually";
 }
 
 export function createAddCardModel({
@@ -144,10 +162,17 @@ export function createAddCardModel({
     screenState === "manual" ? canSubmitManual : screenState === "scanning" ? true : !loading;
 
   const showSecondary =
-    screenState === "scan" || screenState === "scanFailed" || screenState === "balanceFailed";
+    screenState === "scan" ||
+    screenState === "scanFailed" ||
+    screenState === "balanceFailed" ||
+    screenState === "alreadyLinked";
+
+  const linkedCardLabel = formatMaskedLabel(
+    detectedCard ?? (hasBrand && hasValidLast4 ? { brand, last4: cleanedLast4 } : null),
+  );
 
   return {
-    title: "Add Card",
+    title: "Add a Card",
     screenState,
     loading,
 
@@ -213,12 +238,18 @@ export function createAddCardModel({
         errorMessage ??
         "The balance couldn’t be confirmed. Double-check the details, or try a different card.",
     },
+    alreadyLinked: {
+      title: "This card is already added",
+      body: linkedCardLabel
+        ? `${linkedCardLabel} is already in My Cards.`
+        : "This card is already in My Cards.",
+    },
 
     actions: {
       primaryLabel: getPrimaryLabel(screenState, loading),
       canSubmitPrimary,
       showSecondary,
-      secondaryLabel: "Enter Manually",
+      secondaryLabel: getSecondaryLabel(screenState),
     },
 
     validation: {

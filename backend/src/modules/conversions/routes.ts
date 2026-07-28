@@ -157,7 +157,36 @@ export const conversionRoutes: FastifyPluginAsync = async (app) => {
       data.bankAccount = { connect: { id: body.bankAccountId } };
     }
 
-    const conversion = await prisma.conversion.create({ data });
+    let conversion;
+
+    try {
+      conversion = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+        const created = await tx.conversion.create({ data });
+
+        // Decrement is guarded (balanceCents >= amount) rather than trusting
+        // the quote-time check, since balance could've moved between the
+        // quote and this confirmation — an affected count of 0 means
+        // someone else spent it first.
+        const decremented = await tx.giftCard.updateMany({
+          where: { id: quote.giftCardId, balanceCents: { gte: amount } },
+          data: { balanceCents: { decrement: amount } },
+        });
+
+        if (decremented.count !== 1) {
+          throw Object.assign(new Error("Insufficient gift card balance at confirmation time"), {
+            code: "INSUFFICIENT_BALANCE",
+          });
+        }
+
+        return created;
+      });
+    } catch (e: any) {
+      if (e?.code === "INSUFFICIENT_BALANCE") {
+        return reply.code(409).send({ error: "INSUFFICIENT_BALANCE" });
+      }
+
+      throw e;
+    }
 
     await addConversionEvent(prisma, conversion.id, "STATUS_CHANGED", {
       from: null,

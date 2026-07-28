@@ -1,5 +1,9 @@
 import { apiFetch } from "@/src/lib/api";
-import type { GiftCardBalanceResponse, GiftCardCreateResponse } from "@/src/lib/contracts";
+import type {
+  GiftCardBalanceResponse,
+  GiftCardCreateResponse,
+  GiftCardListResponse,
+} from "@/src/lib/contracts";
 
 export type CreateGiftCardInput = {
   token: string;
@@ -11,6 +15,15 @@ export type CreateGiftCardInput = {
 };
 
 export type CheckGiftCardBalanceInput = {
+  token: string;
+  giftCardId: string;
+};
+
+export type ListGiftCardsInput = {
+  token: string;
+};
+
+export type RemoveGiftCardInput = {
   token: string;
   giftCardId: string;
 };
@@ -28,5 +41,19 @@ export async function checkGiftCardBalance({ token, giftCardId }: CheckGiftCardB
     method: "POST",
     token,
     body: {},
+  });
+}
+
+export async function listGiftCards({ token }: ListGiftCardsInput) {
+  return apiFetch<GiftCardListResponse>("/gift-cards", {
+    method: "GET",
+    token,
+  });
+}
+
+export async function removeGiftCard({ token, giftCardId }: RemoveGiftCardInput) {
+  return apiFetch<void>(`/gift-cards/${giftCardId}`, {
+    method: "DELETE",
+    token,
   });
 }

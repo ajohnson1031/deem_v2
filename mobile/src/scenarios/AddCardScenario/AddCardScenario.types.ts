@@ -14,4 +14,6 @@ export type AddCardScenarioProps = {
   onRetry: () => void;
   onGoToQuote: () => void;
   onBack: () => void;
+  onViewLinkedCard: () => void;
+  onTryDifferentCard: () => void;
 };
