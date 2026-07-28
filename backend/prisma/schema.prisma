@@ -60,20 +60,28 @@ model User {
 }
 
 model GiftCard {
-  id        String         @id
-  userId    String
-  type      GiftCardType
-  brand     String?
-  last4     String?
-  tokenRef  String?        // reference to tokenized PAN/CVV in provider vault
-  status    GiftCardStatus @default(ACTIVE)
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  id               String         @id
+  userId           String
+  type             GiftCardType
+  brand            String?
+  last4            String?
+  tokenRef         String?        // reference to tokenized PAN/CVV in provider vault
+  status           GiftCardStatus @default(ACTIVE)
+  balanceCents     Int?           // null until the first balance check; decremented as the card is converted
+  balanceCheckedAt DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
   user      User           @relation(fields: [userId], references: [id])
   quotes    Quote[]
   conversions Conversion[]
   balanceChecks GiftCardBalanceCheck[]
+
+  // A partial unique index on (userId, brand, last4) — active cards only,
+  // both fields non-null — is added by hand in the
+  // add_giftcard_balance_and_dedupe migration. Not expressible as a Prisma
+  // @@unique (which can't be conditioned on nullability/status), so it
+  // won't show up here; see that migration.sql for the actual constraint.
 }
 
 model BankAccount {

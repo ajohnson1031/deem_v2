@@ -25,6 +25,7 @@ export type QuoteConfirmModelInput = {
   giftCardId: string;
   amountUsd: string;
   amountCents: number;
+  maxAmountCents?: number | null;
   quote: QuoteResponse | null;
   quoteError?: {
     title: string;
@@ -36,6 +37,12 @@ export type QuoteConfirmModelInput = {
   loadingQuote: boolean;
   loadingConvert: boolean;
   showBankLinkedBanner: boolean;
+};
+
+export type QuoteConfirmPercentOption = {
+  label: string;
+  cents: number;
+  selected: boolean;
 };
 
 export type QuoteConfirmModel = {
@@ -58,6 +65,7 @@ export type QuoteConfirmModel = {
     helperText: string;
     minLabel: string;
     maxLabel: string;
+    percentOptions: QuoteConfirmPercentOption[];
   };
   quoteDetailsTitle: string;
   rows: QuoteConfirmSummaryRow[];
@@ -133,6 +141,26 @@ function formatXrp(value: number | null) {
   })} XRP`;
 }
 
+const PERCENT_STEPS = [
+  { label: "25%", fraction: 0.25 },
+  { label: "50%", fraction: 0.5 },
+  { label: "75%", fraction: 0.75 },
+  { label: "Max", fraction: 1 },
+];
+
+function buildPercentOptions(
+  maxAmountCents: number | null | undefined,
+  amountCents: number,
+): QuoteConfirmPercentOption[] {
+  if (!maxAmountCents || maxAmountCents <= 0) return [];
+
+  return PERCENT_STEPS.map((step) => {
+    const cents = step.fraction === 1 ? maxAmountCents : Math.round(maxAmountCents * step.fraction);
+
+    return { label: step.label, cents, selected: cents === amountCents };
+  });
+}
+
 function quoteRateLabel(quote: QuoteResponse | null, amountCents: number) {
   const xrpAmount = quoteNumber(quote, "xrpAmount");
 
@@ -145,6 +173,7 @@ export function createQuoteConfirmModel({
   giftCardId,
   amountUsd,
   amountCents,
+  maxAmountCents,
   quote,
   quoteError,
   banks,
@@ -200,6 +229,7 @@ export function createQuoteConfirmModel({
       helperText: "Confirm the card value to convert.",
       minLabel: `Min ${formatUsdFromCents(QUOTE_MIN_CENTS)}`,
       maxLabel: `Max ${formatUsdFromCents(QUOTE_MAX_CENTS)}`,
+      percentOptions: buildPercentOptions(maxAmountCents, amountCents),
     },
     quoteDetailsTitle: "Quote Details",
     rows: [

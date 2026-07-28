@@ -34,7 +34,10 @@ const ssotContracts = [
   {
     label: "Cards SSOT",
     files: ["src/screens/cards/cards.model.ts", "src/scenarios/CardsScenario/CardsScenario.tsx"],
-    required: ["My Cards", "Visa", "Amazon", "Target", "Best Buy", "Convert"],
+    // Brand names are no longer hardcoded here — cards.model.ts derives them
+    // from real gift-card API data at runtime, so only the brandKey mapping
+    // logic (lowercase comparisons) and static copy remain as literal tokens.
+    required: ["My Cards", "visa", "amazon", "target", "best-buy", "Convert"],
     forbidden: ["Saved Cards"],
   },
   {
@@ -87,7 +90,7 @@ const ssotContracts = [
       "src/screens/addCard/addCard.model.ts",
       "src/scenarios/AddCardScenario/AddCardScenario.tsx",
     ],
-    required: ["Add Card", "Scan Card", "Enter Manually", "Available Balance"],
+    required: ["Add a Card", "Scan Card", "Enter Manually", "Available Balance", "already added"],
     forbidden: ["Saved Cards", "Manual Entry", "reticle", "1/2", "< Back"],
   },
   {

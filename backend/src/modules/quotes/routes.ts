@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
 import { newId } from "../../lib/ids.js";
 import { getUsageCents } from "../../lib/usage.js";
+import { checkBalanceSufficiency } from "../giftcards/logic.js";
 import { LIMITS } from "../../policy/limits.js";
 
 function formatUsdFromCents(cents: number) {
@@ -48,11 +49,22 @@ export const quoteRoutes: FastifyPluginAsync = async (app) => {
         id: true,
         brand: true,
         last4: true,
+        balanceCents: true,
       },
     });
 
     if (!gc) {
       return reply.code(404).send({ error: "GIFT_CARD_NOT_FOUND" });
+    }
+
+    const sufficiency = checkBalanceSufficiency(gc.balanceCents, requestedAmountCents);
+
+    if (!sufficiency.ok) {
+      return reply.code(409).send({
+        error: sufficiency.reason,
+        balanceCents: gc.balanceCents,
+        requestedCents: requestedAmountCents,
+      });
     }
 
     const user = await prisma.user.findUnique({

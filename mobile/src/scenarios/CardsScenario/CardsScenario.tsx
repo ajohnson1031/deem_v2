@@ -1,15 +1,14 @@
-import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, View, useWindowDimensions } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowLeftRight,
-  ChevronRight,
-  CreditCard,
-  Ellipsis,
-  Plus,
-  Wallet,
-  X,
-} from "lucide-react-native";
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+  type NativeSyntheticEvent,
+  type NativeScrollEvent,
+} from "react-native";
+import { ChevronRight, CreditCard, Plus, Trash2, X } from "lucide-react-native";
 
 import { Button, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
@@ -24,23 +23,40 @@ const ink = "#0F172A";
 const muted = "#94A3B8";
 const secondary = "#64748B";
 const border = "#E3E6EB";
-const surface = "#FFFFFF";
 const cardSurface = "#F6F7FA";
 const teal = "#14B8A6";
-const success = "#22C55E";
-const warning = "#F59E0B";
 const error = "#EF4444";
 const visaBlue = "#174FD6";
 const visaDeep = "#0B2F7A";
 const targetRed = "#EF4444";
 const targetDeep = "#8B0E18";
 
-type CardsRenderState = "empty" | "populated" | "active" | "expired";
+type CardsRenderState = "empty" | "populated";
+
+const CARDS_PER_PAGE = 3;
+const STACK_CARD_HEIGHT = 220;
+const STACK_CARD_PEEK = 74;
+
+const stackCardPalette: Record<CardBrandKey, { base: string; glow: string }> = {
+  visa: { base: visaBlue, glow: visaDeep },
+  amazon: { base: "#1F2937", glow: "#0F172A" },
+  target: { base: targetRed, glow: targetDeep },
+  "best-buy": { base: "#1C1C1C", glow: "#050505" },
+  generic: { base: "#334155", glow: "#1E293B" },
+};
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const pages: T[][] = [];
+
+  for (let i = 0; i < items.length; i += size) {
+    pages.push(items.slice(i, i + size));
+  }
+
+  return pages;
+}
 
 type CardsMetrics = {
   contentWidth: number;
-  cardHeight: number;
-  heroHeight: number;
   addCardHeight: number;
   scale: number;
 };
@@ -56,26 +72,13 @@ function useCardsMetrics(): CardsMetrics {
 
   return {
     contentWidth,
-    cardHeight: Math.round(140 * scale),
-    heroHeight: Math.round(180 * scale),
     addCardHeight: Math.round(80 * scale),
     scale,
   };
 }
 
-function getCardsRenderState({
-  selectedCard,
-  active,
-  hasCards,
-}: {
-  selectedCard: CardInventoryItem | null;
-  active: boolean;
-  hasCards: boolean;
-}): CardsRenderState {
-  if (!hasCards) return "empty";
-  if (active && selectedCard?.canConvert === false) return "expired";
-  if (active) return "active";
-  return "populated";
+function getCardsRenderState({ hasCards }: { hasCards: boolean }): CardsRenderState {
+  return hasCards ? "populated" : "empty";
 }
 
 function cardShadow() {
@@ -84,10 +87,12 @@ function cardShadow() {
 
 function BrandLogo({
   brand,
+  brandName,
   dark = false,
   compact = false,
 }: {
   brand: CardBrandKey;
+  brandName?: string;
   dark?: boolean;
   compact?: boolean;
 }) {
@@ -189,21 +194,9 @@ function BrandLogo({
     );
   }
 
-  return (
-    <Stack gap="none">
-      <Text
-        variant="headingMedium"
-        style={{
-          color: dark ? "#FFFFFF" : "#0F2F86",
-          fontSize: compact ? 20 : 26,
-          lineHeight: compact ? 20 : 25,
-          fontWeight: "900",
-          letterSpacing: -1.15,
-        }}
-      >
-        BEST
-      </Text>
-      <Inline align="center" gap="xs" style={{ marginTop: -3 }}>
+  if (brand === "best-buy") {
+    return (
+      <Stack gap="none">
         <Text
           variant="headingMedium"
           style={{
@@ -214,169 +207,70 @@ function BrandLogo({
             letterSpacing: -1.15,
           }}
         >
-          BUY
+          BEST
         </Text>
-        <View
-          style={{
-            width: compact ? 18 : 24,
-            height: compact ? 11 : 15,
-            backgroundColor: "#FFF200",
-            transform: [{ rotate: "5deg" }],
-          }}
-        />
-      </Inline>
-    </Stack>
-  );
+        <Inline align="center" gap="xs" style={{ marginTop: -3 }}>
+          <Text
+            variant="headingMedium"
+            style={{
+              color: dark ? "#FFFFFF" : "#0F2F86",
+              fontSize: compact ? 20 : 26,
+              lineHeight: compact ? 20 : 25,
+              fontWeight: "900",
+              letterSpacing: -1.15,
+            }}
+          >
+            BUY
+          </Text>
+          <View
+            style={{
+              width: compact ? 18 : 24,
+              height: compact ? 11 : 15,
+              backgroundColor: "#FFF200",
+              transform: [{ rotate: "5deg" }],
+            }}
+          />
+        </Inline>
+      </Stack>
+    );
+  }
+
+  return <GenericBrandMark brandName={brandName} dark={dark} compact={compact} />;
 }
 
-function CardFace({
-  card,
-  height,
-  active = false,
-  onPress,
+function GenericBrandMark({
+  brandName,
+  dark,
+  compact,
 }: {
-  card: CardInventoryItem;
-  height: number;
-  active?: boolean;
-  onPress?: () => void;
+  brandName?: string;
+  dark?: boolean;
+  compact?: boolean;
 }) {
-  const expiredHero = card.brandKey === "best-buy" && !card.canConvert && active;
-  const darkCard = card.brandKey !== "amazon" && !expiredHero;
-  const backgroundColor =
-    card.brandKey === "amazon" || expiredHero
-      ? "#FFFFFF"
-      : card.brandKey === "target"
-        ? targetRed
-        : visaBlue;
-
-  const secondaryColor = darkCard ? "rgba(255,255,255,0.78)" : "#111827";
-  const primaryColor = darkCard ? "#FFFFFF" : "#000000";
+  const size = compact ? 32 : 44;
 
   return (
-    <Pressable
-      accessibilityRole={onPress ? "button" : undefined}
-      accessibilityLabel={`${card.networkLabel} ending in ${card.last4}`}
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        height,
-        borderRadius: 12,
-        overflow: "hidden",
-        backgroundColor,
-        opacity: pressed ? 0.86 : 1,
-        borderWidth: darkCard ? 0 : 1,
-        borderColor: border,
-        ...cardShadow(),
-      })}
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: dark ? "rgba(255,255,255,0.16)" : ink,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
     >
-      {darkCard ? (
-        <>
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              inset: 0,
-              backgroundColor: card.brandKey === "target" ? targetDeep : visaDeep,
-              opacity: 0.55,
-            }}
-          />
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              right: -70,
-              top: -70,
-              width: 230,
-              height: 230,
-              borderRadius: 115,
-              backgroundColor: "rgba(37,99,235,0.32)",
-            }}
-          />
-        </>
-      ) : null}
-
-      <View style={{ position: "absolute", left: 18, top: active ? 28 : 18 }}>
-        <BrandLogo brand={card.brandKey} dark={darkCard} compact={!active} />
-      </View>
-
-      <Stack
-        gap="none"
-        style={{ position: "absolute", right: 16, top: active ? 28 : 18, alignItems: "flex-end" }}
-      >
-        <Text
-          variant="title"
-          align="right"
-          style={{
-            color: primaryColor,
-            fontSize: active ? 30 : 22,
-            lineHeight: active ? 35 : 27,
-            fontWeight: "500",
-            letterSpacing: -0.2,
-          }}
-        >
-          {expiredHero ? "$82.50" : card.balanceLabel}
-        </Text>
-        <Text
-          variant="bodySmall"
-          align="right"
-          style={{
-            color: secondaryColor,
-            fontSize: active ? 16 : 12,
-            lineHeight: active ? 20 : 15,
-            fontWeight: "500",
-          }}
-        >
-          Balance
-        </Text>
-      </Stack>
-
       <Text
-        variant="title"
+        variant="headingMedium"
         style={{
-          position: "absolute",
-          left: 18,
-          bottom: active ? 52 : 22,
-          color: primaryColor,
-          fontSize: active ? 22 : 17,
-          lineHeight: active ? 27 : 22,
-          fontWeight: "500",
-          letterSpacing: 1.4,
+          color: "#FFFFFF",
+          fontSize: compact ? 14 : 18,
+          fontWeight: "800",
         }}
       >
-        •••• {expiredHero ? "1234" : card.last4}
+        {(brandName ?? "").trim().charAt(0).toUpperCase() || "?"}
       </Text>
-
-      {!active ? (
-        <ChevronRight
-          size={22}
-          strokeWidth={2}
-          color={darkCard ? "#FFFFFF" : ink}
-          style={{ position: "absolute", right: 12, bottom: 24 }}
-        />
-      ) : null}
-
-      {expiredHero ? (
-        <View
-          style={{
-            position: "absolute",
-            right: 28,
-            bottom: 18,
-            paddingHorizontal: 16,
-            height: 35,
-            borderRadius: 999,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "rgba(239,68,68,0.1)",
-            borderWidth: 1,
-            borderColor: "rgba(239,68,68,0.5)",
-          }}
-        >
-          <Text variant="label" style={{ color: error, fontSize: 14, fontWeight: "700" }}>
-            Expired
-          </Text>
-        </View>
-      ) : null}
-    </Pressable>
+    </View>
   );
 }
 
@@ -477,7 +371,7 @@ function EmptyCardsView({ metrics, onAdd }: { metrics: CardsMetrics; onAdd: () =
     <Stack gap="md">
       <View
         style={{
-          height: metrics.cardHeight,
+          height: 140,
           borderRadius: 12,
           borderWidth: 2,
           borderStyle: "dashed",
@@ -500,30 +394,355 @@ function EmptyCardsView({ metrics, onAdd }: { metrics: CardsMetrics; onAdd: () =
   );
 }
 
-function PopulatedCardsView({
+function CardsExplainerCard() {
+  return (
+    <View style={{ borderRadius: 18, padding: 18, backgroundColor: "#0F2A3D" }}>
+      <Text variant="label" style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "800" }}>
+        Turn gift cards into cash
+      </Text>
+      <Text
+        variant="bodySmall"
+        style={{ color: "rgba(255,255,255,0.75)", fontSize: 12.5, marginTop: 4, lineHeight: 17 }}
+      >
+        Scan a card to check its balance, then convert it to XRP and cash out.
+      </Text>
+    </View>
+  );
+}
+
+function PaginationDots({ count, activeIndex }: { count: number; activeIndex: number }) {
+  if (count <= 1) return null;
+
+  return (
+    <Inline align="center" justify="center" gap="xs">
+      {Array.from({ length: count }).map((_, index) => (
+        <View
+          key={index}
+          style={{
+            width: index === activeIndex ? 16 : 6,
+            height: 6,
+            borderRadius: 3,
+            backgroundColor: index === activeIndex ? teal : border,
+          }}
+        />
+      ))}
+    </Inline>
+  );
+}
+
+function StackDetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <Inline align="center" justify="space-between" style={{ paddingVertical: 7 }}>
+      <Text variant="bodySmall" style={{ color: "rgba(255,255,255,0.65)", fontSize: 12 }}>
+        {label}
+      </Text>
+      <Text
+        variant="label"
+        align="right"
+        style={{ color: "#FFFFFF", fontSize: 12.5, fontWeight: "700" }}
+      >
+        {value}
+      </Text>
+    </Inline>
+  );
+}
+
+function StackCard({
+  card,
+  marginTop,
+  isActive,
+  onToggle,
+  onConvert,
+  onRemove,
+}: {
+  card: CardInventoryItem;
+  marginTop: number;
+  isActive: boolean;
+  onToggle: () => void;
+  onConvert: () => void;
+  onRemove: () => void;
+}) {
+  const palette = stackCardPalette[card.brandKey];
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${card.networkLabel} ending in ${card.last4}`}
+      onPress={onToggle}
+      style={({ pressed }) => ({
+        marginTop,
+        zIndex: isActive ? 5 : 1,
+        opacity: pressed ? 0.94 : 1,
+      })}
+    >
+      <View
+        style={{
+          borderRadius: 18,
+          padding: 18,
+          minHeight: STACK_CARD_HEIGHT,
+          backgroundColor: palette.base,
+          justifyContent: "space-between",
+          overflow: "hidden",
+          ...cardShadow(),
+        }}
+      >
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            right: -60,
+            top: -60,
+            width: 200,
+            height: 200,
+            borderRadius: 100,
+            backgroundColor: palette.glow,
+            opacity: 0.45,
+          }}
+        />
+
+        <Inline align="center" justify="space-between">
+          <BrandLogo brand={card.brandKey} brandName={card.brand} dark compact />
+          <Text
+            style={{
+              color: "rgba(255,255,255,0.85)",
+              fontSize: 12,
+              letterSpacing: 1.2,
+              fontWeight: "600",
+            }}
+          >
+            •••• {card.last4}
+          </Text>
+        </Inline>
+
+        <Inline align="flex-end" justify="space-between" style={{ marginTop: 14 }}>
+          <Stack gap="none">
+            <Text
+              style={{
+                fontSize: 9.5,
+                color: "rgba(255,255,255,0.65)",
+                fontWeight: "700",
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+              }}
+            >
+              Balance
+            </Text>
+            <Text
+              variant="title"
+              style={{
+                fontSize: 24,
+                lineHeight: 28,
+                fontWeight: "800",
+                color: "#FFFFFF",
+                marginTop: 2,
+                opacity: card.canConvert ? 1 : 0.5,
+              }}
+            >
+              {card.balanceLabel}
+            </Text>
+          </Stack>
+          {card.brandKey === "visa" ? (
+            <View style={{ width: 30, height: 22, borderRadius: 5, backgroundColor: "#E4C989" }} />
+          ) : null}
+        </Inline>
+
+        {isActive ? (
+          <View style={{ marginTop: 18 }}>
+            <View
+              style={{ borderTopWidth: 1, borderColor: "rgba(255,255,255,0.2)", marginBottom: 14 }}
+            />
+            <StackDetailRow label="Card Type" value="Gift Card" />
+            <StackDetailRow label="Added" value={card.addedLabel} />
+            <StackDetailRow label="Status" value={card.statusLabel} />
+            <Inline gap="sm" style={{ marginTop: 14 }}>
+              {card.canConvert ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Convert Balance"
+                  onPress={onConvert}
+                  style={({ pressed }) => ({
+                    flex: 1,
+                    borderRadius: 11,
+                    paddingVertical: 11,
+                    alignItems: "center",
+                    backgroundColor: "rgba(255,255,255,0.95)",
+                    opacity: pressed ? 0.82 : 1,
+                  })}
+                >
+                  <Text style={{ fontSize: 12.5, fontWeight: "800", color: ink }}>Convert</Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Remove card"
+                onPress={onRemove}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  borderRadius: 11,
+                  paddingVertical: 11,
+                  alignItems: "center",
+                  backgroundColor: "rgba(239,68,68,0.22)",
+                  borderWidth: 1,
+                  borderColor: "rgba(239,68,68,0.5)",
+                  opacity: pressed ? 0.82 : 1,
+                })}
+              >
+                <Text style={{ fontSize: 12.5, fontWeight: "800", color: "#FFFFFF" }}>
+                  {card.canConvert ? "Remove" : "Remove Card"}
+                </Text>
+              </Pressable>
+            </Inline>
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+function StackPage({
+  cards,
+  activeCardId,
+  onToggle,
+  onConvert,
+  onRemove,
+}: {
+  cards: CardInventoryItem[];
+  activeCardId: string | null;
+  onToggle: (card: CardInventoryItem) => void;
+  onConvert: (card: CardInventoryItem) => void;
+  onRemove: (card: CardInventoryItem) => void;
+}) {
+  return (
+    <Stack gap="none">
+      {cards.map((card, index) => {
+        const isActive = card.id === activeCardId;
+        const prevIsActive = index > 0 && cards[index - 1].id === activeCardId;
+        const marginTop =
+          index === 0 ? 0 : prevIsActive ? 18 : -(STACK_CARD_HEIGHT - STACK_CARD_PEEK);
+
+        return (
+          <StackCard
+            key={card.id}
+            card={card}
+            marginTop={marginTop}
+            isActive={isActive}
+            onToggle={() => onToggle(card)}
+            onConvert={() => onConvert(card)}
+            onRemove={() => onRemove(card)}
+          />
+        );
+      })}
+      <View style={{ height: 64 }} />
+    </Stack>
+  );
+}
+
+function CardStack({
   cards,
   metrics,
-  onAdd,
-  onSelect,
+  activeCardId,
+  onToggle,
+  onConvert,
+  onRemove,
 }: {
   cards: CardInventoryItem[];
   metrics: CardsMetrics;
-  onAdd: () => void;
-  onSelect: (card: CardInventoryItem) => void;
+  activeCardId: string | null;
+  onToggle: (card: CardInventoryItem) => void;
+  onConvert: (card: CardInventoryItem) => void;
+  onRemove: (card: CardInventoryItem) => void;
+}) {
+  const scrollRef = useRef<ScrollView>(null);
+  const [page, setPage] = useState(0);
+  const pages = useMemo(() => chunk(cards, CARDS_PER_PAGE), [cards]);
+
+  const activePageIndex = useMemo(() => {
+    if (!activeCardId) return -1;
+    return pages.findIndex((pageCards) => pageCards.some((card) => card.id === activeCardId));
+  }, [pages, activeCardId]);
+
+  // A deep-linked/expanded card may live on a page the user hasn't swiped
+  // to yet — snap the stack to that page whenever it changes.
+  useEffect(() => {
+    if (activePageIndex < 0 || activePageIndex === page) return;
+    setPage(activePageIndex);
+    scrollRef.current?.scrollTo({ x: activePageIndex * metrics.contentWidth, animated: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePageIndex, metrics.contentWidth]);
+
+  function onMomentumScrollEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const nextPage = Math.round(event.nativeEvent.contentOffset.x / metrics.contentWidth);
+    setPage(clamp(nextPage, 0, pages.length - 1));
+  }
+
+  if (pages.length <= 1) {
+    return (
+      <StackPage
+        cards={cards}
+        activeCardId={activeCardId}
+        onToggle={onToggle}
+        onConvert={onConvert}
+        onRemove={onRemove}
+      />
+    );
+  }
+
+  return (
+    <Stack gap="sm">
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={onMomentumScrollEnd}
+        style={{ width: metrics.contentWidth }}
+      >
+        {pages.map((pageCards, pageIndex) => (
+          <View key={pageIndex} style={{ width: metrics.contentWidth }}>
+            <StackPage
+              cards={pageCards}
+              activeCardId={activeCardId}
+              onToggle={onToggle}
+              onConvert={onConvert}
+              onRemove={onRemove}
+            />
+          </View>
+        ))}
+      </ScrollView>
+      <PaginationDots count={pages.length} activeIndex={page} />
+      <Text variant="bodySmall" align="center" style={{ color: muted, fontSize: 10.5 }}>
+        Swipe, or use the dots, to see more cards
+      </Text>
+    </Stack>
+  );
+}
+
+function PopulatedCardsView({
+  cards,
+  metrics,
+  activeCardId,
+  onToggle,
+  onConvert,
+  onRemove,
+}: {
+  cards: CardInventoryItem[];
+  metrics: CardsMetrics;
+  activeCardId: string | null;
+  onToggle: (card: CardInventoryItem) => void;
+  onConvert: (card: CardInventoryItem) => void;
+  onRemove: (card: CardInventoryItem) => void;
 }) {
   return (
     <Stack gap="md">
-      <Stack gap="sm">
-        {cards.map((card) => (
-          <CardFace
-            key={card.id}
-            card={card}
-            height={metrics.cardHeight}
-            onPress={() => onSelect(card)}
-          />
-        ))}
-      </Stack>
-      <AddCardRow height={metrics.addCardHeight} onPress={onAdd} />
+      <CardsExplainerCard />
+      <CardStack
+        cards={cards}
+        metrics={metrics}
+        activeCardId={activeCardId}
+        onToggle={onToggle}
+        onConvert={onConvert}
+        onRemove={onRemove}
+      />
     </Stack>
   );
 }
@@ -559,310 +778,115 @@ function CircleHeaderButton({
   );
 }
 
-const activeActivityRows = [
-  {
-    id: "completed-1",
-    title: "Visa Gift Card",
-    status: "Completed",
-    time: "Today, 9:41 AM",
-    amount: "+102.4 XRP",
-    tone: success,
-  },
-  {
-    id: "processing",
-    title: "Visa Gift Card",
-    status: "Processing",
-    time: "Today, 9:32 AM",
-    amount: "+41.2 XRP",
-    tone: warning,
-  },
-  {
-    id: "completed-2",
-    title: "Visa Gift Card",
-    status: "Completed",
-    time: "Yesterday, 11:03 PM",
-    amount: "+31.6 XRP",
-    tone: success,
-  },
-];
-
-function MiniLogoTile() {
-  return (
-    <View
-      style={{
-        width: 41,
-        height: 41,
-        borderRadius: 6,
-        backgroundColor: "#F8FAFC",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <BrandLogo brand="visa" compact />
-    </View>
-  );
-}
-
-function ActivitySection() {
-  return (
-    <Stack gap="sm">
-      <Inline align="center" justify="space-between">
-        <Text
-          variant="label"
-          style={{ color: ink, fontSize: 14, fontWeight: "800", letterSpacing: 0.28 }}
-        >
-          Recent Activity
-        </Text>
-        <Text
-          variant="label"
-          style={{ color: teal, fontSize: 14, fontWeight: "800", letterSpacing: 0.28 }}
-        >
-          View All
-        </Text>
-      </Inline>
-      <Surface
-        variant="elevated"
-        padding="sm"
-        radius="lg"
-        border="default"
-        style={{ backgroundColor: surface, borderColor: border, borderRadius: 10 }}
-      >
-        <Stack gap="none">
-          {activeActivityRows.map((row, index) => (
-            <Inline
-              key={row.id}
-              align="center"
-              justify="space-between"
-              gap="sm"
-              style={{
-                paddingVertical: 10,
-                borderBottomWidth: index === activeActivityRows.length - 1 ? 0 : 1,
-                borderBottomColor: "rgba(226,232,240,0.9)",
-              }}
-            >
-              <Inline align="center" gap="sm" style={{ flex: 1, minWidth: 0 }}>
-                <MiniLogoTile />
-                <Stack gap="none" style={{ flex: 1, minWidth: 0 }}>
-                  <Text variant="label" style={{ color: ink, fontSize: 13, fontWeight: "800" }}>
-                    {row.title}
-                  </Text>
-                  <Text
-                    variant="label"
-                    style={{ color: row.tone, fontSize: 12, fontWeight: "800" }}
-                  >
-                    {row.status}
-                  </Text>
-                  <Text
-                    variant="bodySmall"
-                    style={{ color: secondary, fontSize: 11, fontWeight: "600" }}
-                  >
-                    {row.time}
-                  </Text>
-                </Stack>
-              </Inline>
-              <Text
-                variant="label"
-                align="right"
-                style={{ color: teal, fontSize: 13, fontWeight: "900" }}
-              >
-                {row.amount}
-              </Text>
-            </Inline>
-          ))}
-        </Stack>
-      </Surface>
-    </Stack>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <Inline align="center" justify="space-between">
-      <Text variant="label" style={{ color: ink, fontSize: 14, fontWeight: "800" }}>
-        {label}
-      </Text>
-      <Text variant="label" align="right" style={{ color: ink, fontSize: 14, fontWeight: "800" }}>
-        {value}
-      </Text>
-    </Inline>
-  );
-}
-
-function CardDetails({ card }: { card: CardInventoryItem }) {
-  const brand = card.brandKey === "best-buy" ? "Visa" : card.brand;
-
+function RemoveCardConfirm({
+  card,
+  onCancel,
+  onConfirm,
+}: {
+  card: CardInventoryItem;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
   return (
     <Surface
       variant="elevated"
-      padding="md"
+      padding="lg"
       radius="lg"
-      border="default"
-      style={{ backgroundColor: surface, borderColor: border, borderRadius: 10 }}
+      border="none"
+      style={{ borderRadius: 14, alignItems: "center", ...visualTokens.cards.subtleShadow }}
     >
-      <Stack gap="lg">
-        <Text variant="title" style={{ color: ink, fontSize: 18, fontWeight: "800" }}>
-          Card Details
-        </Text>
-        <Stack gap="md">
-          <DetailRow
-            label="Card Number"
-            value={`•••• ${card.brandKey === "best-buy" ? "3456" : card.last4}`}
-          />
-          <DetailRow label="Brand" value={brand} />
-          <DetailRow label="Added" value={card.addedLabel} />
-          <DetailRow label="Expiry" value={card.expiryLabel} />
-        </Stack>
-      </Stack>
+      <View
+        style={{
+          width: 52,
+          height: 52,
+          borderRadius: 26,
+          backgroundColor: "#FEF2F2",
+          alignItems: "center",
+          justifyContent: "center",
+          marginBottom: 14,
+        }}
+      >
+        <Trash2 size={24} strokeWidth={2} color={error} />
+      </View>
+
+      <Text
+        variant="label"
+        align="center"
+        style={{ fontSize: 15, fontWeight: "800", color: ink, marginBottom: 6 }}
+      >
+        Remove this card?
+      </Text>
+      <Text
+        variant="bodySmall"
+        align="center"
+        style={{ color: secondary, fontSize: 11.5, lineHeight: 17, maxWidth: 260 }}
+      >
+        {card.brand} •••• {card.last4} will be removed from My Cards. Past conversions stay in your
+        Activity history.
+      </Text>
+
+      <Button variant="danger" onPress={onConfirm} fullWidth style={{ marginTop: 18 }}>
+        Remove Card
+      </Button>
+      <Button variant="secondary" onPress={onCancel} fullWidth style={{ marginTop: 10 }}>
+        Cancel
+      </Button>
     </Surface>
   );
 }
 
-function ActiveCardsHeader({ onClose }: { onClose: () => void }) {
-  return (
-    <Inline align="center" justify="space-between">
-      <CircleHeaderButton label="Close card details" onPress={onClose}>
-        <X size={21} strokeWidth={2.1} color={ink} />
-      </CircleHeaderButton>
-      <CircleHeaderButton label="More card actions" onPress={() => undefined}>
-        <Ellipsis size={22} strokeWidth={2.1} color={ink} />
-      </CircleHeaderButton>
-    </Inline>
-  );
-}
-
-function ActiveCardView({
-  card,
-  metrics,
-  onClose,
-  onConvert,
-}: {
-  card: CardInventoryItem;
-  metrics: CardsMetrics;
-  onClose: () => void;
-  onConvert: () => void;
-}) {
-  return (
-    <Stack gap="md">
-      <ActiveCardsHeader onClose={onClose} />
-      <CardFace card={card} height={metrics.heroHeight} active />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Convert Balance"
-        onPress={onConvert}
-        style={({ pressed }) => ({
-          height: 50,
-          borderRadius: 10,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: teal,
-          opacity: pressed ? 0.82 : 1,
-        })}
-      >
-        <Inline align="center" gap="sm">
-          <Text variant="label" style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "800" }}>
-            Convert Balance
-          </Text>
-          <ArrowLeftRight size={17} strokeWidth={2.1} color="#FFFFFF" />
-        </Inline>
-      </Pressable>
-      <ActivitySection />
-      <CardDetails card={card} />
-    </Stack>
-  );
-}
-
-function ExpiredCardView({
-  card,
-  metrics,
-  onClose,
-}: {
-  card: CardInventoryItem;
-  metrics: CardsMetrics;
-  onClose: () => void;
-}) {
-  return (
-    <Stack gap="md">
-      <ActiveCardsHeader onClose={onClose} />
-      <CardFace card={card} height={metrics.heroHeight} active />
-      <View
-        style={{
-          minHeight: 84,
-          borderRadius: 10,
-          paddingHorizontal: 34,
-          justifyContent: "center",
-          backgroundColor: "rgba(239,68,68,0.1)",
-          borderWidth: 1,
-          borderColor: "rgba(239,68,68,0.5)",
-        }}
-      >
-        <Text
-          variant="label"
-          style={{ color: "#000000", fontSize: 15, fontWeight: "800", lineHeight: 25 }}
-        >
-          This card has expired and has a{"\n"}zero balance.
-        </Text>
-      </View>
-      <View
-        style={{
-          minHeight: 80,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: border,
-          backgroundColor: cardSurface,
-          paddingHorizontal: 22,
-          justifyContent: "center",
-        }}
-      >
-        <Inline align="center" gap="lg">
-          <Wallet size={26} strokeWidth={1.9} color={ink} />
-          <Stack gap="xs">
-            <Text variant="label" style={{ color: ink, fontSize: 16, fontWeight: "800" }}>
-              Convert Balance
-            </Text>
-            <Text variant="bodySmall" style={{ color: muted, fontSize: 13, fontWeight: "700" }}>
-              Unavailable
-            </Text>
-          </Stack>
-        </Inline>
-      </View>
-      <CardDetails card={card} />
-    </Stack>
-  );
-}
-
-export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps) {
+export function CardsScenario({
+  model,
+  initialOpenCardId,
+  onAction,
+  onRefresh,
+}: CardsScenarioProps) {
   const metrics = useCardsMetrics();
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const [isActive, setIsActive] = useState(false);
+  const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [cardPendingRemoval, setCardPendingRemoval] = useState<CardInventoryItem | null>(null);
+  const [openedDeepLinkId, setOpenedDeepLinkId] = useState<string | null>(null);
 
-  const selectedCard = useMemo(
-    () => model.inventory.find((card) => card.id === selectedCardId) ?? model.inventory[0] ?? null,
-    [model.inventory, selectedCardId],
-  );
+  // Cards load asynchronously, so the deep-linked card may not be in
+  // model.inventory on the first render — expand it as soon as it shows up,
+  // once, so the user isn't bounced back to the collapsed stack on a later
+  // refresh.
+  useEffect(() => {
+    if (!initialOpenCardId || initialOpenCardId === openedDeepLinkId) return;
+    if (!model.inventory.some((card) => card.id === initialOpenCardId)) return;
 
-  const renderState = getCardsRenderState({
-    selectedCard,
-    active: isActive,
-    hasCards: model.state.hasCards,
-  });
+    setOpenedDeepLinkId(initialOpenCardId);
+    setActiveCardId(initialOpenCardId);
+  }, [initialOpenCardId, model.inventory, openedDeepLinkId]);
 
-  const showCardsPageHeader =
-    model.state.loading ||
-    Boolean(model.state.error) ||
-    renderState === "empty" ||
-    renderState === "populated";
-
-  function openCard(card: CardInventoryItem) {
-    setSelectedCardId(card.id);
-    setIsActive(true);
-  }
-
-  function closeCard() {
-    setIsActive(false);
-  }
+  const renderState = getCardsRenderState({ hasCards: model.state.hasCards });
+  const showCardsPageHeader = !cardPendingRemoval;
 
   function addCard() {
     onAction("addCard");
+  }
+
+  function toggleCard(card: CardInventoryItem) {
+    setActiveCardId((current) => (current === card.id ? null : card.id));
+  }
+
+  function convertCard(card: CardInventoryItem) {
+    onAction("convertCard", card);
+  }
+
+  function startRemoveCard(card: CardInventoryItem) {
+    setCardPendingRemoval(card);
+  }
+
+  function cancelRemoveCard() {
+    setCardPendingRemoval(null);
+  }
+
+  function confirmRemoveCard() {
+    if (!cardPendingRemoval) return;
+
+    onAction("removeCard", cardPendingRemoval);
+    if (activeCardId === cardPendingRemoval.id) setActiveCardId(null);
+    setCardPendingRemoval(null);
   }
 
   return (
@@ -909,23 +933,29 @@ export function CardsScenario({ model, onAction, onRefresh }: CardsScenarioProps
             Loading cards…
           </Text>
         </Surface>
+      ) : cardPendingRemoval ? (
+        <Stack gap="md">
+          <Inline align="center">
+            <CircleHeaderButton label="Cancel remove" onPress={cancelRemoveCard}>
+              <X size={21} strokeWidth={2.1} color={ink} />
+            </CircleHeaderButton>
+          </Inline>
+          <RemoveCardConfirm
+            card={cardPendingRemoval}
+            onCancel={cancelRemoveCard}
+            onConfirm={confirmRemoveCard}
+          />
+        </Stack>
       ) : renderState === "empty" ? (
         <EmptyCardsView metrics={metrics} onAdd={addCard} />
-      ) : renderState === "expired" && selectedCard ? (
-        <ExpiredCardView card={selectedCard} metrics={metrics} onClose={closeCard} />
-      ) : renderState === "active" && selectedCard ? (
-        <ActiveCardView
-          card={selectedCard}
-          metrics={metrics}
-          onClose={closeCard}
-          onConvert={() => onAction("convertCard", selectedCard)}
-        />
       ) : (
         <PopulatedCardsView
           cards={model.inventory}
           metrics={metrics}
-          onAdd={addCard}
-          onSelect={openCard}
+          activeCardId={activeCardId}
+          onToggle={toggleCard}
+          onConvert={convertCard}
+          onRemove={startRemoveCard}
         />
       )}
 

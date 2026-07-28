@@ -18,10 +18,10 @@ describe("Cards model Figma 84:65 source contract", () => {
     expect(source).toContain("best-buy");
   });
 
-  it("keeps empty, active, and expired state copy available to Cards", () => {
+  it("keeps empty and fully-converted state copy available to Cards", () => {
     expect(source).toContain("No Gift Cards in Wallet");
-    expect(source).toContain("Expired");
-    expect(source).toContain("$0.00");
+    expect(source).toContain("Fully converted");
+    expect(source).toContain("No expiration");
   });
 
   it("keeps Add Card and Convert copy available without depending on exact property names", () => {

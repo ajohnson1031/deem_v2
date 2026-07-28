@@ -17,6 +17,9 @@ const tealTint = "#E6FAF8";
 const error = "#EF4444";
 const errorTint = "#FEF2F2";
 const errorBorder = "#FECACA";
+const amber = "#B45309";
+const amberTint = "#FFF7ED";
+const amberBorder = "#FDE68A";
 
 function ScreenHeader({ title, onBack }: { title: string; onBack: () => void }) {
   return (
@@ -317,15 +320,25 @@ function BalanceHero({
   );
 }
 
-function ErrorBanner({ title, body }: { title: string; body: string }) {
+function ErrorBanner({
+  title,
+  body,
+  tone = "error",
+}: {
+  title: string;
+  body: string;
+  tone?: "error" | "info";
+}) {
+  const isInfo = tone === "info";
+
   return (
     <Inline
       align="flex-start"
       gap="sm"
       style={{
-        backgroundColor: errorTint,
+        backgroundColor: isInfo ? amberTint : errorTint,
         borderWidth: 1,
-        borderColor: errorBorder,
+        borderColor: isInfo ? amberBorder : errorBorder,
         borderRadius: 12,
         padding: 14,
       }}
@@ -333,11 +346,18 @@ function ErrorBanner({ title, body }: { title: string; body: string }) {
       <AlertCircle
         size={18}
         strokeWidth={2}
-        color={error}
+        color={isInfo ? amber : error}
         style={{ flexShrink: 0, marginTop: 1 }}
       />
       <Stack gap="xs" style={{ flex: 1 }}>
-        <Text variant="label" style={{ color: "#B91C1C", fontSize: 12.5, fontWeight: "700" }}>
+        <Text
+          variant="label"
+          style={{
+            color: isInfo ? amber : "#B91C1C",
+            fontSize: 12.5,
+            fontWeight: "700",
+          }}
+        >
           {title}
         </Text>
         <Text variant="bodySmall" style={{ color: "#92400E", fontSize: 11.5, lineHeight: 16 }}>
@@ -383,6 +403,8 @@ export function AddCardScenario({
   onRetry,
   onGoToQuote,
   onBack,
+  onViewLinkedCard,
+  onTryDifferentCard,
 }: AddCardScenarioProps) {
   const brandField = model.manual.fields.find((field) => field.key === "brand");
   const last4Field = model.manual.fields.find((field) => field.key === "last4");
@@ -521,6 +543,27 @@ export function AddCardScenario({
               {model.actions.primaryLabel}
             </Button>
             <Button variant="info" onPress={onEnterManually} style={{ flex: 1 }}>
+              {model.actions.secondaryLabel}
+            </Button>
+          </Inline>
+        </>
+      ) : model.screenState === "alreadyLinked" ? (
+        <>
+          <ErrorBanner
+            tone="info"
+            title={model.alreadyLinked.title}
+            body={model.alreadyLinked.body}
+          />
+
+          <Inline gap="sm">
+            <Button
+              onPress={onViewLinkedCard}
+              disabled={!model.actions.canSubmitPrimary}
+              style={{ flex: 1 }}
+            >
+              {model.actions.primaryLabel}
+            </Button>
+            <Button variant="info" onPress={onTryDifferentCard} style={{ flex: 1 }}>
               {model.actions.secondaryLabel}
             </Button>
           </Inline>

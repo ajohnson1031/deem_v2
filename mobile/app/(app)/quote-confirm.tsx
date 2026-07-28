@@ -37,6 +37,7 @@ export default function QuoteConfirmScreen() {
   const params = useLocalSearchParams<{
     giftCardId?: string;
     prefillCents?: string;
+    maxCents?: string;
     refreshBanks?: string;
     bankLinked?: string;
   }>();
@@ -45,6 +46,7 @@ export default function QuoteConfirmScreen() {
 
   const giftCardId = params.giftCardId ?? "";
   const prefillCents = params.prefillCents ? parseInt(params.prefillCents, 10) : 0;
+  const maxAmountCents = params.maxCents ? parseInt(params.maxCents, 10) : null;
 
   const [amountUsd, setAmountUsd] = useState(
     prefillCents ? usdStringFromCents(prefillCents) : "25.00",
@@ -168,6 +170,7 @@ export default function QuoteConfirmScreen() {
         giftCardId,
         amountUsd,
         amountCents,
+        maxAmountCents,
         quote,
         quoteError,
         banks,
@@ -185,6 +188,7 @@ export default function QuoteConfirmScreen() {
       giftCardId,
       loadingConvert,
       loadingQuote,
+      maxAmountCents,
       params.bankLinked,
       quote,
       quoteError,

@@ -62,4 +62,46 @@ describe("createQuoteConfirmModel", () => {
     expect(model.actions.backDisabled).toBe(true);
     expect(model.banners.map((banner) => banner.title)).toEqual(["Bank linked", "KYC required"]);
   });
+
+  it("omits percent options when no max amount is known", () => {
+    const model = createQuoteConfirmModel({
+      giftCardId: "gift-card-123",
+      amountUsd: "75.00",
+      amountCents: 7500,
+      quote: null,
+      quoteError: null,
+      banks: [],
+      selectedBankId: null,
+      banksLoading: false,
+      loadingQuote: false,
+      loadingConvert: false,
+      showBankLinkedBanner: false,
+    });
+
+    expect(model.amount.percentOptions).toEqual([]);
+  });
+
+  it("computes 25/50/75/Max percent options against the card's real balance", () => {
+    const model = createQuoteConfirmModel({
+      giftCardId: "gift-card-123",
+      amountUsd: "82.50",
+      amountCents: 8250,
+      maxAmountCents: 8250,
+      quote: null,
+      quoteError: null,
+      banks: [],
+      selectedBankId: null,
+      banksLoading: false,
+      loadingQuote: false,
+      loadingConvert: false,
+      showBankLinkedBanner: false,
+    });
+
+    expect(model.amount.percentOptions).toEqual([
+      { label: "25%", cents: 2063, selected: false },
+      { label: "50%", cents: 4125, selected: false },
+      { label: "75%", cents: 6188, selected: false },
+      { label: "Max", cents: 8250, selected: true },
+    ]);
+  });
 });

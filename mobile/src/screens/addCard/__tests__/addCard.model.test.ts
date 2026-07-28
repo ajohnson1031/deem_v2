@@ -12,7 +12,7 @@ describe("createAddCardModel", () => {
       loading: false,
     });
 
-    expect(model.title).toBe("Add Card");
+    expect(model.title).toBe("Add a Card");
     expect(model.scan.title).toBe("Scan your card");
     expect(model.scan.body).toBe("We’ll find the balance and card details automatically.");
     expect(model.actions.primaryLabel).toBe("Scan Card");
@@ -200,5 +200,33 @@ describe("createAddCardModel", () => {
 
     expect(scanFailed.actions.primaryLabel).toBe("Retrying…");
     expect(balanceFailed.actions.primaryLabel).toBe("Retrying…");
+  });
+
+  it("creates the alreadyLinked-state contract with View Card and Try Different Card actions", () => {
+    const fromScan = createAddCardModel({
+      screenState: "alreadyLinked",
+      type: "OPEN_LOOP",
+      brand: "",
+      last4: "",
+      loading: false,
+      detectedCard: { brand: "Visa", last4: "4242" },
+    });
+
+    expect(fromScan.alreadyLinked.title).toBe("This card is already added");
+    expect(fromScan.alreadyLinked.body).toBe("Visa •••• 4242 is already in My Cards.");
+    expect(fromScan.actions.primaryLabel).toBe("View Card");
+    expect(fromScan.actions.secondaryLabel).toBe("Try Different Card");
+    expect(fromScan.actions.showSecondary).toBe(true);
+    expect(fromScan.actions.canSubmitPrimary).toBe(true);
+
+    const fromManual = createAddCardModel({
+      screenState: "alreadyLinked",
+      type: "STORE",
+      brand: "Amazon",
+      last4: "5678",
+      loading: false,
+    });
+
+    expect(fromManual.alreadyLinked.body).toBe("Amazon •••• 5678 is already in My Cards.");
   });
 });

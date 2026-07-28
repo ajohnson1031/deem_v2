@@ -22,6 +22,16 @@ const SCAN_BRAND = "Visa";
 const SCAN_LAST4 = "4242";
 const SCAN_TYPE: AddCardType = "OPEN_LOOP";
 
+function duplicateGiftCardId(e: unknown): string | null {
+  const err = e as { status?: number; payload?: { error?: string; giftCardId?: string } };
+
+  if (err?.status === 409 && err.payload?.error === "GIFT_CARD_DUPLICATE") {
+    return err.payload?.giftCardId ?? null;
+  }
+
+  return null;
+}
+
 export default function AddCardScreen() {
   const router = useRouter();
   const { token } = useAuth();
@@ -35,6 +45,7 @@ export default function AddCardScreen() {
   const [giftCardId, setGiftCardId] = useState<string | null>(null);
   const [balanceCents, setBalanceCents] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [linkedCardId, setLinkedCardId] = useState<string | null>(null);
 
   const model = useMemo(
     () =>
@@ -103,6 +114,15 @@ export default function AddCardScreen() {
       setDetectedCard({ brand: SCAN_BRAND, last4: SCAN_LAST4 });
       setScreenState("detected");
     } catch (e: unknown) {
+      const duplicateId = duplicateGiftCardId(e);
+
+      if (duplicateId) {
+        setDetectedCard({ brand: SCAN_BRAND, last4: SCAN_LAST4 });
+        setLinkedCardId(duplicateId);
+        setScreenState("alreadyLinked");
+        return;
+      }
+
       const copy = getAppErrorCopy(e, "Unable to scan card");
       setErrorMessage(copy.message);
       setScreenState("scanFailed");
@@ -148,6 +168,15 @@ export default function AddCardScreen() {
       setDetectedCard({ brand: brand.trim(), last4: normalizeLast4(last4) });
       await checkBalance(id);
     } catch (e: unknown) {
+      const duplicateId = duplicateGiftCardId(e);
+
+      if (duplicateId) {
+        setDetectedCard({ brand: brand.trim(), last4: normalizeLast4(last4) });
+        setLinkedCardId(duplicateId);
+        setScreenState("alreadyLinked");
+        return;
+      }
+
       const copy = getAppErrorCopy(e, "Unable to add card");
       setErrorMessage(copy.message);
       setScreenState("balanceFailed");
@@ -199,6 +228,25 @@ export default function AddCardScreen() {
     });
   }
 
+  function onViewLinkedCard() {
+    if (!linkedCardId) return;
+
+    router.replace({
+      pathname: "/(app)/cards",
+      params: { openCardId: linkedCardId },
+    });
+  }
+
+  function onTryDifferentCard() {
+    setErrorMessage(null);
+    setLinkedCardId(null);
+    setDetectedCard(null);
+    setBrand("");
+    setLast4("");
+    setGiftCardId(null);
+    setScreenState("scan");
+  }
+
   return (
     <ScrollableScreen>
       <AddCardScenario
@@ -213,6 +261,8 @@ export default function AddCardScreen() {
         onRetry={onRetry}
         onGoToQuote={onGoToQuote}
         onBack={() => router.back()}
+        onViewLinkedCard={onViewLinkedCard}
+        onTryDifferentCard={onTryDifferentCard}
       />
     </ScrollableScreen>
   );

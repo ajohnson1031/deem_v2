@@ -1,6 +1,8 @@
-export type CardsActionKey = "addCard" | "convertCard";
+import type { GiftCardDto } from "@/src/lib/contracts";
 
-export type CardBrandKey = "visa" | "amazon" | "target" | "best-buy";
+export type CardsActionKey = "addCard" | "convertCard" | "removeCard";
+
+export type CardBrandKey = "visa" | "amazon" | "target" | "best-buy" | "generic";
 
 export type CardInventoryItem = {
   id: string;
@@ -8,12 +10,14 @@ export type CardInventoryItem = {
   brandKey: CardBrandKey;
   last4: string;
   networkLabel: string;
+  balanceCents: number;
   balanceLabel: string;
   balanceCaption: string;
   statusLabel: string;
   statusHelper?: string;
   convertActionLabel?: string;
   convertActionDisabled: boolean;
+  removeActionLabel: string;
   tone: "neutral" | "good" | "warn" | "bad";
   canConvert: boolean;
   addedLabel: string;
@@ -21,10 +25,10 @@ export type CardInventoryItem = {
 };
 
 export type CardsModelInput = {
+  giftCards?: GiftCardDto[];
   loading?: boolean;
   refreshing?: boolean;
   error?: string | null;
-  showEmpty?: boolean;
 };
 
 export type CardsModel = {
@@ -47,84 +51,73 @@ export type CardsModel = {
   };
 };
 
-function createInventory(refreshing: boolean): CardInventoryItem[] {
+function brandKeyFromBrand(brand?: string | null): CardBrandKey {
+  const normalized = (brand ?? "").trim().toLowerCase();
+
+  if (normalized === "visa") return "visa";
+  if (normalized === "amazon") return "amazon";
+  if (normalized === "target") return "target";
+  if (normalized === "best buy" || normalized === "best-buy") return "best-buy";
+
+  return "generic";
+}
+
+function formatUsd(cents: number) {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
+function formatAddedLabel(createdAt?: string) {
+  if (!createdAt) return "—";
+
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+}
+
+function createInventory(giftCards: GiftCardDto[], refreshing: boolean): CardInventoryItem[] {
   const convertActionLabel = refreshing ? "Updating..." : "Convert";
 
-  return [
-    {
-      id: "visa-1234",
-      brand: "Visa",
-      brandKey: "visa",
-      last4: "1234",
-      networkLabel: "Visa Gift Card",
-      balanceLabel: "$82.50",
+  return giftCards.map((card) => {
+    const balanceCents = card.balanceCents ?? 0;
+    const hasBalance = balanceCents > 0;
+    const brand = card.brand ?? "Gift Card";
+
+    return {
+      id: card.id,
+      brand,
+      brandKey: brandKeyFromBrand(card.brand),
+      last4: card.last4 ?? "0000",
+      networkLabel: `${brand} Gift Card`,
+      balanceCents,
+      balanceLabel: formatUsd(balanceCents),
       balanceCaption: "Balance",
-      statusLabel: refreshing ? "Checking balance" : "Ready to convert",
-      tone: refreshing ? "neutral" : "good",
-      canConvert: true,
-      convertActionLabel,
-      convertActionDisabled: refreshing,
-      addedLabel: "May 12, 2023",
-      expiryLabel: "May 12, 2024",
-    },
-    {
-      id: "amazon-5678",
-      brand: "Amazon",
-      brandKey: "amazon",
-      last4: "5678",
-      networkLabel: "Amazon Gift Card",
-      balanceLabel: "$41.00",
-      balanceCaption: "Balance",
-      statusLabel: refreshing ? "Checking balance" : "Ready to convert",
-      tone: refreshing ? "neutral" : "good",
-      canConvert: true,
-      convertActionLabel,
-      convertActionDisabled: refreshing,
-      addedLabel: "May 12, 2023",
-      expiryLabel: "May 12, 2024",
-    },
-    {
-      id: "target-9012",
-      brand: "Target",
-      brandKey: "target",
-      last4: "9012",
-      networkLabel: "Target Gift Card",
-      balanceLabel: "$25.00",
-      balanceCaption: "Balance",
-      statusLabel: refreshing ? "Checking balance" : "Ready to convert",
-      tone: refreshing ? "neutral" : "good",
-      canConvert: true,
-      convertActionLabel,
-      convertActionDisabled: refreshing,
-      addedLabel: "May 12, 2023",
-      expiryLabel: "May 12, 2024",
-    },
-    {
-      id: "best-buy-3456",
-      brand: "Best Buy",
-      brandKey: "best-buy",
-      last4: "3456",
-      networkLabel: "Best Buy Gift Card",
-      balanceLabel: "$0.00",
-      balanceCaption: "Balance",
-      statusLabel: "Expired",
-      statusHelper: "This card has expired and has a zero balance.",
-      tone: "bad",
-      canConvert: false,
-      convertActionDisabled: true,
-      addedLabel: "May 12, 2023",
-      expiryLabel: "May 12, 2024",
-    },
-  ];
+      statusLabel: !hasBalance
+        ? "Fully converted"
+        : refreshing
+          ? "Checking balance"
+          : "Ready to convert",
+      statusHelper: !hasBalance
+        ? "This card has been fully converted and has a zero balance."
+        : undefined,
+      tone: !hasBalance ? "bad" : refreshing ? "neutral" : "good",
+      canConvert: hasBalance,
+      convertActionLabel: hasBalance ? convertActionLabel : undefined,
+      convertActionDisabled: refreshing || !hasBalance,
+      removeActionLabel: "Remove Card",
+      addedLabel: formatAddedLabel(card.createdAt),
+      expiryLabel: "No expiration",
+    };
+  });
 }
 
 export function createCardsModel({
+  giftCards = [],
   loading = false,
   refreshing = false,
   error = null,
-  showEmpty = false,
 }: CardsModelInput = {}): CardsModel {
-  const inventory = showEmpty ? [] : createInventory(refreshing);
+  const inventory = createInventory(giftCards, refreshing);
 
   return {
     figmaSsotNode: "84:65",
