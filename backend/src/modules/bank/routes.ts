@@ -25,7 +25,7 @@ const MOCK_INSTITUTIONS = [
   { provider: "Capital One", last4: "2468" },
 ];
 
-function bankDisplay(provider: string, last4: string | null | undefined) {
+export function bankDisplay(provider: string, last4: string | null | undefined) {
   const masked = last4 ? `•••• ${last4}` : null;
   const displayLabel = last4 ? `${provider} ${masked}` : `${provider} bank`;
   return { displayLabel, masked };

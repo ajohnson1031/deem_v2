@@ -111,6 +111,7 @@ export type ActivityBankAccountDto = {
 export type ActivityItem = {
   id?: string;
   conversionId?: string;
+  kind?: "conversion" | "withdrawal";
   type?: string;
   status?: string;
   displayStatus?: string;
@@ -203,6 +204,42 @@ export type ConversionDto = {
   // can consume it once the backend adds it, without assuming it's present now.
   giftCard?: ActivityGiftCardDto | null;
   bankAccount?: ActivityBankAccountDto | null;
+};
+
+export type WithdrawalDto = {
+  id: string;
+  status: string;
+
+  displayStatus: string;
+  displaySubtitle?: string | null;
+  processingPercent?: number | null;
+  percentComplete?: number | null;
+  currentStage?: string | null;
+  estimatedCompletionMinutes?: number | null;
+  isTerminal?: boolean;
+
+  createdAt?: string;
+  updatedAt?: string;
+
+  xrpAmount: number;
+  fees?: Money;
+  netAmount?: Money;
+
+  // Withdrawals always resolve their own bank account server-side and
+  // compute a displayLabel/masked pair for it (unlike ActivityItem's sparser
+  // bankAccount, which doesn't carry those) — so this uses the richer
+  // BankAccountDto shape instead.
+  bankAccount?: BankAccountDto | null;
+  failureReason?: string | null;
+};
+
+export type WithdrawalResponse = {
+  withdrawal: WithdrawalDto;
+  timeline: ConversionTimelineItem[];
+};
+
+export type WithdrawalListResponse = {
+  items: WithdrawalDto[];
 };
 
 export type ConversionTimelineResponse = {

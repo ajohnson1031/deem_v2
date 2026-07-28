@@ -1,4 +1,4 @@
-import { Clock } from "lucide-react-native";
+import { Clock, Landmark } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 
 import { Button, Inline, Stack, Surface, Text } from "@/src/design";
@@ -16,6 +16,7 @@ const divider = "#E2E8F0";
 const surfaceTint = "#F8FAFC";
 const border = "#E3E6EB";
 const green = "#16A34A";
+const red = "#EF4444";
 
 function FilterTab({
   filter,
@@ -73,7 +74,9 @@ function FilterRow({
 
 function getActivityAmount(item: ActivityItem) {
   if (typeof item.xrpAmount === "number") {
-    const prefix = item.xrpAmount > 0 ? "+" : "";
+    // Withdrawals always read as outgoing, regardless of the (positive)
+    // stored amount — conversions keep their existing sign-of-value prefix.
+    const prefix = item.kind === "withdrawal" ? "-" : item.xrpAmount > 0 ? "+" : "";
 
     return `${prefix}${item.xrpAmount.toLocaleString(undefined, {
       maximumFractionDigits: 6,
@@ -87,9 +90,28 @@ function getAmountColor(item: ActivityItem) {
   const status = `${item.displayStatus ?? ""}`.toLowerCase();
 
   if (status === "failed") return muted;
+  if (item.kind === "withdrawal") return red;
   if (status === "completed") return green;
 
   return ink;
+}
+
+function BankMark({ size }: { size: number }) {
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 10,
+        backgroundColor: ink,
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+      }}
+    >
+      <Landmark size={Math.round(size * 0.45)} strokeWidth={2} color="#FFFFFF" />
+    </View>
+  );
 }
 
 function ActivityRow({
@@ -118,7 +140,11 @@ function ActivityRow({
           borderBottomColor: divider,
         }}
       >
-        <ProviderMark brand={item.giftCard?.brand} size={40} />
+        {item.kind === "withdrawal" ? (
+          <BankMark size={40} />
+        ) : (
+          <ProviderMark brand={item.giftCard?.brand} size={40} />
+        )}
 
         <Stack gap="xxs" style={{ flex: 1, minWidth: 0 }}>
           <Text
@@ -126,9 +152,11 @@ function ActivityRow({
             numberOfLines={1}
             style={{ color: ink, fontSize: 13.5, fontWeight: "700" }}
           >
-            Conversion
+            {item.title}
           </Text>
-          <MaskedNumberRow last4={item.giftCard?.last4} />
+          <MaskedNumberRow
+            last4={item.kind === "withdrawal" ? item.bankAccount?.last4 : item.giftCard?.last4}
+          />
         </Stack>
 
         <Stack gap="xxs" style={{ alignItems: "flex-end", flexShrink: 0 }}>

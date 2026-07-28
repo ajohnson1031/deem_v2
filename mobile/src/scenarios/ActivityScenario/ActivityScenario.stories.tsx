@@ -53,6 +53,17 @@ const activity: ActivityItem[] = [
     xrpAmount: 0,
     updatedAt: "Yesterday 10:06 AM",
   },
+  {
+    id: "activity-5",
+    kind: "withdrawal",
+    bankAccount: { provider: "Chase", last4: "4321" },
+    status: "COMPLETED",
+    displayStatus: "Completed",
+    displaySubtitle: "Withdrawal submitted",
+    isTerminal: true,
+    xrpAmount: 50,
+    updatedAt: "Yesterday 10:11 PM",
+  },
 ];
 
 const meta = {

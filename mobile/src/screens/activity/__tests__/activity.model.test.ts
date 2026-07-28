@@ -223,4 +223,20 @@ describe("createActivityModel", () => {
     expect(filteredToNothing.state.totalCount).toBe(3);
     expect(filteredToNothing.state.visibleCount).toBe(0);
   });
+
+  it("titles withdrawal rows distinctly from conversion rows", () => {
+    const model = createActivityModel({
+      activity: [
+        { id: "conv-1", kind: "conversion", status: "COMPLETED", isTerminal: true },
+        { id: "wd-1", kind: "withdrawal", status: "COMPLETED", isTerminal: true },
+      ],
+      selectedFilter: "all",
+      loading: false,
+      refreshing: false,
+      error: null,
+    });
+
+    expect(model.visibleActivity.find((item) => item.id === "conv-1")?.title).toBe("Conversion");
+    expect(model.visibleActivity.find((item) => item.id === "wd-1")?.title).toBe("Withdrawal");
+  });
 });

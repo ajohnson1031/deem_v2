@@ -8,6 +8,7 @@ export const APP_ROUTES = {
   profile: "/(app)/profile",
   wallet: "/(app)/wallet",
   withdraw: "/(app)/withdraw",
+  confirmWithdrawal: "/(app)/confirm-withdrawal",
   linkAccount: "/(app)/bank/link",
   addCard: "/(app)/add-card",
   confirmConversion: "/(app)/confirm-conversion",
@@ -23,11 +24,19 @@ export const DYNAMIC_ROUTES = {
   adminConversionDetail: "/(app)/admin/conversions/[id]",
   adminConversionEvents: "/(app)/admin/conversions/[id]/events",
   bankAccountDetail: "/(app)/bank/[id]",
+  withdrawalDetail: "/(app)/withdrawals/[id]",
 } as const satisfies Record<DynamicRouteName, string>;
 
 export function getConversionRoute(id: string) {
   return {
     pathname: DYNAMIC_ROUTES.conversionDetail,
+    params: { id },
+  } as const;
+}
+
+export function getWithdrawalRoute(id: string) {
+  return {
+    pathname: DYNAMIC_ROUTES.withdrawalDetail,
     params: { id },
   } as const;
 }

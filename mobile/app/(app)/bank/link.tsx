@@ -22,6 +22,7 @@ export default function LinkBankScreen() {
     returnToQuote?: string;
     giftCardId?: string;
     amountCents?: string;
+    returnToWithdraw?: string;
   }>();
 
   const { token } = useAuth();
@@ -152,6 +153,12 @@ export default function LinkBankScreen() {
           bankLinked: "1",
         },
       });
+
+      return;
+    }
+
+    if (params.returnToWithdraw === "1") {
+      router.replace({ pathname: "/(app)/withdraw", params: { bankLinked: "1" } });
 
       return;
     }

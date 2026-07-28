@@ -1,4 +1,4 @@
-import type { BalanceResponse } from "@/src/lib/contracts";
+import type { BalanceResponse, BankAccountDto } from "@/src/lib/contracts";
 
 export type WithdrawShortcutKey = "25" | "50" | "75" | "max";
 
@@ -8,15 +8,13 @@ export type WithdrawShortcut = {
   selected: boolean;
 };
 
-export type WithdrawRow = {
-  label: string;
-  value: string;
-};
-
 export type WithdrawModelInput = {
   balance: BalanceResponse | null;
-  amountUsd: string;
+  rate: number | null;
+  xrpAmount: string;
   selectedShortcut?: WithdrawShortcutKey | null;
+  bankAccounts: BankAccountDto[];
+  selectedBankAccountId?: string | null;
   loading: boolean;
   error?: string | null;
 };
@@ -28,13 +26,11 @@ export type WithdrawModel = {
     label: string;
     xrpValue: string;
     usdValue: string;
-    helper: string;
   };
   amount: {
-    label: string;
     value: string;
-    placeholder: string;
-    helper: string;
+    hint: string;
+    usdEstimateLabel: string;
     validationMessage: string | null;
   };
   shortcuts: WithdrawShortcut[];
@@ -43,15 +39,10 @@ export type WithdrawModel = {
     label: string;
     helper: string;
     statusLabel: string;
-  };
-  estimate: {
-    title: string;
-    helper: string;
-    rows: WithdrawRow[];
-  };
+    tappable: boolean;
+  } | null;
   actions: {
     reviewLabel: string;
-    backLabel: string;
     canReview: boolean;
     disabledReason: string | null;
   };
@@ -59,25 +50,24 @@ export type WithdrawModel = {
     loading: boolean;
     error?: string | null;
   };
+  selectedXrpAmount: number;
+  selectedBankAccountId: string | null;
 };
 
-function normalizeXrp(balance: BalanceResponse | null) {
+function normalizeXrp(balance: BalanceResponse | null): number {
   const wallet = balance?.wallet ?? null;
 
-  if (!wallet) return 145.28;
-
+  if (!wallet) return 0;
   if (typeof wallet.xrp === "number") return wallet.xrp;
 
   if (typeof wallet.xrp === "string") {
     const parsed = Number(wallet.xrp);
-    return Number.isFinite(parsed) ? parsed : 145.28;
+    return Number.isFinite(parsed) ? parsed : 0;
   }
 
-  if (typeof wallet.xrpDrops === "number") {
-    return wallet.xrpDrops / 1_000_000;
-  }
+  if (typeof wallet.xrpDrops === "number") return wallet.xrpDrops / 1_000_000;
 
-  return 145.28;
+  return 0;
 }
 
 function formatXrp(value: number) {
@@ -87,129 +77,98 @@ function formatXrp(value: number) {
   })} XRP`;
 }
 
-function parseUsd(value: string) {
+function parseXrp(value: string) {
   const parsed = Number(value.replace(/[^0-9.]/g, ""));
-
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
 function getAmountValidationMessage({
-  usdAmount,
-  estimatedXrp,
+  xrpAmount,
   xrpAvailable,
 }: {
-  usdAmount: number;
-  estimatedXrp: number;
+  xrpAmount: number;
   xrpAvailable: number;
 }) {
-  if (usdAmount <= 0) return "Enter an amount to continue.";
-  if (estimatedXrp > xrpAvailable) return "Amount exceeds your available XRP balance.";
+  if (xrpAmount <= 0) return "Enter an amount greater than 0.";
+  if (xrpAmount > xrpAvailable) return "Amount exceeds your available balance.";
 
   return null;
 }
 
-function getReviewDisabledReason({
-  validationMessage,
-  loading,
-}: {
-  validationMessage: string | null;
-  loading: boolean;
-}) {
-  if (loading) return "Preparing your withdrawal review.";
-  if (validationMessage) return validationMessage;
+function primaryBankAccount(bankAccounts: BankAccountDto[], selectedId?: string | null) {
+  if (selectedId) {
+    const match = bankAccounts.find((account) => account.id === selectedId);
+    if (match) return match;
+  }
 
-  return null;
+  return bankAccounts.find((account) => account.isPrimary) ?? bankAccounts[0] ?? null;
 }
 
 export function createWithdrawModel({
   balance,
-  amountUsd,
+  rate,
+  xrpAmount,
   selectedShortcut = null,
+  bankAccounts,
+  selectedBankAccountId = null,
   loading,
   error,
 }: WithdrawModelInput): WithdrawModel {
   const xrpAvailable = normalizeXrp(balance);
-  const usdAvailable = xrpAvailable * 2.63;
-  const usdAmount = parseUsd(amountUsd);
-  const estimatedXrp = usdAmount > 0 ? usdAmount / 2.63 : 0;
+  const effectiveRate = rate && rate > 0 ? rate : 1;
+  const usdAvailable = xrpAvailable / effectiveRate;
+  const selectedXrpAmount = parseXrp(xrpAmount);
   const validationMessage = getAmountValidationMessage({
-    usdAmount,
-    estimatedXrp,
+    xrpAmount: selectedXrpAmount,
     xrpAvailable,
   });
-  const canReview = !validationMessage && !loading;
+
+  const account = primaryBankAccount(bankAccounts, selectedBankAccountId);
+  const canReview = !validationMessage && !loading && Boolean(account);
 
   return {
     title: "Withdraw",
     subtitle: "Move available XRP value to your linked bank account.",
     available: {
-      label: "Available Balance",
+      label: "Available balance",
       xrpValue: formatXrp(xrpAvailable),
-      usdValue: `$${usdAvailable.toFixed(2)} USD`,
-      helper: "This is the amount currently available for withdrawal.",
+      usdValue: `$${usdAvailable.toFixed(2)}`,
     },
     amount: {
-      label: "USD Amount",
-      value: amountUsd,
-      placeholder: "50.00",
-      helper: "Enter the USD amount you want deposited to your bank.",
+      value: xrpAmount,
+      hint: "Tap to enter an exact amount",
+      usdEstimateLabel: `≈ $${(selectedXrpAmount / effectiveRate).toFixed(2)}`,
       validationMessage,
     },
     shortcuts: [
-      {
-        key: "25",
-        label: "25%",
-        selected: selectedShortcut === "25",
-      },
-      {
-        key: "50",
-        label: "50%",
-        selected: selectedShortcut === "50",
-      },
-      {
-        key: "75",
-        label: "75%",
-        selected: selectedShortcut === "75",
-      },
-      {
-        key: "max",
-        label: "Max",
-        selected: selectedShortcut === "max",
-      },
+      { key: "25", label: "25%", selected: selectedShortcut === "25" },
+      { key: "50", label: "50%", selected: selectedShortcut === "50" },
+      { key: "75", label: "75%", selected: selectedShortcut === "75" },
+      { key: "max", label: "Max", selected: selectedShortcut === "max" },
     ],
-    destination: {
-      title: "Bank",
-      label: "Chase Checking",
-      helper: "Primary payout •••• 4321",
-      statusLabel: "Primary",
-    },
-    estimate: {
-      title: "Withdrawal Estimate",
-      helper: "Review the estimated XRP deduction and bank arrival before continuing.",
-      rows: [
-        {
-          label: "USD Amount",
-          value: usdAmount > 0 ? `$${usdAmount.toFixed(2)}` : "—",
-        },
-        {
-          label: "Estimated XRP",
-          value: estimatedXrp > 0 ? formatXrp(estimatedXrp) : "—",
-        },
-        {
-          label: "Estimated Arrival",
-          value: "1–2 business days",
-        },
-      ],
-    },
+    // The name line is just the institution (e.g. "Chase") — displayLabel
+    // already bakes in the masked digits (e.g. "Chase •••• 4321"), which
+    // would duplicate the masked helper line below it if used here.
+    destination: account
+      ? {
+          title: "Destination",
+          label: account.provider ?? account.displayLabel ?? "Bank account",
+          helper: account.isPrimary ? `${account.masked ?? ""} · Primary` : (account.masked ?? ""),
+          statusLabel: account.isPrimary ? "Primary" : "",
+          tappable: bankAccounts.length > 1,
+        }
+      : null,
     actions: {
-      reviewLabel: loading ? "Preparing Review…" : "Review Withdrawal",
-      backLabel: "Back",
+      reviewLabel: loading ? "Preparing…" : "Review Withdrawal",
       canReview,
-      disabledReason: getReviewDisabledReason({ validationMessage, loading }),
+      disabledReason: loading
+        ? "Preparing your withdrawal review."
+        : !account
+          ? "Link a bank account to continue."
+          : validationMessage,
     },
-    state: {
-      loading,
-      error,
-    },
+    state: { loading, error },
+    selectedXrpAmount,
+    selectedBankAccountId: account?.id ?? null,
   };
 }

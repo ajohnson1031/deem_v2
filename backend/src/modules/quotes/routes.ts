@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
 import { newId } from "../../lib/ids.js";
 import { getUsageCents } from "../../lib/usage.js";
+import { MOCK_XRP_USD_RATE } from "../../lib/rates.js";
 import { checkBalanceSufficiency } from "../giftcards/logic.js";
 import { LIMITS } from "../../policy/limits.js";
 
@@ -108,8 +109,7 @@ export const quoteRoutes: FastifyPluginAsync = async (app) => {
     const feeCents = Math.max(199, Math.floor(requestedAmountCents * 0.05)); // 5% with $1.99 floor
     const netCents = requestedAmountCents - feeCents;
 
-    // Mock rate: 1 USD -> 1.5 XRP
-    const rate = 1.5;
+    const rate = MOCK_XRP_USD_RATE;
     const xrpEstimate = (netCents / 100) * rate;
 
     const quoteRecord = await prisma.quote.create({

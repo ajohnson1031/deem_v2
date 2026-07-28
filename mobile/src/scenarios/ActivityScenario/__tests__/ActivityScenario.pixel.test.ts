@@ -22,4 +22,9 @@ describe("ActivityScenario prop-based sticky header contract", () => {
     expect(source).toContain("model.activityGroups.map");
     expect(source).toContain("ActivityRow");
   });
+
+  it("distinguishes withdrawal rows from conversion rows", () => {
+    expect(source).toContain("function BankMark");
+    expect(source).toContain('item.kind === "withdrawal"');
+  });
 });

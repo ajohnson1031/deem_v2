@@ -12,6 +12,7 @@ export type StaticRoutePath =
   | "/(app)/profile"
   | "/(app)/wallet"
   | "/(app)/withdraw"
+  | "/(app)/confirm-withdrawal"
   | "/(app)/bank/link"
   | "/(app)/add-card"
   | "/(app)/confirm-conversion"
@@ -20,7 +21,11 @@ export type StaticRoutePath =
   | "/(app)/developer/component-gallery";
 
 export type DynamicRouteName =
-  "conversionDetail" | "adminConversionDetail" | "adminConversionEvents" | "bankAccountDetail";
+  | "conversionDetail"
+  | "adminConversionDetail"
+  | "adminConversionEvents"
+  | "bankAccountDetail"
+  | "withdrawalDetail";
 
 export type AppRouteKey =
   | "auth"
@@ -30,6 +35,7 @@ export type AppRouteKey =
   | "profile"
   | "wallet"
   | "withdraw"
+  | "confirmWithdrawal"
   | "linkAccount"
   | "addCard"
   | "confirmConversion"
