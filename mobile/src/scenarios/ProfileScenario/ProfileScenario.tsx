@@ -1,96 +1,127 @@
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
+import {
+  Bell,
+  Check,
+  ChevronRight,
+  Clock,
+  HelpCircle,
+  Info,
+  Landmark,
+  Settings,
+  Shield,
+  Terminal,
+} from "lucide-react-native";
 
-import { Badge, Button, Inline, Stack, Surface, Text } from "@/src/design";
+import { Inline, Stack, Surface, Text, useTheme } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
 
-import type { ProfileRow } from "@/src/screens/profile";
-
+import type { ProfileActionKey, ProfileRow } from "@/src/screens/profile";
 import type { ProfileScenarioProps } from "./ProfileScenario.types";
 
-function rowGlyph(row: ProfileRow) {
-  if (row.key === "settings") return "⚙";
-  if (row.key === "banks") return "⌂";
-  if (row.key === "notifications") return "◌";
-  if (row.key === "security") return "◇";
-  if (row.key === "help") return "?";
-  if (row.key === "about") return "i";
-  if (row.key === "admin") return "⌘";
+const ink = "#0F172A";
+const muted = "#94A3B8";
+const border = "#E3E6EB";
+const divider = "#E2E8F0";
+const surfaceTint = "#F8FAFC";
+const tealStrong = "#079A94";
+const success = "#16A34A";
+const successTint = "#DCFCE7";
+const amber = "#B45309";
+const amberTint = "#FFF7ED";
 
-  return "•";
+const ROW_ICONS: Partial<Record<ProfileActionKey, typeof Settings>> = {
+  settings: Settings,
+  banks: Landmark,
+  notifications: Bell,
+  security: Shield,
+  help: HelpCircle,
+  about: Info,
+  admin: Terminal,
+};
+
+function RowIcon({ action }: { action: ProfileActionKey }) {
+  const Icon = ROW_ICONS[action] ?? Settings;
+
+  return (
+    <View
+      style={{
+        width: 30,
+        height: 30,
+        borderRadius: 8,
+        backgroundColor: surfaceTint,
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+      }}
+    >
+      <Icon size={16} strokeWidth={2} color={ink} />
+    </View>
+  );
 }
 
 function ProfileRowItem({
   row,
+  isLast,
   onAction,
 }: {
   row: ProfileRow;
+  isLast: boolean;
   onAction: ProfileScenarioProps["onAction"];
 }) {
-  if (row.hidden) return null;
-
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={row.label}
-      accessibilityHint={row.description}
       onPress={() => onAction(row.key)}
-      style={({ pressed }) => ({
-        opacity: pressed ? 0.72 : 1,
-      })}
+      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
-      <Surface
-        variant="elevated"
-        padding="md"
-        radius="lg"
-        border="default"
-        style={{ borderRadius: 18 }}
+      <Inline
+        align="center"
+        gap="md"
+        style={{
+          paddingVertical: 12,
+          borderBottomWidth: isLast ? 0 : 1,
+          borderBottomColor: divider,
+        }}
       >
-        <Inline key={row.key} align="center" justify="space-between" gap="md">
-          <Inline align="center" gap="md" style={{ flex: 1, minWidth: 0 }}>
-            <Surface variant="secondary" padding="sm" radius="round" border="subtle">
-              <Text
-                variant="label"
-                align="center"
-                style={{
-                  color: row.key === "admin" ? visualTokens.finance.xrpPositive : undefined,
-                }}
-              >
-                {rowGlyph(row)}
-              </Text>
-            </Surface>
-
-            <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-              <Inline align="center" gap="sm" wrap>
-                <Text variant="label">{row.label}</Text>
-                {row.badgeLabel ? <Badge tone="neutral">{row.badgeLabel}</Badge> : null}
-              </Inline>
-              <Text variant="bodySmall" color="secondary">
-                {row.description}
-              </Text>
-              {row.helperLabel ? (
-                <Text variant="caption" color="secondary">
-                  {row.helperLabel}
-                </Text>
-              ) : null}
-            </Stack>
-          </Inline>
-
-          {row.value ? (
-            <Text variant="label" color="secondary" align="right">
-              {row.value}
-            </Text>
-          ) : (
-            <Text variant="label" color="secondary" align="right">
-              ›
-            </Text>
-          )}
-        </Inline>
-      </Surface>
+        <RowIcon action={row.key} />
+        <Text variant="label" style={{ flex: 1, color: ink }}>
+          {row.label}
+        </Text>
+        <ChevronRight size={18} strokeWidth={2} color={muted} />
+      </Inline>
     </Pressable>
   );
 }
 
+function VerifyPill({ label, tone }: { label: string; tone: "verified" | "pending" }) {
+  const bg = tone === "verified" ? successTint : amberTint;
+  const color = tone === "verified" ? success : amber;
+  const Icon = tone === "verified" ? Check : Clock;
+
+  return (
+    <Inline
+      align="center"
+      gap="xs"
+      style={{
+        backgroundColor: bg,
+        borderRadius: 999,
+        paddingHorizontal: 11,
+        paddingVertical: 5,
+        marginTop: 8,
+      }}
+    >
+      <Icon size={12} strokeWidth={3} color={color} />
+      <Text variant="label" style={{ color, fontSize: 11, fontWeight: "800" }}>
+        {label}
+      </Text>
+    </Inline>
+  );
+}
+
 export function ProfileScenario({ model, onAction }: ProfileScenarioProps) {
+  const theme = useTheme();
+
   return (
     <Stack
       gap="lg"
@@ -102,130 +133,117 @@ export function ProfileScenario({ model, onAction }: ProfileScenarioProps) {
     >
       <Surface
         variant="elevated"
-        padding="lg"
+        padding="xl"
         radius="xl"
         border="default"
-        gap="lg"
         style={{
-          borderRadius: visualTokens.cards.heroRadius,
+          alignItems: "center",
+          borderRadius: 14,
           ...visualTokens.cards.subtleShadow,
         }}
       >
-        <Inline align="center" gap="md">
-          <Surface
-            variant="secondary"
-            padding="xl"
-            radius="round"
-            border="default"
-            style={{
-              minWidth: 76,
-              minHeight: 76,
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: 38,
-            }}
+        <View
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: 32,
+            backgroundColor: ink,
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 12,
+          }}
+        >
+          <Text
+            variant="headingMedium"
+            style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "800" }}
           >
-            <Text
-              variant="headingMedium"
-              align="center"
-              style={{ color: visualTokens.finance.xrpPositive }}
-            >
-              {model.identity.avatarLabel}
-            </Text>
-          </Surface>
+            {model.identity.avatarLabel}
+          </Text>
+        </View>
 
-          <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-            <Inline align="center" gap="sm" wrap>
-              <Text variant="title">{model.identity.displayName}</Text>
-              <Badge tone={model.identity.verificationTone}>
-                {model.identity.verificationLabel}
-              </Badge>
-            </Inline>
+        <Text variant="label" style={{ fontSize: 17, fontWeight: "800", color: ink }}>
+          {model.identity.displayName}
+        </Text>
 
-            <Text variant="bodySmall" color="secondary">
-              {model.identity.emailLabel}
-            </Text>
+        <VerifyPill
+          label={model.identity.verificationLabel}
+          tone={model.identity.verificationTone}
+        />
 
-            <Text variant="bodySmall" color="secondary">
-              {model.identity.verificationDescription}
+        {model.identity.showFinishVerificationCta ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Finish Verification"
+            onPress={() => onAction("finishVerification")}
+            style={{ marginTop: 12 }}
+          >
+            <Text variant="label" style={{ color: tealStrong, fontSize: 12, fontWeight: "800" }}>
+              Finish Verification →
             </Text>
-          </Stack>
-        </Inline>
+          </Pressable>
+        ) : null}
       </Surface>
 
-      {model.sections.map((section, sectionIndex) => (
-        <Stack key={section.title ?? `section-${sectionIndex}`} gap="sm">
-          {section.title ? (
-            <Stack gap="xs">
-              <Text
-                variant="label"
-                color="secondary"
-                style={{ letterSpacing: visualTokens.typography.sectionLabelLetterSpacing }}
-              >
-                {section.title}
-              </Text>
-              {section.description ? (
-                <Text variant="bodySmall" color="secondary">
-                  {section.description}
-                </Text>
-              ) : null}
-            </Stack>
-          ) : null}
+      {model.sections.map((section) => (
+        <Stack key={section.title} gap="sm">
+          <Text
+            variant="label"
+            style={{
+              fontSize: 12,
+              fontWeight: "800",
+              color: muted,
+              textTransform: "uppercase",
+              letterSpacing: visualTokens.typography.sectionLabelLetterSpacing,
+            }}
+          >
+            {section.title}
+          </Text>
 
           <Surface
-            variant="secondary"
+            variant="elevated"
             padding="md"
             radius="xl"
             border="default"
-            gap="md"
-            style={{ borderRadius: visualTokens.cards.surfaceRadius }}
+            style={{ borderRadius: 14, ...visualTokens.cards.subtleShadow }}
           >
-            {section.rows.map((row) => (
-              <ProfileRowItem key={row.key} row={row} onAction={onAction} />
+            {section.rows.map((row, index) => (
+              <ProfileRowItem
+                key={row.key}
+                row={row}
+                isLast={index === section.rows.length - 1}
+                onAction={onAction}
+              />
             ))}
           </Surface>
         </Stack>
       ))}
 
-      <Surface
-        variant="secondary"
-        padding="lg"
-        radius="xl"
-        border="default"
-        gap="md"
-        style={{ borderRadius: visualTokens.cards.surfaceRadius }}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={model.footer.signOutLabel}
+        disabled={model.signingOut}
+        onPress={() => onAction("signOut")}
+        style={({ pressed }) => ({
+          borderWidth: 1,
+          borderColor: border,
+          borderRadius: 12,
+          paddingVertical: 13,
+          alignItems: "center",
+          marginTop: 4,
+          opacity: model.signingOut ? 0.6 : pressed ? 0.7 : 1,
+        })}
       >
-        <Stack gap="xs">
-          <Text variant="label">{model.footer.versionLabel}</Text>
-          <Text variant="bodySmall" color="secondary">
-            {model.footer.versionHint}
-          </Text>
-        </Stack>
-      </Surface>
+        <Text
+          variant="label"
+          style={{ color: theme.colors.status.error, fontSize: 13.5, fontWeight: "800" }}
+        >
+          {model.footer.signOutLabel}
+        </Text>
+      </Pressable>
 
-      <Surface
-        variant="secondary"
-        padding="lg"
-        radius="xl"
-        border="default"
-        gap="md"
-        style={{ borderRadius: visualTokens.cards.surfaceRadius }}
-      >
-        <Inline align="center" justify="space-between" gap="md">
-          <Stack gap="xs" style={{ flex: 1 }}>
-            <Text variant="label">Session</Text>
-            <Text color="secondary">{model.footer.authLabel}</Text>
-          </Stack>
-
-          <Button
-            variant="secondary"
-            onPress={() => onAction("signOut")}
-            disabled={model.signingOut}
-          >
-            {model.footer.signOutLabel}
-          </Button>
-        </Inline>
-      </Surface>
+      <Text variant="bodySmall" align="center" style={{ color: muted, fontSize: 10.5 }}>
+        {model.footer.versionLabel}
+      </Text>
     </Stack>
   );
 }

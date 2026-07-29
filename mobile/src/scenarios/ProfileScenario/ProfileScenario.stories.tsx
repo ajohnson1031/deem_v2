@@ -20,7 +20,6 @@ export const Ready: Story = {
     model: createProfileModel({
       userId: "aaron.johnson1031@gmail.com",
       kycStatus: "VERIFIED",
-      isAuthenticated: true,
     }),
     onAction: noop,
   },
@@ -31,7 +30,6 @@ export const PendingKyc: Story = {
     model: createProfileModel({
       userId: "aaron.pending@example.com",
       kycStatus: "PENDING",
-      isAuthenticated: true,
     }),
     onAction: noop,
   },
@@ -42,7 +40,6 @@ export const Empty: Story = {
     model: createProfileModel({
       userId: null,
       kycStatus: null,
-      isAuthenticated: false,
     }),
     onAction: noop,
   },
@@ -53,7 +50,6 @@ export const Error: Story = {
     model: createProfileModel({
       userId: "aaron.needs-review@example.com",
       kycStatus: "REJECTED",
-      isAuthenticated: true,
     }),
     onAction: noop,
   },
@@ -64,7 +60,6 @@ export const VisualQA: Story = {
     model: createProfileModel({
       userId: "aaron.johnson.with.an.intentionally.long.identifier@example.com",
       kycStatus: "VERIFIED",
-      isAuthenticated: true,
       signingOut: true,
     }),
     onAction: noop,

@@ -20,6 +20,6 @@ describe("ProfileScenario prop-based sticky header contract", () => {
   it("preserves core scenario content", () => {
     expect(source).toContain("ProfileRowItem");
     expect(source).toContain("model.sections.map");
-    expect(source).toContain('row.key === "admin"');
+    expect(source).toContain("admin: Terminal");
   });
 });
