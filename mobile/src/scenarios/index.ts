@@ -7,6 +7,7 @@ export * from "./ConfirmConversionScenario";
 export * from "./ConfirmWithdrawalScenario";
 export * from "./ConversionDetailScenario";
 export * from "./HomeScenario";
+export * from "./KycScenario";
 export * from "./ProfileScenario";
 export * from "./QuoteConfirmScenario";
 export * from "./QuoteScenario";

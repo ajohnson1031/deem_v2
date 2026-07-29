@@ -3,7 +3,14 @@ import { Prisma } from "@prisma/client";
 import "../bootstrap/env.ts";
 import { prisma } from "../db/prisma.js";
 import { newId } from "../lib/ids.js";
-import { buildDemoSeedPlan, DEMO_BANK_ID, DEMO_GIFTCARD_ID, DEMO_USER_ID } from "./demoSeedPlan.js";
+import {
+  buildDemoSeedPlan,
+  DEMO_BANK_ID,
+  DEMO_GIFTCARD_ID,
+  DEMO_KYC_PENDING_BANK_ID,
+  DEMO_KYC_PENDING_USER_ID,
+  DEMO_USER_ID,
+} from "./demoSeedPlan.js";
 
 async function main() {
   const plan = buildDemoSeedPlan();
@@ -70,6 +77,53 @@ async function main() {
       id: "demo_wallet_primary",
       userId: DEMO_USER_ID,
       xrpDrops: 0n,
+    },
+  });
+
+  // Second demo identity: sign in with phone +15555550200 to hit the withdraw
+  // KYC gate — has a wallet balance + bank account already set up so the
+  // only blocker is identity verification, not the other prerequisite gates.
+  await prisma.user.upsert({
+    where: { id: DEMO_KYC_PENDING_USER_ID },
+    update: {
+      email: "demo-kyc@deem.local",
+      phone: "+15555550200",
+      kycStatus: "NOT_STARTED",
+    },
+    create: {
+      id: DEMO_KYC_PENDING_USER_ID,
+      email: "demo-kyc@deem.local",
+      phone: "+15555550200",
+      kycStatus: "NOT_STARTED",
+    },
+  });
+
+  await prisma.bankAccount.upsert({
+    where: { id: DEMO_KYC_PENDING_BANK_ID },
+    update: {
+      userId: DEMO_KYC_PENDING_USER_ID,
+      provider: "mock_plaid",
+      providerRef: "demo_plaid_account_4321",
+      last4: "4321",
+      status: "ACTIVE",
+    },
+    create: {
+      id: DEMO_KYC_PENDING_BANK_ID,
+      userId: DEMO_KYC_PENDING_USER_ID,
+      provider: "mock_plaid",
+      providerRef: "demo_plaid_account_4321",
+      last4: "4321",
+      status: "ACTIVE",
+    },
+  });
+
+  await prisma.wallet.upsert({
+    where: { userId: DEMO_KYC_PENDING_USER_ID },
+    update: { xrpDrops: 100_000_000n },
+    create: {
+      id: "demo_wallet_kyc_pending",
+      userId: DEMO_KYC_PENDING_USER_ID,
+      xrpDrops: 100_000_000n, // 100 XRP, enough to test a withdrawal amount
     },
   });
 
@@ -149,6 +203,9 @@ async function main() {
   console.log("✅ Seeded Deem demo data");
   console.log(`User: ${DEMO_USER_ID} / demo@deem.local`);
   console.log(`Conversions: ${plan.map((item) => item.id).join(", ")}`);
+  console.log(
+    `KYC-pending user: ${DEMO_KYC_PENDING_USER_ID} / +15555550200 (sign in to test the withdraw KYC gate)`,
+  );
 }
 
 main()

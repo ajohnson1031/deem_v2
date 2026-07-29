@@ -46,6 +46,7 @@ describe("SSOT navigation contract", () => {
 
     expect(primaryRoutes).not.toContain(APP_ROUTES.addCard);
     expect(primaryRoutes).not.toContain(APP_ROUTES.withdraw);
+    expect(primaryRoutes).not.toContain(APP_ROUTES.verifyIdentity);
     expect(primaryRoutes).not.toContain(APP_ROUTES.confirmConversion);
     expect(primaryRoutes).not.toContain(APP_ROUTES.adminConversions);
     expect(primaryRoutes).not.toContain(APP_ROUTES.adminConversionSearch);
@@ -85,6 +86,7 @@ describe("SSOT navigation contract", () => {
         profile: "/(app)/profile",
         addCard: "/(app)/add-card",
         withdraw: "/(app)/withdraw",
+        verifyIdentity: "/(app)/verify-identity",
         confirmConversion: "/(app)/confirm-conversion",
         adminConversions: "/(app)/admin/conversions",
         adminConversionSearch: "/(app)/admin/conversions/search",

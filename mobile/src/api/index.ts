@@ -3,6 +3,7 @@ export * from "./admin";
 export * from "./banks";
 export * from "./conversions";
 export * from "./giftCards";
+export * from "./kyc";
 export * from "./quotes";
 export * from "./rates";
 export * from "./wallet";

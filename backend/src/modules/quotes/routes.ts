@@ -139,7 +139,11 @@ export const quoteRoutes: FastifyPluginAsync = async (app) => {
           requestedAmountCents,
         )} from ${gc.brand ?? "gift card"}${gc.last4 ? ` •••• ${gc.last4}` : ""}.`,
         feeLabel: formatUsdFromCents(feeCents),
-        rateLabel: `1 USD = ${rate} XRP`,
+        // Quoted as "1 XRP = $X" (crypto priced in fiat) — the standard
+        // convention used everywhere else a rate is shown in this app
+        // (Wallet's balance display included), not the "1 USD = X XRP"
+        // direction MOCK_XRP_USD_RATE's own name/value are expressed in.
+        rateLabel: `1 XRP = $${(1 / rate).toFixed(4)}`,
         totalLabel: `${formatUsdFromCents(netCents)} → ${xrpEstimate.toFixed(2)} XRP`,
       },
     });
