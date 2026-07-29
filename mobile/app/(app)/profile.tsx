@@ -11,7 +11,7 @@ import { useAuth } from "@/src/state/auth";
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { userId, kycStatus, isAuthenticated, signOut } = useAuth();
+  const { userId, kycStatus, signOut } = useAuth();
 
   const [signingOut, setSigningOut] = useState(false);
 
@@ -20,10 +20,9 @@ export default function ProfileScreen() {
       createProfileModel({
         userId,
         kycStatus,
-        isAuthenticated,
         signingOut,
       }),
-    [isAuthenticated, kycStatus, signingOut, userId],
+    [kycStatus, signingOut, userId],
   );
 
   async function onAction(action: ProfileActionKey) {
@@ -32,8 +31,8 @@ export default function ProfileScreen() {
       return;
     }
 
-    if (action === "version") {
-      Alert.alert("Deem", "Developer tools are available from the Profile Developer section.");
+    if (action === "finishVerification") {
+      router.push(APP_ROUTES.verifyIdentity);
       return;
     }
 

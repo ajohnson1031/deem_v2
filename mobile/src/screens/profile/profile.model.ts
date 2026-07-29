@@ -8,26 +8,23 @@ export type ProfileActionKey =
   | "help"
   | "about"
   | "admin"
-  | "version"
-  | "signOut";
+  | "signOut"
+  | "finishVerification";
 
 export type ProfileRow = {
   key: ProfileActionKey;
   label: string;
-  description: string;
-  value?: string;
-  hidden?: boolean;
-  badgeLabel?: string;
-  helperLabel?: string;
+};
+
+export type ProfileSection = {
+  title: string;
+  rows: ProfileRow[];
 };
 
 export type ProfileModelInput = {
   userId: string | null;
   kycStatus: ProfileKycStatus;
-  isAuthenticated: boolean;
   signingOut?: boolean;
-  adminUnlocked?: boolean;
-  versionTapCount?: number;
 };
 
 export type ProfileModel = {
@@ -35,21 +32,14 @@ export type ProfileModel = {
   identity: {
     avatarLabel: string;
     displayName: string;
-    emailLabel: string;
     verificationLabel: string;
-    verificationDescription: string;
-    verificationTone: "neutral" | "good" | "warn" | "bad";
+    verificationTone: "verified" | "pending";
+    showFinishVerificationCta: boolean;
   };
-  sections: {
-    title?: string;
-    description?: string;
-    rows: ProfileRow[];
-  }[];
+  sections: ProfileSection[];
   footer: {
-    authLabel: string;
     signOutLabel: string;
     versionLabel: string;
-    versionHint: string;
   };
   signingOut: boolean;
 };
@@ -82,53 +72,34 @@ function getDisplayName(userId: string | null) {
   return "Aaron Johnson";
 }
 
-function getEmailLabel(userId: string | null) {
-  if (!userId) return "aaron.johnson1031@gmail.com";
-  if (userId.includes("@")) return userId;
-
-  return `${userId}@deem.local`;
-}
-
+// The mock only ever designs two visual states — a green "Verified" pill and
+// an amber "Verification Pending" one with a Finish Verification CTA — which
+// matches how the rest of the app already gates on KYC (Withdraw's gate is a
+// binary `!== "VERIFIED"` check, not a per-status treatment), so
+// NOT_STARTED/PENDING/REJECTED all collapse into the same "pending" pill here.
 function getVerification(kycStatus: ProfileKycStatus): {
   verificationLabel: string;
-  verificationDescription: string;
   verificationTone: ProfileModel["identity"]["verificationTone"];
+  showFinishVerificationCta: boolean;
 } {
   if (kycStatus === "VERIFIED") {
     return {
       verificationLabel: "Verified",
-      verificationDescription: "Your identity is verified for conversions and payouts.",
-      verificationTone: "good",
-    };
-  }
-
-  if (kycStatus === "PENDING") {
-    return {
-      verificationLabel: "Pending",
-      verificationDescription: "Verification is being reviewed.",
-      verificationTone: "warn",
-    };
-  }
-
-  if (kycStatus === "REJECTED") {
-    return {
-      verificationLabel: "Action needed",
-      verificationDescription: "Update verification details to continue.",
-      verificationTone: "bad",
+      verificationTone: "verified",
+      showFinishVerificationCta: false,
     };
   }
 
   return {
-    verificationLabel: "Not verified",
-    verificationDescription: "Complete verification to unlock larger conversions.",
-    verificationTone: "neutral",
+    verificationLabel: "Verification Pending",
+    verificationTone: "pending",
+    showFinishVerificationCta: true,
   };
 }
 
 export function createProfileModel({
   userId,
   kycStatus,
-  isAuthenticated,
   signingOut = false,
 }: ProfileModelInput): ProfileModel {
   const verification = getVerification(kycStatus);
@@ -138,72 +109,35 @@ export function createProfileModel({
     identity: {
       avatarLabel: getAvatarLabel(userId),
       displayName: getDisplayName(userId),
-      emailLabel: getEmailLabel(userId),
       verificationLabel: verification.verificationLabel,
-      verificationDescription: verification.verificationDescription,
       verificationTone: verification.verificationTone,
+      showFinishVerificationCta: verification.showFinishVerificationCta,
     },
     sections: [
       {
+        title: "Account",
         rows: [
-          {
-            key: "settings",
-            label: "Settings",
-            description: "Profile preferences, display options, and app defaults.",
-            helperLabel: "Personalize Deem",
-          },
-          {
-            key: "banks",
-            label: "Banks & Payouts",
-            description: "Manage linked bank accounts and default payout routing.",
-            helperLabel: "Payout destinations",
-          },
-          {
-            key: "notifications",
-            label: "Notifications",
-            description: "Choose alerts for conversions, payouts, and account security.",
-            helperLabel: "Alerts",
-          },
-          {
-            key: "security",
-            label: "Security",
-            description: "Review sessions, devices, verification, and account protection.",
-            helperLabel: "Protected",
-          },
-          {
-            key: "help",
-            label: "Help Center",
-            description: "Find support resources, troubleshooting, and contact options.",
-            helperLabel: "Support",
-          },
-          {
-            key: "about",
-            label: "About Deem",
-            description: "View version, legal, and product information.",
-            helperLabel: "App info",
-          },
+          { key: "settings", label: "Settings" },
+          { key: "banks", label: "Banks & Payouts" },
+          { key: "notifications", label: "Notifications" },
+          { key: "security", label: "Security" },
+        ],
+      },
+      {
+        title: "Support",
+        rows: [
+          { key: "help", label: "Help Center" },
+          { key: "about", label: "About Deem" },
         ],
       },
       {
         title: "Developer",
-        description: "Secondary operational tools for this build.",
-        rows: [
-          {
-            key: "admin",
-            label: "Admin Tools",
-            description:
-              "Profile → Developer access for conversion search, event diagnostics, reconciliation, and system health.",
-            badgeLabel: "Visible",
-            helperLabel: "Operations",
-          },
-        ],
+        rows: [{ key: "admin", label: "Admin Tools" }],
       },
     ],
     footer: {
-      authLabel: isAuthenticated ? "Signed in" : "Signed out",
       signOutLabel: signingOut ? "Signing Out..." : "Sign Out",
-      versionLabel: "Version 0.9.4",
-      versionHint: "Admin Tools are visible from Profile → Developer. No hidden long-press access.",
+      versionLabel: "Deem v1.0.0 (42)",
     },
     signingOut,
   };
