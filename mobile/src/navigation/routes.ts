@@ -9,6 +9,7 @@ export const APP_ROUTES = {
   wallet: "/(app)/wallet",
   withdraw: "/(app)/withdraw",
   confirmWithdrawal: "/(app)/confirm-withdrawal",
+  verifyIdentity: "/(app)/verify-identity",
   linkAccount: "/(app)/bank/link",
   addCard: "/(app)/add-card",
   confirmConversion: "/(app)/confirm-conversion",

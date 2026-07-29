@@ -59,6 +59,21 @@ export const withdrawalRoutes: FastifyPluginAsync = async (app) => {
       })
       .parse(req.body);
 
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { kycStatus: true },
+    });
+
+    if (!user) {
+      return reply.code(401).send({ error: "UNAUTHORIZED" });
+    }
+
+    // Unlike conversions/quotes, withdrawals have no dollar threshold —
+    // any withdrawal requires verified identity.
+    if (user.kycStatus !== "VERIFIED") {
+      return reply.code(403).send({ error: "KYC_REQUIRED", kycStatus: user.kycStatus });
+    }
+
     const bank = await prisma.bankAccount.findFirst({
       where: { id: body.bankAccountId, userId: req.user.id, status: "ACTIVE" },
       select: { id: true, provider: true, last4: true },

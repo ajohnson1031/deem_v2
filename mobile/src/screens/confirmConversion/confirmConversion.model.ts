@@ -1,9 +1,11 @@
 export type ConfirmConversionModelInput = {
   quoteId: string;
-  giftCardId?: string | null;
+  brand?: string | null;
+  last4?: string | null;
   amountCents: number;
   xrpAmount?: string | null;
-  bankLabel?: string | null;
+  rateLabel?: string | null;
+  feeLabel?: string | null;
   loading: boolean;
   error?: string | null;
 };
@@ -11,24 +13,14 @@ export type ConfirmConversionModelInput = {
 export type ConfirmConversionRow = {
   label: string;
   value: string;
+  emphasis?: boolean;
 };
 
 export type ConfirmConversionModel = {
   title: string;
-  subtitle: string;
-  hero: {
-    fromLabel: string;
-    fromValue: string;
-    toLabel: string;
-    toValue: string;
-    etaLabel: string;
-    warningTitle: string;
-    warningDescription: string;
-  };
   rows: ConfirmConversionRow[];
   actions: {
     confirmLabel: string;
-    backLabel: string;
     canConfirm: boolean;
   };
   state: {
@@ -51,65 +43,40 @@ function formatXrp(value?: string | null) {
 
   if (!Number.isFinite(numeric)) return `${value} XRP`;
 
-  return `${numeric.toLocaleString(undefined, {
-    maximumFractionDigits: 6,
-  })} XRP`;
+  return `${numeric.toFixed(2)} XRP`;
 }
 
-function formatGiftCardLabel(giftCardId?: string | null) {
-  if (!giftCardId) return "Gift Card";
+function cardLabel(brand?: string | null, last4?: string | null) {
+  if (!brand) return "Gift Card";
 
-  if (giftCardId.toLowerCase().includes("gift card")) return giftCardId;
-
-  return `Gift Card ${giftCardId}`;
+  return `${brand}${last4 ? ` •••• ${last4}` : ""}`;
 }
 
 export function createConfirmConversionModel({
   quoteId,
-  giftCardId,
+  brand,
+  last4,
   amountCents,
   xrpAmount,
-  bankLabel,
+  rateLabel,
+  feeLabel,
   loading,
   error,
 }: ConfirmConversionModelInput): ConfirmConversionModel {
-  const xrpLabel = formatXrp(xrpAmount);
-  const destination = bankLabel ?? "XRP Wallet";
-
   return {
-    title: "Confirm Conversion",
-    subtitle: "This is the final review before your card is converted.",
-    hero: {
-      fromLabel: "Pay with",
-      fromValue: formatGiftCardLabel(giftCardId),
-      toLabel: "Receive",
-      toValue: bankLabel ? `${xrpLabel} → ${bankLabel}` : xrpLabel,
-      etaLabel: "ETA 3–5 minutes",
-      warningTitle: "Final action",
-      warningDescription:
-        "After you tap Confirm & Convert, Deem will start the conversion using this quote.",
-    },
+    title: "Confirm & Convert",
     rows: [
-      {
-        label: "Card Value",
-        value: formatUsdFromCents(amountCents),
-      },
-      {
-        label: "You Receive",
-        value: xrpLabel,
-      },
-      {
-        label: "Destination",
-        value: destination,
-      },
-      {
-        label: "Quote ID",
-        value: quoteId || "—",
-      },
+      { label: "Converting", value: cardLabel(brand, last4) },
+      { label: "Amount", value: formatUsdFromCents(amountCents) },
+      { label: "Exchange Rate", value: rateLabel ?? "—" },
+      { label: "Fee", value: feeLabel ?? "—" },
+      // No bank picker exists upstream on the Quote screen (that's the
+      // Withdraw flow's job) — this conversion always credits the wallet.
+      { label: "Destination", value: "XRP Wallet" },
+      { label: "You’ll Receive", value: formatXrp(xrpAmount), emphasis: true },
     ],
     actions: {
       confirmLabel: loading ? "Starting Conversion…" : "Confirm & Convert",
-      backLabel: "Back",
       canConfirm: Boolean(quoteId) && !loading,
     },
     state: {

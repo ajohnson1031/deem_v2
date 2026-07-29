@@ -3,6 +3,15 @@ export type Money = {
   currency: string;
 };
 
+export type KycStatus = "NOT_STARTED" | "PENDING" | "VERIFIED" | "REJECTED";
+
+export type KycStatusResponse = {
+  status: KycStatus;
+  rejectionReason?: string | null;
+  displayStatus: string;
+  isTerminal: boolean;
+};
+
 export type WalletDto = {
   id: string;
   xrpDrops?: number;

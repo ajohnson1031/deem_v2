@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { getBankAccounts, getRate, getWalletBalance } from "@/src/api";
+import { getBankAccounts, getKycStatus, getRate, getWalletBalance } from "@/src/api";
 import { ScrollableScreen } from "@/src/layout";
 import type { BalanceResponse, BankAccountDto } from "@/src/lib/contracts";
 import { APP_ROUTES } from "@/src/navigation";
@@ -31,7 +31,7 @@ function normalizeXrpAvailable(balance: BalanceResponse | null) {
 
 export default function WithdrawScreen() {
   const router = useRouter();
-  const { token } = useAuth();
+  const { token, setKycStatus } = useAuth();
 
   const [balance, setBalance] = useState<BalanceResponse | null>(null);
   const [bankAccounts, setBankAccounts] = useState<BankAccountDto[]>([]);
@@ -44,6 +44,17 @@ export default function WithdrawScreen() {
 
   const loadWithdrawData = useCallback(async () => {
     if (!token) return;
+
+    // Checked first, before the bank-link gate below — refetched fresh on
+    // every focus rather than trusting a possibly-stale cached kycStatus
+    // value (the same lesson learned from this screen's earlier balance bug).
+    const kyc = await getKycStatus({ token });
+    setKycStatus(kyc.status);
+
+    if (kyc.status !== "VERIFIED") {
+      router.replace(APP_ROUTES.verifyIdentity);
+      return;
+    }
 
     const [balanceRes, bankRes, rateRes] = await Promise.all([
       getWalletBalance({ token }),
@@ -67,7 +78,7 @@ export default function WithdrawScreen() {
     const xrpAvailable = normalizeXrpAvailable(balanceRes);
     setXrpAmount(xrpAvailable > 0 ? xrpAvailable.toFixed(2) : "");
     setSelectedShortcut(xrpAvailable > 0 ? "max" : null);
-  }, [router, token]);
+  }, [router, token, setKycStatus]);
 
   useEffect(() => {
     let mounted = true;

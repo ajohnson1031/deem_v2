@@ -23,6 +23,12 @@ export const DEMO_USER_ID = "demo_user_primary";
 export const DEMO_GIFTCARD_ID = "demo_gc_visa_1234";
 export const DEMO_BANK_ID = "demo_bank_checking_6789";
 
+// A second, separate demo identity that starts KYC-unverified — signs in
+// with a different phone number so the withdraw KYC gate has something to
+// demo without disturbing the primary user's VERIFIED status/activity feed.
+export const DEMO_KYC_PENDING_USER_ID = "demo_user_kyc_pending";
+export const DEMO_KYC_PENDING_BANK_ID = "demo_bank_kyc_pending_4321";
+
 function statusChanged(from: string | null, to: string) {
   return {
     type: "STATUS_CHANGED",

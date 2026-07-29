@@ -95,6 +95,8 @@ export default function CardsScreen() {
         pathname: "/(app)/quote-confirm",
         params: {
           giftCardId: card.id,
+          brand: card.brand,
+          last4: card.last4,
           prefillCents: String(card.balanceCents),
           maxCents: String(card.balanceCents),
         },

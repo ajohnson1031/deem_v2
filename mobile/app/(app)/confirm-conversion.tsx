@@ -16,10 +16,12 @@ export default function ConfirmConversionScreen() {
   const params = useLocalSearchParams<{
     quoteId?: string;
     giftCardId?: string;
+    brand?: string;
+    last4?: string;
     amountCents?: string;
     xrpAmount?: string;
-    bankAccountId?: string;
-    bankLabel?: string;
+    rateLabel?: string;
+    feeLabel?: string;
   }>();
 
   const [loading, setLoading] = useState(false);
@@ -32,14 +34,26 @@ export default function ConfirmConversionScreen() {
     () =>
       createConfirmConversionModel({
         quoteId,
-        giftCardId: params.giftCardId,
+        brand: params.brand,
+        last4: params.last4,
         amountCents,
         xrpAmount: params.xrpAmount,
-        bankLabel: params.bankLabel,
+        rateLabel: params.rateLabel,
+        feeLabel: params.feeLabel,
         loading,
         error,
       }),
-    [amountCents, error, loading, params.bankLabel, params.giftCardId, params.xrpAmount, quoteId],
+    [
+      amountCents,
+      error,
+      loading,
+      params.brand,
+      params.feeLabel,
+      params.last4,
+      params.rateLabel,
+      params.xrpAmount,
+      quoteId,
+    ],
   );
 
   async function onConfirm() {
@@ -51,10 +65,7 @@ export default function ConfirmConversionScreen() {
     try {
       const response = await createConversion({
         token,
-        body: {
-          quoteId,
-          ...(params.bankAccountId ? { bankAccountId: params.bankAccountId } : {}),
-        },
+        body: { quoteId },
       });
 
       router.replace({

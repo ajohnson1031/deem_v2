@@ -1,9 +1,10 @@
 import * as SecureStore from "expo-secure-store";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 
+import type { KycStatus as ApiKycStatus } from "@/src/lib/contracts";
 import { STORAGE_KEYS } from "@/src/lib/storageKeys";
 
-type KycStatus = "NOT_STARTED" | "PENDING" | "VERIFIED" | "REJECTED" | null;
+type KycStatus = ApiKycStatus | null;
 
 type AuthContextValue = {
   booting: boolean;

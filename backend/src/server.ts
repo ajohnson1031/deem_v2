@@ -18,6 +18,7 @@ import { balanceRoutes } from "./modules/balance/routes.js";
 import { bankRoutes } from "./modules/bank/routes.js";
 import { conversionRoutes } from "./modules/conversions/routes.js";
 import { giftCardRoutes } from "./modules/giftcards/routes.js";
+import { kycRoutes } from "./modules/kyc/routes.js";
 import { limitsRoutes } from "./modules/limits/routes.js";
 import { payoutsRoutes } from "./modules/payouts/routes.js";
 import { quoteRoutes } from "./modules/quotes/routes.js";
@@ -90,6 +91,7 @@ await app.register(adminSearchRoutes, { prefix: "/admin/search" });
 await app.register(payoutsRoutes, { prefix: "/payouts" });
 await app.register(ratesRoutes, { prefix: "/rates" });
 await app.register(withdrawalRoutes, { prefix: "/withdrawals" });
+await app.register(kycRoutes, { prefix: "/kyc" });
 
 app.get("/health", async () => ({ ok: true }));
 
