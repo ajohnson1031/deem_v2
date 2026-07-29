@@ -230,8 +230,11 @@ const flowChecks = [
   },
   {
     file: "app/(app)/quote-confirm.tsx",
-    contains: ["APP_ROUTES.confirmConversion", "quoteId", "bankAccountId"],
-    label: "Quote Confirm routes to Confirm Conversion with quote and bank context",
+    contains: ["APP_ROUTES.confirmConversion", "quoteId", "brand", "rateLabel", "feeLabel"],
+    // No bank context here — the gift-card conversion always credits the
+    // wallet (XRP Wallet), matching the mock; bank-account selection is the
+    // Withdraw flow's job, not this one's.
+    label: "Quote Confirm routes to Confirm Conversion with quote and card/rate context",
   },
   {
     file: "app/(app)/confirm-conversion.tsx",
