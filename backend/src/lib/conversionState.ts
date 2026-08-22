@@ -126,3 +126,29 @@ export function assertValidConversionTransition(from: ConversionStatus, to: Conv
     throw new Error(`INVALID_CONVERSION_TRANSITION:${from}->${to}`);
   }
 }
+
+export type ConversionRefundTarget = "wallet" | "giftCard" | "none";
+
+// The gift card balance is decremented unconditionally at confirmation
+// time, before any of these steps run. Which resource (if any) needs
+// crediting back on a subsequent failure depends on how far the pipeline
+// got before failing:
+//   - XRP already sold (offramp succeeded, wallet was debited for it) and
+//     the payout step then failed -> credit that XRP back to the wallet.
+//   - XRP already bought but not yet sold -> the wallet is still holding
+//     that XRP, which is itself the compensation for the gift card value;
+//     crediting anything else would double-refund.
+//   - Neither happened -> nothing has replaced the decremented gift card
+//     value yet, so refund the gift card balance itself.
+export function resolveConversionRefundTarget({
+  xrpSold,
+  xrpBought,
+}: {
+  xrpSold: boolean;
+  xrpBought: boolean;
+}): ConversionRefundTarget {
+  if (xrpSold) return "wallet";
+  if (xrpBought) return "none";
+
+  return "giftCard";
+}

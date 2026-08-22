@@ -9,6 +9,7 @@ const base: WithdrawalDto = {
   status: "PROCESSING",
   displayStatus: "Processing",
   processingPercent: 60,
+  currentStage: "processing",
   isTerminal: false,
   xrpAmount: 145.28,
   fees: { cents: 50, currency: "USD" },
@@ -52,7 +53,13 @@ describe("createWithdrawalDetailModel", () => {
 
   it("maps a completed withdrawal to the completed stage", () => {
     const model = createWithdrawalDetailModel({
-      withdrawal: { ...base, status: "COMPLETED", displayStatus: "Completed", isTerminal: true },
+      withdrawal: {
+        ...base,
+        status: "COMPLETED",
+        displayStatus: "Completed",
+        currentStage: "completed",
+        isTerminal: true,
+      },
       loading: false,
       error: null,
     });
@@ -68,6 +75,7 @@ describe("createWithdrawalDetailModel", () => {
         ...base,
         status: "FAILED",
         displayStatus: "Failed",
+        currentStage: "failed",
         isTerminal: true,
         failureReason: "PAYOUT_FAILED",
       },
@@ -79,5 +87,52 @@ describe("createWithdrawalDetailModel", () => {
     expect(model.failureReason).toBe("PAYOUT_FAILED");
     expect(model.actions.primaryLabel).toBe("Try Again");
     expect(model.actions.secondaryLabel).toBe("Back to Wallet");
+  });
+
+  describe("named processing steps", () => {
+    it("shows the first two steps done and step 3 active while pending/processing", () => {
+      const model = createWithdrawalDetailModel({ withdrawal: base, loading: false, error: null });
+
+      expect(model.steps.map((step) => step.title)).toEqual([
+        "Request verified",
+        "Converting XRP to RLUSD",
+        "Sending to bank",
+        "Complete",
+      ]);
+      expect(model.steps.map((step) => step.state)).toEqual(["done", "done", "current", "pending"]);
+    });
+
+    it("marks every step done once completed", () => {
+      const model = createWithdrawalDetailModel({
+        withdrawal: { ...base, status: "COMPLETED", currentStage: "completed", isTerminal: true },
+        loading: false,
+        error: null,
+      });
+
+      expect(model.steps.every((step) => step.state === "done")).toBe(true);
+    });
+
+    it("leaves step 3 as the active/failed step when the payout fails", () => {
+      const model = createWithdrawalDetailModel({
+        withdrawal: {
+          ...base,
+          status: "FAILED",
+          currentStage: "failed",
+          isTerminal: true,
+          failureReason: "PAYOUT_FAILED",
+        },
+        loading: false,
+        error: null,
+      });
+
+      expect(model.steps[2].title).toBe("Sending to bank");
+      expect(model.steps[2].state).toBe("current");
+      expect(model.steps[3].state).toBe("pending");
+    });
+
+    it("has no steps before a withdrawal has loaded", () => {
+      const model = createWithdrawalDetailModel({ withdrawal: null, loading: true, error: null });
+      expect(model.steps).toEqual([]);
+    });
   });
 });

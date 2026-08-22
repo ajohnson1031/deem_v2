@@ -23,6 +23,7 @@ import { limitsRoutes } from "./modules/limits/routes.js";
 import { payoutsRoutes } from "./modules/payouts/routes.js";
 import { quoteRoutes } from "./modules/quotes/routes.js";
 import { ratesRoutes } from "./modules/rates/routes.js";
+import { usersRoutes } from "./modules/users/routes.js";
 import { withdrawalRoutes } from "./modules/withdrawals/routes.js";
 
 const env = getEnv();
@@ -92,6 +93,7 @@ await app.register(payoutsRoutes, { prefix: "/payouts" });
 await app.register(ratesRoutes, { prefix: "/rates" });
 await app.register(withdrawalRoutes, { prefix: "/withdrawals" });
 await app.register(kycRoutes, { prefix: "/kyc" });
+await app.register(usersRoutes, { prefix: "/users" });
 
 app.get("/health", async () => ({ ok: true }));
 

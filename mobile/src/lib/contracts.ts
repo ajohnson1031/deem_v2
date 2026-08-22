@@ -5,6 +5,26 @@ export type Money = {
 
 export type KycStatus = "NOT_STARTED" | "PENDING" | "VERIFIED" | "REJECTED";
 
+export type VerifyAuthResponse = {
+  token: string;
+  user: {
+    id: string;
+    kycStatus?: KycStatus | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    isNewAccount: boolean;
+  };
+};
+
+export type UpdateProfileResponse = {
+  user: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    email: string | null;
+  };
+};
+
 export type KycStatusResponse = {
   status: KycStatus;
   rejectionReason?: string | null;

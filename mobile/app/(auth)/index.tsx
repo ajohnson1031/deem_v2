@@ -1,126 +1,63 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { apiFetch } from "@/src/lib/api";
-import { useAuth } from "@/src/state/auth";
+import { STORAGE_KEYS } from "@/src/lib/storageKeys";
+import { APP_ROUTES } from "@/src/navigation";
+import { WelcomeScenario } from "@/src/scenarios";
+import { createWelcomeModel } from "@/src/screens/welcome";
 
-type VerifyAuthResponse = {
-  token: string;
-  user: {
-    id: string;
-    kycStatus?: "NOT_STARTED" | "PENDING" | "VERIFIED" | "REJECTED" | null;
-  };
-};
-
-export default function AuthScreen() {
+export default function WelcomeGateScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
-  const { signIn } = useAuth();
+  const [ready, setReady] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const [phone, setPhone] = useState("5551234567");
-  const [code, setCode] = useState("123456");
-  const [loading, setLoading] = useState(false);
+  // Gated on a local "has completed onboarding" flag tied to the install,
+  // not account status — a returning user (or one who just signed out)
+  // should never see this a second time on the same device.
+  useEffect(() => {
+    let mounted = true;
 
-  async function onSignIn() {
-    try {
-      setLoading(true);
+    AsyncStorage.getItem(STORAGE_KEYS.HAS_SEEN_WELCOME).then((value) => {
+      if (!mounted) return;
 
-      const res = await apiFetch<VerifyAuthResponse>("/auth/verify", {
-        method: "POST",
-        body: {
-          phone,
-          code,
-        },
-      });
+      if (value === "1") {
+        router.replace(APP_ROUTES.signIn);
+        return;
+      }
 
-      await signIn({
-        token: res.token,
-        userId: res.user.id,
-        kycStatus: res.user.kycStatus ?? null,
-      });
+      setReady(true);
+    });
 
-      router.replace("/(app)");
-    } catch (e: any) {
-      Alert.alert("Sign in failed", e?.message ?? "Unable to sign in.");
-    } finally {
-      setLoading(false);
-    }
+    return () => {
+      mounted = false;
+    };
+  }, [router]);
+
+  async function finishWelcome() {
+    await AsyncStorage.setItem(STORAGE_KEYS.HAS_SEEN_WELCOME, "1");
+    router.replace(APP_ROUTES.signIn);
   }
+
+  if (!ready) return null;
+
+  const model = createWelcomeModel({ activeIndex });
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right", "bottom"]}>
-      <View
-        style={{
-          flex: 1,
-          padding: 16,
-          paddingBottom: Math.max(insets.bottom, 16),
-          justifyContent: "center",
+      <WelcomeScenario
+        model={model}
+        onChangeIndex={setActiveIndex}
+        onNext={() => {
+          if (model.isLastPage) {
+            finishWelcome();
+          } else {
+            setActiveIndex((index) => index + 1);
+          }
         }}
-      >
-        <Text style={{ fontSize: 28, fontWeight: "900" }}>Deem</Text>
-        <Text style={{ marginTop: 8, opacity: 0.75, lineHeight: 20 }}>
-          Sign in to convert gift card balances into XRP and cash out.
-        </Text>
-
-        <View
-          style={{
-            marginTop: 24,
-            borderWidth: 1,
-            borderColor: "#333",
-            borderRadius: 16,
-            padding: 16,
-          }}
-        >
-          <Text style={{ fontWeight: "800" }}>Phone</Text>
-          <TextInput
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-            autoCapitalize="none"
-            editable={!loading}
-            style={{
-              marginTop: 8,
-              borderWidth: 1,
-              borderColor: "#333",
-              borderRadius: 10,
-              padding: 12,
-            }}
-          />
-
-          <Text style={{ fontWeight: "800", marginTop: 16 }}>Code</Text>
-          <TextInput
-            value={code}
-            onChangeText={setCode}
-            keyboardType="number-pad"
-            autoCapitalize="none"
-            editable={!loading}
-            style={{
-              marginTop: 8,
-              borderWidth: 1,
-              borderColor: "#333",
-              borderRadius: 10,
-              padding: 12,
-            }}
-          />
-
-          <Pressable
-            onPress={onSignIn}
-            disabled={loading}
-            style={{
-              marginTop: 18,
-              backgroundColor: "#fff",
-              borderRadius: 14,
-              paddingVertical: 14,
-              alignItems: "center",
-              opacity: loading ? 0.6 : 1,
-            }}
-          >
-            {loading ? <ActivityIndicator /> : <Text style={{ fontWeight: "900" }}>Sign In</Text>}
-          </Pressable>
-        </View>
-      </View>
+        onSkip={finishWelcome}
+      />
     </SafeAreaView>
   );
 }

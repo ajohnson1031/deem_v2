@@ -1,9 +1,13 @@
 import { ActivityIndicator, View } from "react-native";
-import { CheckCircle2, Landmark, XCircle } from "lucide-react-native";
+import { Check, CheckCircle2, Clock, Landmark, XCircle } from "lucide-react-native";
 
 import { Button, Inline, Stack, Surface, Text } from "@/src/design";
 import { visualTokens } from "@/src/design/tokens/visual";
-import type { WithdrawalDetailModel, WithdrawalDetailRow } from "@/src/screens/withdrawalDetail";
+import type {
+  WithdrawalDetailModel,
+  WithdrawalDetailRow,
+  WithdrawalStep,
+} from "@/src/screens/withdrawalDetail";
 
 import type { WithdrawalDetailScenarioProps } from "./WithdrawalDetailScenario.types";
 
@@ -88,6 +92,75 @@ function ProgressBar({ percent }: { percent: number }) {
   );
 }
 
+function StepIcon({ state }: { state: WithdrawalStep["state"] }) {
+  const size = 22;
+  const base = {
+    width: size,
+    height: size,
+    borderRadius: size / 2,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  };
+
+  if (state === "done") {
+    return (
+      <View style={{ ...base, backgroundColor: greenTint }}>
+        <Check size={11} strokeWidth={2.5} color={green} />
+      </View>
+    );
+  }
+
+  if (state === "current") {
+    return (
+      <View style={{ ...base, backgroundColor: "#EEF6FF" }}>
+        <Clock size={11} strokeWidth={2.5} color={blue} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ ...base, backgroundColor: "#F8FAFC", borderWidth: 1, borderColor: border }} />
+  );
+}
+
+function StepRow({ step }: { step: WithdrawalStep }) {
+  return (
+    <Inline align="center" gap="md" style={{ paddingVertical: 6 }}>
+      <StepIcon state={step.state} />
+      <Text
+        variant="label"
+        style={{
+          fontSize: 12.5,
+          color: step.state === "pending" ? secondary : ink,
+          fontWeight: step.state === "current" ? "800" : "600",
+        }}
+      >
+        {step.title}
+      </Text>
+    </Inline>
+  );
+}
+
+function StepChecklist({ steps }: { steps: WithdrawalStep[] }) {
+  if (steps.length === 0) return null;
+
+  return (
+    <Surface
+      variant="elevated"
+      padding="lg"
+      radius="lg"
+      border="none"
+      style={{ borderRadius: 14, ...visualTokens.cards.subtleShadow }}
+    >
+      <Stack gap="none">
+        {steps.map((step) => (
+          <StepRow key={step.key} step={step} />
+        ))}
+      </Stack>
+    </Surface>
+  );
+}
+
 function DetailRows({ rows }: { rows: WithdrawalDetailRow[] }) {
   return (
     <Surface
@@ -158,11 +231,15 @@ export function WithdrawalDetailScenario({
       </Stack>
 
       {!model.isTerminal ? (
-        <Stack gap="xs">
-          <ProgressBar percent={model.percent} />
-          <Text variant="label" align="center" style={{ color: muted, fontSize: 11 }}>
-            {Math.round(model.percent)}% complete
-          </Text>
+        <Stack gap="lg">
+          <Stack gap="xs">
+            <ProgressBar percent={model.percent} />
+            <Text variant="label" align="center" style={{ color: muted, fontSize: 11 }}>
+              {Math.round(model.percent)}% complete
+            </Text>
+          </Stack>
+
+          <StepChecklist steps={model.steps} />
         </Stack>
       ) : null}
 

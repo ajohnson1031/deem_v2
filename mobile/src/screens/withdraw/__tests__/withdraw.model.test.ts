@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { BankAccountDto } from "@/src/lib/contracts";
 
-import { createWithdrawModel } from "../withdraw.model";
+import { createWithdrawModel, resolveWithdrawEntry } from "../withdraw.model";
 
 const balance = {
   wallet: {
@@ -157,5 +157,69 @@ describe("createWithdrawModel", () => {
 
     expect(model.destination?.label).toBe("Wells Fargo");
     expect(model.selectedBankAccountId).toBe("bank-2");
+  });
+
+  describe("amount validation boundaries", () => {
+    it("rejects exactly $0", () => {
+      const model = createWithdrawModel({
+        balance,
+        rate: 1.5,
+        xrpAmount: "0",
+        bankAccounts: oneBankAccount,
+        loading: false,
+        error: null,
+      });
+
+      expect(model.amount.validationMessage).toBe("Enter an amount greater than 0.");
+      expect(model.actions.canReview).toBe(false);
+    });
+
+    it("accepts exactly the full available balance", () => {
+      const model = createWithdrawModel({
+        balance,
+        rate: 1.5,
+        xrpAmount: "145.28",
+        bankAccounts: oneBankAccount,
+        loading: false,
+        error: null,
+      });
+
+      expect(model.amount.validationMessage).toBeNull();
+      expect(model.actions.canReview).toBe(true);
+    });
+
+    it("rejects an amount even fractionally over the available balance", () => {
+      const model = createWithdrawModel({
+        balance,
+        rate: 1.5,
+        xrpAmount: "145.29",
+        bankAccounts: oneBankAccount,
+        loading: false,
+        error: null,
+      });
+
+      expect(model.amount.validationMessage).toBe("Amount exceeds your available balance.");
+      expect(model.actions.canReview).toBe(false);
+    });
+  });
+});
+
+describe("resolveWithdrawEntry", () => {
+  it("checks identity verification first, before bank-link state", () => {
+    // Unverified AND unlinked should land on verification, not Link Account —
+    // verification is the outer gate regardless of what else is missing.
+    expect(resolveWithdrawEntry({ kycStatus: "UNVERIFIED", bankAccountCount: 0 })).toBe("verify");
+  });
+
+  it("still routes to verification when unverified but a bank is already linked", () => {
+    expect(resolveWithdrawEntry({ kycStatus: "PENDING", bankAccountCount: 1 })).toBe("verify");
+  });
+
+  it("routes to Link Account once verified but nothing is linked", () => {
+    expect(resolveWithdrawEntry({ kycStatus: "VERIFIED", bankAccountCount: 0 })).toBe("link");
+  });
+
+  it("routes straight to Amount once verified and linked", () => {
+    expect(resolveWithdrawEntry({ kycStatus: "VERIFIED", bankAccountCount: 1 })).toBe("amount");
   });
 });

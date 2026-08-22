@@ -95,6 +95,25 @@ function getAmountValidationMessage({
   return null;
 }
 
+export type WithdrawEntryDecision = "verify" | "link" | "amount";
+
+// Checked in this order, no intermediate screen in between: identity
+// verification gates the bank-link/withdraw step specifically, so it's
+// always resolved first regardless of bank-link state — a user who is both
+// unverified and unlinked lands on verification, not Link Account.
+export function resolveWithdrawEntry({
+  kycStatus,
+  bankAccountCount,
+}: {
+  kycStatus: string;
+  bankAccountCount: number;
+}): WithdrawEntryDecision {
+  if (kycStatus !== "VERIFIED") return "verify";
+  if (bankAccountCount === 0) return "link";
+
+  return "amount";
+}
+
 function primaryBankAccount(bankAccounts: BankAccountDto[], selectedId?: string | null) {
   if (selectedId) {
     const match = bankAccounts.find((account) => account.id === selectedId);

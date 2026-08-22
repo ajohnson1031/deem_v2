@@ -5,7 +5,11 @@ import { Job, Worker } from "bullmq";
 import "../bootstrap/env.ts";
 
 import { prisma } from "../db/prisma.js";
-import { CONVERSION_STATUS, isTerminalConversionStatus } from "../lib/conversionState.js";
+import {
+  CONVERSION_STATUS,
+  isTerminalConversionStatus,
+  resolveConversionRefundTarget,
+} from "../lib/conversionState.js";
 import { addConversionEvent, transitionConversionStatus } from "../lib/conversionTransitions.js";
 import { getBullMqConnection } from "../queues/connection.js";
 
@@ -69,10 +73,66 @@ async function transition(
   });
 }
 
-async function fail(conversionId: string, reason: string) {
+async function refundOnFailure(c: {
+  id: string;
+  userId: string;
+  giftCardId: string;
+  sourceAmountUsd: number;
+  xrpAmount: unknown;
+}) {
+  const target = resolveConversionRefundTarget({
+    xrpSold: await hasEvent(c.id, "STEP_DONE_XRP_SELL"),
+    xrpBought: await hasEvent(c.id, "STEP_DONE_XRP_BUY"),
+  });
+
+  if (target === "none") return;
+
+  if (target === "wallet") {
+    if (c.xrpAmount == null) return;
+
+    const wallet = await getOrCreateWallet(prisma, c.userId);
+    const drops = xrpToDrops(c.xrpAmount as any);
+
+    const result = await applyLedgerEntry({
+      prisma,
+      walletId: wallet.id,
+      type: "CREDIT",
+      refType: "CONVERSION",
+      refId: `${c.id}:refund`,
+      amountDrops: drops,
+    });
+
+    if (result.applied) {
+      await addEvent(c.id, "LEDGER", { op: "CREDIT", drops: drops.toString(), reason: "refund" });
+    }
+
+    return;
+  }
+
+  if (await hasEvent(c.id, "STEP_DONE_REFUND_GIFT_CARD")) return;
+
+  await prisma.giftCard.update({
+    where: { id: c.giftCardId },
+    data: { balanceCents: { increment: c.sourceAmountUsd } },
+  });
+
+  await markStepDone(c.id, "REFUND_GIFT_CARD", { amountCents: c.sourceAmountUsd });
+}
+
+async function fail(
+  c: {
+    id: string;
+    userId: string;
+    giftCardId: string;
+    sourceAmountUsd: number;
+    xrpAmount: unknown;
+  },
+  reason: string,
+) {
+  await refundOnFailure(c);
   await transitionConversionStatus({
     db: prisma,
-    conversionId,
+    conversionId: c.id,
     to: CONVERSION_STATUS.FAILED,
     failureReason: reason,
   });
@@ -88,6 +148,8 @@ function createProcessor(providers: ProviderRegistry) {
         status: true,
         bankAccountId: true,
         xrpAmount: true,
+        giftCardId: true,
+        sourceAmountUsd: true,
       },
     });
 
@@ -99,7 +161,7 @@ function createProcessor(providers: ProviderRegistry) {
       const kyc = await providers.kyc.ensureVerified({ userId: c.userId });
 
       if (!kyc.ok) {
-        return fail(conversionId, `KYC_${kyc.reason}`);
+        return fail(c, `KYC_${kyc.reason}`);
       }
 
       await markStepDone(conversionId, "KYC");
@@ -126,7 +188,7 @@ function createProcessor(providers: ProviderRegistry) {
           );
 
           if (!res.ok) {
-            return fail(conversionId, "VALUE_CAPTURE_FAILED");
+            return fail(c, "VALUE_CAPTURE_FAILED");
           }
 
           await markStepDone(conversionId, "VALUE_CAPTURE", {
@@ -158,7 +220,7 @@ function createProcessor(providers: ProviderRegistry) {
           );
 
           if (!res.ok) {
-            return fail(conversionId, "XRP_PURCHASE_FAILED");
+            return fail(c, "XRP_PURCHASE_FAILED");
           }
 
           const data: { xrpAmount?: unknown } = {};
@@ -224,7 +286,7 @@ function createProcessor(providers: ProviderRegistry) {
           );
 
           if (!res.ok) {
-            return fail(conversionId, "OFFRAMP_FAILED");
+            return fail(c, "OFFRAMP_FAILED");
           }
 
           const wallet = await getOrCreateWallet(prisma, c.userId);
@@ -281,7 +343,7 @@ function createProcessor(providers: ProviderRegistry) {
           );
 
           if (!res.ok) {
-            return fail(conversionId, "PAYOUT_FAILED");
+            return fail(c, "PAYOUT_FAILED");
           }
 
           await markStepDone(conversionId, "PAYOUT", {

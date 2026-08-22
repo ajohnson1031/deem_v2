@@ -6,7 +6,11 @@ import { ScrollableScreen } from "@/src/layout";
 import type { BalanceResponse, BankAccountDto } from "@/src/lib/contracts";
 import { APP_ROUTES } from "@/src/navigation";
 import { WithdrawScenario } from "@/src/scenarios";
-import { createWithdrawModel, type WithdrawShortcutKey } from "@/src/screens/withdraw";
+import {
+  createWithdrawModel,
+  resolveWithdrawEntry,
+  type WithdrawShortcutKey,
+} from "@/src/screens/withdraw";
 import { useAuth } from "@/src/state/auth";
 
 function xrpForShortcut(shortcut: WithdrawShortcutKey, xrpAvailable: number) {
@@ -51,7 +55,10 @@ export default function WithdrawScreen() {
     const kyc = await getKycStatus({ token });
     setKycStatus(kyc.status);
 
-    if (kyc.status !== "VERIFIED") {
+    // Bank-link state isn't known yet at this point, but resolveWithdrawEntry
+    // always resolves "verify" first regardless of it — so any placeholder
+    // count here is safe; this is just the encoded gate order made explicit.
+    if (resolveWithdrawEntry({ kycStatus: kyc.status, bankAccountCount: 0 }) === "verify") {
       router.replace(APP_ROUTES.verifyIdentity);
       return;
     }
@@ -70,7 +77,9 @@ export default function WithdrawScreen() {
 
     // No gate/explanation screen — Withdraw branches straight to Link
     // Account when nothing's linked yet, matching the mock's decision.
-    if (accounts.length === 0) {
+    if (
+      resolveWithdrawEntry({ kycStatus: kyc.status, bankAccountCount: accounts.length }) === "link"
+    ) {
       router.replace({ pathname: APP_ROUTES.linkAccount, params: { returnToWithdraw: "1" } });
       return;
     }

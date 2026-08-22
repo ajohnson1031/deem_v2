@@ -21,8 +21,8 @@ export function Button({
   ...props
 }: ButtonProps) {
   const theme = useTheme();
-  const resolved = resolveButton(theme, variant, size);
   const isDisabled = disabled || loading;
+  const resolved = resolveButton(theme, variant, size, isDisabled);
 
   return (
     <Pressable

@@ -5,6 +5,14 @@ export type WithdrawalDetailRow = {
   value: string;
 };
 
+export type WithdrawalStepState = "pending" | "current" | "done";
+
+export type WithdrawalStep = {
+  key: string;
+  title: string;
+  state: WithdrawalStepState;
+};
+
 export type WithdrawalDetailModel = {
   title: string;
   loading: boolean;
@@ -19,12 +27,36 @@ export type WithdrawalDetailModel = {
   failureReason?: string | null;
   rows: WithdrawalDetailRow[];
   refLabel: string | null;
+  steps: WithdrawalStep[];
 
   actions: {
     primaryLabel: string;
     secondaryLabel: string | null;
   };
 };
+
+// The XRP->RLUSD rate lock and request verification both already happen at
+// confirmation time (see confirmWithdrawal.model.ts), so by the time a
+// withdrawal record exists to poll, steps 1-2 are already done. The backend
+// only tracks two non-terminal stages (pending/processing — see
+// getWithdrawalDisplayStatus in backend/src/modules/withdrawals/logic.ts),
+// and PAYOUT_FAILED (the only failure path the worker has) always lands on
+// step 3, "Sending to bank".
+function buildSteps(currentStage: string | null | undefined): WithdrawalStep[] {
+  const titles: Array<{ key: string; title: string }> = [
+    { key: "verified", title: "Request verified" },
+    { key: "convert", title: "Converting XRP to RLUSD" },
+    { key: "send", title: "Sending to bank" },
+    { key: "complete", title: "Complete" },
+  ];
+
+  const states: WithdrawalStepState[] =
+    currentStage === "completed"
+      ? ["done", "done", "done", "done"]
+      : ["done", "done", "current", "pending"];
+
+  return titles.map((step, index) => ({ ...step, state: states[index] }));
+}
 
 function formatUsdCents(cents?: number | null) {
   if (typeof cents !== "number") return "—";
@@ -67,6 +99,7 @@ export function createWithdrawalDetailModel({
       isTerminal: false,
       rows: [],
       refLabel: null,
+      steps: [],
       actions: { primaryLabel: "Back to Wallet", secondaryLabel: null },
     };
   }
@@ -83,6 +116,7 @@ export function createWithdrawalDetailModel({
       isTerminal: false,
       rows: [],
       refLabel: null,
+      steps: [],
       actions: { primaryLabel: "Back to Wallet", secondaryLabel: null },
     };
   }
@@ -112,6 +146,7 @@ export function createWithdrawalDetailModel({
     percent: withdrawal.processingPercent ?? 0,
     isTerminal: Boolean(withdrawal.isTerminal),
     failureReason: withdrawal.failureReason,
+    steps: buildSteps(withdrawal.currentStage),
     rows: [
       { label: "Amount (XRP)", value: `${withdrawal.xrpAmount.toFixed(2)} XRP` },
       { label: "Fee", value: formatUsdCents(withdrawal.fees?.cents) },

@@ -16,6 +16,7 @@ export function resolveButton(
   theme: DesignTheme,
   variant: ButtonVariant,
   size: ButtonSize,
+  disabled = false,
 ): ResolvedButtonStyle {
   const height = size === "lg" ? 56 : 48;
 
@@ -27,7 +28,22 @@ export function resolveButton(
   };
 
   switch (variant) {
-    case "primary":
+    case "primary": {
+      // Disabled primary is a distinct gray fill, not a dimmed teal — a
+      // washed-out/lighter teal reads as the color-drift bug documented in
+      // docs/design/design-tokens.md, not a legitimate in-between state.
+      // disabledOpacity is 1 here so Button doesn't also fade this on top.
+      if (disabled) {
+        return {
+          ...base,
+          backgroundColor: "#E3E6EB",
+          textColor: theme.colors.text.tertiary,
+          borderColor: "transparent",
+          borderWidth: 0,
+          disabledOpacity: 1,
+        };
+      }
+
       return {
         ...base,
         backgroundColor: theme.colors.accent.primary,
@@ -35,6 +51,7 @@ export function resolveButton(
         borderColor: "transparent",
         borderWidth: 0,
       };
+    }
 
     case "secondary":
       return {

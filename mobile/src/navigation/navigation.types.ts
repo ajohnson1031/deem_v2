@@ -6,7 +6,10 @@ export type NavigationVisibility = "public" | "authenticated" | "admin" | "devel
 
 export type StaticRoutePath =
   | "/(auth)"
+  | "/(auth)/sign-in"
   | "/(app)"
+  | "/(app)/create-profile"
+  | "/(app)/notifications-priming"
   | "/(app)/activity"
   | "/(app)/cards"
   | "/(app)/profile"
@@ -30,7 +33,10 @@ export type DynamicRouteName =
 
 export type AppRouteKey =
   | "auth"
+  | "signIn"
   | "home"
+  | "createProfile"
+  | "notificationsPriming"
   | "activity"
   | "cards"
   | "profile"

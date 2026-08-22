@@ -2,7 +2,10 @@ import type { AppRouteKey, DynamicRouteName, StaticRoutePath } from "./navigatio
 
 export const APP_ROUTES = {
   auth: "/(auth)",
+  signIn: "/(auth)/sign-in",
   home: "/(app)",
+  createProfile: "/(app)/create-profile",
+  notificationsPriming: "/(app)/notifications-priming",
   activity: "/(app)/activity",
   cards: "/(app)/cards",
   profile: "/(app)/profile",

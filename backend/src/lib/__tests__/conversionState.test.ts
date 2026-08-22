@@ -7,6 +7,7 @@ import {
   getAllowedNextStatuses,
   isActiveConversionStatus,
   isTerminalConversionStatus,
+  resolveConversionRefundTarget,
 } from "../conversionState.js";
 
 describe("conversionState", () => {
@@ -144,5 +145,19 @@ describe("conversionState", () => {
     );
 
     expect(getAllowedNextStatuses(ConversionStatus.COMPLETED)).toEqual([]);
+  });
+});
+
+describe("resolveConversionRefundTarget", () => {
+  it("refunds the wallet when the XRP was already sold (payout failed after offramp)", () => {
+    expect(resolveConversionRefundTarget({ xrpSold: true, xrpBought: true })).toBe("wallet");
+  });
+
+  it("refunds nothing when XRP was bought but not yet sold — the wallet already holds it as compensation", () => {
+    expect(resolveConversionRefundTarget({ xrpSold: false, xrpBought: true })).toBe("none");
+  });
+
+  it("refunds the gift card when neither purchase nor sale ever happened", () => {
+    expect(resolveConversionRefundTarget({ xrpSold: false, xrpBought: false })).toBe("giftCard");
   });
 });

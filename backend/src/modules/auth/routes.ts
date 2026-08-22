@@ -54,6 +54,20 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       }));
 
     const token = app.jwt.sign({ id: user.id });
-    return { token, user: { id: user.id, kycStatus: user.kycStatus } };
+
+    return {
+      token,
+      user: {
+        id: user.id,
+        kycStatus: user.kycStatus,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        // Onboarding uses this to decide whether to route into Create
+        // Profile — a brand-new row (no prior match on phone/email) means
+        // there's no name on file yet, distinct from a returning user who
+        // simply hasn't set one (which shouldn't re-prompt them).
+        isNewAccount: existing == null,
+      },
+    };
   });
 };
